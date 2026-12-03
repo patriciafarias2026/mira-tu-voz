@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirá tu Voz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: clínico y sereno, para adultos; números claros y pocas palabras.
+IDEA: ver la propia voz, como la pantalla de un laboratorio de voz de bolsillo, como la pantalla de un equipo de análisis acústico.
+PICTURE: el espectrograma en vivo ocupa la pantalla; cada prueba muestra su propia gráfica.
+COLOUR and TYPE: azul Oxford, paneles blancos, magenta para el resultado; Red Hat Display y Red Hat Text.
+LAYOUT: banda superior con pestañas, una columna de paneles, resultados grandes arriba.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#070f26);--panel:light-dark(#ffffff,#101b3d);--ink:light-dark(#0b1f4b,#e8edf8);--soft:light-dark(#5a6788,#9fb0d4);--band:#0b1f4b;--mag:#e0115f;--line:light-dark(#d9e0ec,#22305a);--ok:#1f9d63;--warn:#d9822b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body.banner{padding-bottom:80px}
+header{background:var(--band);color:#f3f6ff;padding:14px max(4vw,14px) 0}
+.top{display:flex;align-items:center;gap:10px}
+h1{font:700 24px/1.05 "Red Hat Display",sans-serif;margin:0;flex:1}
+h1 small{display:block;font:500 13px/1.3 "Red Hat Text",sans-serif;opacity:.75;margin-top:3px}
+.icon{background:#ffffff1a;color:#fff;border:0;border-radius:12px;min-width:44px;min-height:44px;font:700 15px "Red Hat Text",sans-serif;cursor:pointer;padding:0 12px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#c9d4ee;font:700 15px "Red Hat Text",sans-serif;padding:12px 12px 13px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{color:#fff;border-color:var(--mag)}
+main{max-width:860px;margin:0 auto;padding:14px max(3vw,12px) 28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel h2{font:700 20px/1.15 "Red Hat Display",sans-serif;margin:0 0 6px}
+.panel p{margin:4px 0 10px;color:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.b{font:700 16px "Red Hat Text",sans-serif;min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.p{background:var(--mag);border-color:var(--mag);color:#fff}
+button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+button:disabled{opacity:.5}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.read div{background:light-dark(#f4f6fb,#0c1532);border-radius:12px;padding:10px 12px}
+.read b{display:block;font:700 22px/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--soft)}
+.fig{position:relative;border-radius:12px;overflow:hidden;background:#000}
+#spec{display:block;width:100%;height:min(52vh,420px)}
+.ax{position:absolute;right:6px;font:700 12px "Red Hat Text",sans-serif;color:#ffffffcc;transform:translateY(-50%);pointer-events:none}
+.res{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0}
+.big{font:700 clamp(40px,11vw,64px)/1 "Red Hat Display",sans-serif;color:var(--mag);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font:700 16px "Red Hat Text",sans-serif;padding:6px 12px;border-radius:999px;color:#fff}
+.chip.golpeado{background:#c0392b}.chip.normal{background:var(--ok)}.chip.soplado{background:var(--warn)}.chip.sinvoz{background:#6b7280}
+.status{font:700 18px "Red Hat Display",sans-serif;min-height:1.5em;margin:6px 0}
+canvas.plot{display:block;width:100%;height:170px;border-radius:10px;background:light-dark(#f4f6fb,#0c1532)}
+canvas.sg{display:block;width:100%;height:150px;border-radius:10px;background:#000;margin-top:8px}
+.legend{font-size:13px;color:var(--soft);margin-top:6px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.counts span{font-size:14px;padding:4px 10px;border-radius:999px;background:light-dark(#f4f6fb,#0c1532)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.over{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.over[hidden],[hidden]{display:none!important}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.card h2{font:700 24px/1.1 "Red Hat Display",sans-serif;margin:0 0 8px}
+.card h3{margin:14px 0 4px;font:700 17px "Red Hat Display",sans-serif}
+.card label{font-weight:700;display:block;margin-top:10px}
+.card small,.note{display:block;font-size:14px;color:var(--soft);line-height:1.4}
+input[type=range]{width:100%;height:32px;accent-color:var(--mag)}
+input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.timer{font:700 clamp(56px,16vw,96px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+@media(max-width:520px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Mirá tu Voz<small>Dra. Patricia G. Farias · Especialista en Vocología</small></h1>
+    <button class="icon" id="setBtn" aria-label="Ajustes">Ajustes</button>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-t="espectro" aria-selected="true">Espectrograma</button>
+    <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
+    <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
+    <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/z</button>
+    <button role="tab" data-t="historial" aria-selected="false">Historial</button>
+  </nav>
+</header>
+
+<main>
+  <section id="t-espectro">
+    <div class="panel">
+      <div class="fig"><canvas id="spec"></canvas><div id="axes"></div></div>
+      <div class="read">
+        <div><b id="rF0">—</b><span>F0 (Hz)</span></div>
+        <div><b id="rNote">—</b><span>Nota aproximada</span></div>
+        <div><b id="rDb">—</b><span>Intensidad relativa (dB)</span></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="b" id="freeze">Pausar</button>
+        <button class="b" id="range">Hasta 8 kHz</button>
+        <button class="b" id="f0tog">Ocultar F0</button>
+      </div>
+      <p class="note" style="margin-top:10px">Armónicos nítidos y paralelos indican una voz periódica; el ruido entre armónicos, soplo o irregularidad. La línea celeste es la F0.</p>
+    </div>
+  </section>
+
+  <section id="t-ataques" hidden>
+    <div class="panel">
+      <h2>Ataque vocal</h2>
+      <p>Tocá «Medir», hacé un segundo de silencio y decí «a» como lo harías al empezar a hablar.</p>
+      <div class="row"><button class="b p" id="atkBtn">Medir ataque</button></div>
+      <div class="status" id="atkStatus" aria-live="polite"></div>
+      <div id="atkRes" hidden>
+        <div class="res"><span class="chip" id="atkChip"></span></div>
+        <div class="read">
+          <div><b id="atkRise">—</b><span>Subida 10–90 % (ms)</span></div>
+          <div><b id="atkAsp">—</b><span>Soplo antes de la vibración (ms)</span></div>
+          <div><b id="atkN">0</b><span>Intentos en esta sesión</span></div>
+        </div>
+        <canvas class="plot" id="atkPlot"></canvas>
+        <canvas class="sg" id="atkSg"></canvas>
+        <p class="legend">Gris: comienza el sonido · Magenta: comienza la vibración periódica. Una zona naranja ancha indica soplo previo; una subida casi vertical, golpe glótico.</p>
+        <div class="counts" id="atkCounts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-calidad" hidden>
+    <div class="panel">
+      <h2>Calidad vocal (CPPS)</h2>
+      <p>Prominencia del pico cepstral suavizado: más alto, voz más periódica; más bajo, más ruido o irregularidad.</p>
+      <div class="row">
+        <button class="b p" id="cpVowel">Vocal /a/ sostenida · 3 s</button>
+        <button class="b" id="cpSpeech">Frase · 5 s</button>
+      </div>
+      <p class="note" style="margin-top:8px">Frase sugerida: «Ayer al mediodía vimos a mamá y a la abuela.» Leela con tu voz habitual.</p>
+      <div class="status" id="cpStatus" aria-live="polite"></div>
+      <div id="cpRes" hidden>
+        <div class="res"><span class="big" id="cpVal">—</span><span>dB · <span id="cpTask"></span></span></div>
+        <div class="read">
+          <div><b id="cpF0">—</b><span>F0 media (Hz)</span></div>
+          <div><b id="cpSd">—</b><span>Variación de F0 (semitonos)</span></div>
+          <div><b id="cpDiff">—</b><span>Respecto de la anterior</span></div>
+        </div>
+        <canvas class="sg" id="cpSg"></canvas>
+      </div>
+      <p class="note">Estimación propia del CPPS: los valores dependen del celular, la sala y la tarea. Sirve para seguir la evolución con el mismo equipo, no para diagnosticar.</p>
+    </div>
+  </section>
+
+  <section id="t-tiempos" hidden>
+    <div class="panel">
+      <h2>Tiempo máximo de fonación</h2>
+      <p>Tomá aire y sostené «a» todo lo que puedas, sin forzar.</p>
+      <div class="timer" id="tmfT">0,0 s</div>
+      <div class="row"><button class="b p" id="tmfBtn">Medir TMF</button><span class="note" id="tmfBest"></span></div>
+    </div>
+    <div class="panel">
+      <h2>Cociente s/z</h2>
+      <p>Sostené «sss» todo lo que puedas; después, «zzz» (sonora). Un cociente cercano a 1 es lo esperable.</p>
+      <div class="read">
+        <div><b id="sT">—</b><span>/s/ (s)</span></div>
+        <div><b id="zT">—</b><span>/z/ (s)</span></div>
+        <div><b id="szR">—</b><span>Cociente s/z</span></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /z/</button></div>
+      <div class="status" id="tStatus" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="t-historial" hidden>
+    <div class="panel">
+      <h2>Evolución del CPPS</h2>
+      <canvas class="plot" id="hPlot"></canvas>
+      <p class="legend">Magenta: vocal sostenida · Azul: frase</p>
+    </div>
+    <div class="panel">
+      <h2>Registros</h2>
+      <div class="scroll"><table><thead><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th></tr></thead><tbody id="hBody"></tbody></table></div>
+      <div class="row" style="margin-top:12px">
+        <button class="b p" id="hCopy">Copiar para el fono</button>
+        <button class="b" id="hCsv">Descargar CSV</button>
+        <button class="b" id="hClear">Borrar todo</button>
+      </div>
+      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. No se graba ni se envía audio.</p>
+    </div>
+  </section>
+</main>
+
+<div class="over" id="startOv">
+  <div class="card">
+    <h2>Mirá tu Voz</h2>
+    <p>Tu voz, a la vista. Análisis acústico en el celular: espectrograma, ataques, CPPS y tiempos. Para usar con la indicación de tu fonoaudiólogo/a.</p>
+    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 20 cm de la boca. Al empezar se mide el silencio: quedate callado/a un momento.</p>
+    <div class="row" style="margin-top:14px"><button class="b p" id="goBtn">Activar micrófono</button><button class="b" id="credBtn">Créditos</button></div>
+    <p class="note" id="err"></p>
+  </div>
+</div>
+
+<div class="over" id="setOv" hidden>
+  <div class="card">
+    <h2>Ajustes</h2>
+    <label for="code">Código del paciente</label>
+    <input id="code" type="text" maxlength="12" autocomplete="off" placeholder="Ej.: FAR-012">
+    <small>Usá un código, nunca el nombre. Aparece en lo que se copia para el fono.</small>
+    <h3>Ataques</h3>
+    <label for="asp">Soplado si hay soplo previo mayor a <span id="aspV"></span> ms</label>
+    <input type="range" id="asp" min="15" max="120" step="5">
+    <label for="hard">Golpeado si la subida es menor a <span id="hardV"></span> ms</label>
+    <input type="range" id="hard" min="5" max="60" step="1">
+    <h3>Detección de voz</h3>
+    <label for="sens">Umbral sobre el ruido ambiente: <span id="sensV"></span> dB</label>
+    <input type="range" id="sens" min="5" max="25" step="1">
+    <p class="note">Ruido ambiente medido: <b id="floorV">—</b> dBFS.</p>
+    <div class="row" style="margin-top:12px"><button class="b" id="recal">Medir silencio</button><button class="b p" id="setClose">Listo</button></div>
+    <p class="note" style="margin-top:12px">Los umbrales de ataque son orientativos y se ajustan según el criterio clínico.</p>
+  </div>
+</div>
+
+<div class="over" id="credOv" hidden>
+  <div class="card">
+    <h2>Créditos</h2>
+    <p><b>Creado por:</b> Dra. Patricia G. Farias<br>Especialista en Vocología</p>
+    <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
+    <p class="note">© 2026 Dra. Patricia G. Farias. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: se puede usar y compartir gratis citando a la autora; no se permite venderla ni modificarla.</p>
+    <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y no se graba ni se envía.</p>
+    <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- DSP: FFT, tono, CPPS, ataques ---------- */
+function fft(re, im){
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++){
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1){
+    const ang = -2*Math.PI/len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len/2; k++){
+        const a = i + k, b = a + len/2;
+        const xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t;
+      }
+    }
+  }
+}
+const hannCache = {};
+function hann(N){ if (!hannCache[N]){ const w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = .5 - .5*Math.cos(2*Math.PI*i/(N - 1)); hannCache[N] = w; } return hannCache[N]; }
+
+/* autocorrelación normalizada: {f, r} o null */
+function pitchAC(x, sr, off, len, fmin, fmax){
+  off = off || 0; len = len || x.length - off; fmin = fmin || 60; fmax = fmax || 700;
+  const minL = Math.floor(sr/fmax), maxL = Math.min(Math.floor(sr/fmin), Math.floor(len/2)), W = len - maxL;
+  if (W < minL) return null;
+  const r = new Float64Array(maxL + 2); let best = 0;
+  for (let L = minL; L <= maxL + 1; L++){
+    let n = 0, e1 = 0, e2 = 0;
+    for (let i = off; i < off + W; i++){ const a = x[i], b = x[i + L] || 0; n += a*b; e1 += a*a; e2 += b*b; }
+    r[L] = n/(Math.sqrt(e1*e2) + 1e-12); if (r[L] > best) best = r[L];
+  }
+  for (let L = minL + 1; L <= maxL; L++){
+    if (r[L] >= .9*best && r[L] >= r[L-1] && r[L] >= r[L+1]){
+      const a = r[L-1], b = r[L], c = r[L+1], d = a - 2*b + c, p = d ? .5*(a - c)/d : 0;
+      return {f: sr/(L + p), r: b};
+    }
+  }
+  return null;
+}
+
+/* CPPS al estilo Hillenbrand/Praat (estimación). voicedOnly: sólo cuadros periódicos */
+function cpps(x, sr, voicedOnly){
+  const N = sr > 30000 ? 2048 : 1024, hop = Math.round(sr*.01), half = N/2;
+  const a = Math.exp(-2*Math.PI*50/sr);
+  const y = new Float64Array(x.length);
+  y[0] = x[0]; for (let i = 1; i < x.length; i++) y[i] = x[i] - a*x[i-1];
+  let maxE = 0;
+  const frames = [];
+  for (let s = 0; s + N <= y.length; s += hop){ let e = 0; for (let i = s; i < s + N; i++) e += y[i]*y[i]; frames.push([s, e]); if (e > maxE) maxE = e; }
+  const w = hann(N), ceps = [];
+  const re = new Float64Array(N), im = new Float64Array(N), re2 = new Float64Array(N), im2 = new Float64Array(N);
+  for (const [s, e] of frames){
+    if (e < maxE*.01) continue;
+    if (voicedOnly){ const p = pitchAC(x, sr, s + (N >> 2), N >> 1, 60, 500); if (!p || p.r < .55) continue; }
+    for (let i = 0; i < N; i++){ re[i] = y[s + i]*w[i]; im[i] = 0; }
+    fft(re, im);
+    for (let i = 0; i < N; i++){ re2[i] = 10*Math.log10(re[i]*re[i] + im[i]*im[i] + 1e-20); im2[i] = 0; }
+    fft(re2, im2);
+    const c = new Float64Array(half);
+    for (let i = 0; i < half; i++) c[i] = 10*Math.log10((re2[i]*re2[i] + im2[i]*im2[i])/(N*N) + 1e-20);
+    ceps.push(c);
+  }
+  if (ceps.length < 3) return null;
+  const qs = Math.max(1, Math.round(.00025*sr)), qmin = Math.floor(sr/330), qmax = Math.ceil(sr/60), f0 = Math.round(.001*sr), f1 = Math.min(half - 1, Math.round(.05*sr));
+  const vals = [];
+  for (let k = 0; k < ceps.length; k++){
+    const sm = new Float64Array(half);
+    const k0 = Math.max(0, k - 1), k1 = Math.min(ceps.length - 1, k + 1);
+    for (let i = 0; i < half; i++){ let t = 0; for (let j = k0; j <= k1; j++) t += ceps[j][i]; sm[i] = t/(k1 - k0 + 1); }
+    const sq = new Float64Array(half);
+    for (let i = 0; i < half; i++){ let t = 0, n = 0; for (let j = Math.max(0, i - qs); j <= Math.min(half - 1, i + qs); j++){ t += sm[j]; n++; } sq[i] = t/n; }
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
+    for (let i = f0; i <= f1; i++){ sx += i; sy += sq[i]; sxx += i*i; sxy += i*sq[i]; n++; }
+    const b = (n*sxy - sx*sy)/(n*sxx - sx*sx), a0 = (sy - b*sx)/n;
+    let pi = qmin; for (let i = qmin; i <= qmax; i++) if (sq[i] > sq[pi]) pi = i;
+    vals.push(sq[pi] - (a0 + b*pi));
+  }
+  vals.sort((p, q) => p - q);
+  const mean = vals.reduce((s, v) => s + v, 0)/vals.length;
+  return {cpps: mean, frames: vals.length};
+}
+
+/* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad, rise = 10–90 % */
+function attack(x, sr){
+  const F = Math.round(sr*.002), nF = Math.floor(x.length/F), env = new Float64Array(nF), db = new Float64Array(nF);
+  for (let k = 0; k < nF; k++){ let e = 0; for (let i = k*F; i < (k + 1)*F; i++) e += x[i]*x[i]; env[k] = Math.sqrt(e/F); db[k] = 20*Math.log10(env[k] + 1e-9); }
+  const pre = Math.min(nF, Math.round(.08*sr/F)), srt = Array.from(db.slice(0, pre)).sort((a, b) => a - b), floorDb = srt[srt.length >> 1];
+  let peakDb = -200; for (let k = 0; k < nF; k++) peakDb = Math.max(peakDb, db[k]);
+  if (peakDb - floorDb < 15) return null;
+  const thr = floorDb + Math.min(12, (peakDb - floorDb)*.35);
+  let k0 = -1;
+  for (let k = pre; k < nF - 3; k++) if (db[k] > thr && db[k+1] > thr && db[k+2] > thr){ k0 = k; break; }
+  if (k0 < 0) return null;
+  const W = Math.round(sr*.025), step = Math.round(sr*.0025);
+  let tv = -1;
+  for (let s = Math.max(0, (k0 - 10)*F); s + W < x.length && s < (k0 + 250)*F; s += step){
+    let e = 0; for (let i = s; i < s + W; i++) e += x[i]*x[i];
+    if (20*Math.log10(Math.sqrt(e/W) + 1e-9) < thr - 3) continue;
+    const p = pitchAC(x, sr, s, W, 70, 600);
+    if (p && p.r > .6){ tv = s + W/2; break; }
+  }
+  const end = Math.min(nF, k0 + Math.round(.4*sr/F));
+  let pk = 0; for (let k = k0; k < end; k++) pk = Math.max(pk, env[k]);
+  let k10 = k0, k90 = k0;
+  for (let k = k0 - 5 > 0 ? k0 - 5 : 0; k < end; k++){ if (env[k] >= .1*pk){ k10 = k; break; } }
+  for (let k = k10; k < end; k++){ if (env[k] >= .9*pk){ k90 = k; break; } }
+  const t0 = k10*F;
+  return {
+    t0, tv, rise: (k90 - k10)*F/sr*1000,
+    asp: tv < 0 ? null : Math.max(0, (tv - t0)/sr*1000 - 12.5),
+    env, F, floorDb
+  };
+}
+function classifyAttack(a, cfg){
+  if (!a) return null;
+  if (a.asp == null) return {key: "sinvoz", label: "Sin voz detectada"};
+  if (a.asp > cfg.asp) return {key: "soplado", label: "Soplado (aspirado)"};
+  if (a.rise < cfg.hard) return {key: "golpeado", label: "Golpeado (duro)"};
+  return {key: "normal", label: "Normal (simultáneo)"};
+}
+if (typeof module !== "undefined") module.exports = {fft, pitchAC, cpps, attack, classifyAttack};
+
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("vozlab_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("vozlab_" + k, JSON.stringify(v)); } catch(e){} }
+};
+let inFrame = false; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
+if (/tiiny/.test(location.hostname) || /tiiny/.test(document.referrer) || inFrame) document.body.classList.add("banner");
+
+const cfg = Object.assign({asp: 40, hard: 20, sens: 10, code: ""}, store.get("cfg", {}));
+let hist = store.get("hist", []);
+const f1 = n => (n == null || isNaN(n)) ? "—" : n.toFixed(1).replace(".", ",");
+const today = () => new Date().toLocaleDateString("en-CA");
+function addHist(r){ r.ts = Date.now(); r.date = today(); hist.push(r); if (hist.length > 600) hist = hist.slice(-600); store.set("hist", hist); }
+
+/* ---------- audio ---------- */
+let actx, an, sp, sr = 48000, tbuf, fbuf, ring, ringPos = 0, rec = null, floor = store.get("floor", -60), smooth = -90;
+async function initMic(){
+  if (actx) return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    actx = new (window.AudioContext || window.webkitAudioContext)(); sr = actx.sampleRate;
+    const src = actx.createMediaStreamSource(stream);
+    an = actx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; an.minDecibels = -110; an.maxDecibels = -20;
+    src.connect(an);
+    sp = actx.createScriptProcessor(2048, 1, 1);
+    const mute = actx.createGain(); mute.gain.value = 0;
+    src.connect(sp); sp.connect(mute); mute.connect(actx.destination);
+    ring = new Float32Array(Math.round(sr*3));
+    sp.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0);
+      for (let i = 0; i < d.length; i++){ ring[ringPos] = d[i]; ringPos = (ringPos + 1) % ring.length; }
+      if (rec) rec.push(new Float32Array(d));
+    };
+    tbuf = new Float32Array(an.fftSize); fbuf = new Float32Array(an.frequencyBinCount);
+    return true;
+  } catch(e){ return false; }
+}
+function ringLast(sec){
+  const n = Math.min(ring.length, Math.round(sec*sr)), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = ring[(ringPos - n + i + ring.length) % ring.length];
+  return out;
+}
+function joinRec(chunks){ let n = 0; for (const c of chunks) n += c.length; const out = new Float32Array(n); let o = 0; for (const c of chunks){ out.set(c, o); o += c.length; } return out; }
+function level(){
+  an.getFloatTimeDomainData(tbuf);
+  let s = 0; for (let i = 0; i < tbuf.length; i++) s += tbuf[i]*tbuf[i];
+  const db = 20*Math.log10(Math.sqrt(s/tbuf.length) + 1e-9);
+  smooth = db > smooth ? smooth*.5 + db*.5 : smooth*.85 + db*.15;
+  return smooth - floor;
+}
+function liveF0(){
+  const p = pitchAC(tbuf, sr, 0, tbuf.length, 60, 900);
+  return p && p.r > .7 ? p.f : 0;
+}
+function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+async function calibrate(){
+  const v = []; const t0 = performance.now();
+  while (performance.now() - t0 < 1500){ an.getFloatTimeDomainData(tbuf); let s = 0; for (let i = 0; i < tbuf.length; i++) s += tbuf[i]*tbuf[i]; v.push(20*Math.log10(Math.sqrt(s/tbuf.length) + 1e-9)); await wait(30); }
+  v.sort((a, b) => a - b); floor = Math.max(-80, v[v.length >> 1]); smooth = floor; store.set("floor", floor);
+  $("floorV").textContent = floor.toFixed(0);
+}
+
+/* ---------- colores del espectrograma ---------- */
+const STOPS = [[0,0,0,4],[.15,40,11,84],[.35,101,21,110],[.55,159,42,99],[.72,212,72,66],[.86,245,125,21],[1,252,255,164]];
+const LUT = new Uint8ClampedArray(256*3);
+for (let i = 0; i < 256; i++){
+  const t = i/255; let k = 0; while (k < STOPS.length - 2 && t > STOPS[k+1][0]) k++;
+  const a = STOPS[k], b = STOPS[k+1], u = (t - a[0])/(b[0] - a[0]);
+  for (let c = 0; c < 3; c++) LUT[i*3 + c] = a[c+1] + (b[c+1] - a[c+1])*u;
+}
+
+/* ---------- espectrograma en vivo ---------- */
+const spec = $("spec"), sg = spec.getContext("2d");
+let fmax = 5000, frozen = false, showF0 = true, tab = "espectro";
+function sizeSpec(){
+  const d = devicePixelRatio || 1; spec.width = Math.round(spec.clientWidth*d); spec.height = Math.round(spec.clientHeight*d);
+  sg.fillStyle = "#000"; sg.fillRect(0, 0, spec.width, spec.height);
+  const ax = $("axes"); ax.innerHTML = "";
+  const step = fmax > 5000 ? 2000 : 1000;
+  for (let f = step; f < fmax; f += step){ const el = document.createElement("div"); el.className = "ax"; el.style.top = (100 - f/fmax*100) + "%"; el.textContent = (f/1000) + " kHz"; ax.appendChild(el); }
+}
+new ResizeObserver(sizeSpec).observe(spec);
+function specColumn(f0){
+  an.getFloatFrequencyData(fbuf);
+  const W = spec.width, H = spec.height, cw = Math.max(2, Math.round((devicePixelRatio || 1)*2));
+  sg.drawImage(spec, cw, 0, W - cw, H, 0, 0, W - cw, H);
+  const img = sg.createImageData(cw, H), nb = fbuf.length, binHz = sr/2/nb;
+  for (let y = 0; y < H; y++){
+    const f = fmax*(1 - y/H), b = Math.min(nb - 1, Math.round(f/binHz));
+    const v = Math.max(0, Math.min(255, Math.round((fbuf[b] + 110)/90*255)));
+    for (let x = 0; x < cw; x++){ const o = (y*cw + x)*4; img.data[o] = LUT[v*3]; img.data[o+1] = LUT[v*3+1]; img.data[o+2] = LUT[v*3+2]; img.data[o+3] = 255; }
+  }
+  sg.putImageData(img, W - cw, 0);
+  if (showF0 && f0){ const y = H*(1 - f0/fmax); sg.fillStyle = "#38d6ff"; sg.fillRect(W - cw, y - 2, cw, 4); }
+}
+const NOTES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+function noteName(f){ const m = Math.round(69 + 12*Math.log2(f/440)); return NOTES[(m % 12 + 12) % 12] + (Math.floor(m/12) - 1); }
+let lastRead = 0;
+function loop(t){
+  if (an){
+    const rel = level();
+    if (tab === "espectro" && !frozen){
+      const f0 = rel > cfg.sens ? liveF0() : 0;
+      specColumn(f0);
+      if (t - lastRead > 150){ lastRead = t; $("rF0").textContent = f0 ? Math.round(f0) : "—"; $("rNote").textContent = f0 ? noteName(f0) : "—"; $("rDb").textContent = rel > 0 ? Math.round(rel) : "0"; }
+    }
+    if (task) task(rel, t);
+  }
+  requestAnimationFrame(loop);
+}
+let task = null;
+
+/* ---------- gráficas ---------- */
+function fitCanvas(c){ const d = devicePixelRatio || 1; c.width = Math.round(c.clientWidth*d); c.height = Math.round(c.clientHeight*d); const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); return [g, c.clientWidth, c.clientHeight]; }
+function drawSpecgram(c, x, N, hop, fm){
+  const d = devicePixelRatio || 1; c.width = Math.round(c.clientWidth*d); c.height = Math.round(c.clientHeight*d);
+  const g = c.getContext("2d"), W = c.width, H = c.height, nF = Math.max(1, Math.floor((x.length - N)/hop));
+  const re = new Float64Array(N), im = new Float64Array(N), w = hann(N), cols = [];
+  let mx = -300;
+  for (let k = 0; k < nF; k++){
+    for (let i = 0; i < N; i++){ re[i] = (x[k*hop + i] || 0)*w[i]; im[i] = 0; }
+    fft(re, im);
+    const col = new Float32Array(N/2);
+    for (let i = 0; i < N/2; i++){ col[i] = 10*Math.log10(re[i]*re[i] + im[i]*im[i] + 1e-20); if (col[i] > mx) mx = col[i]; }
+    cols.push(col);
+  }
+  const img = g.createImageData(W, H), binHz = sr/N;
+  for (let px = 0; px < W; px++){
+    const col = cols[Math.min(cols.length - 1, Math.floor(px/W*cols.length))];
+    for (let y = 0; y < H; y++){
+      const b = Math.min(N/2 - 1, Math.round(fm*(1 - y/H)/binHz));
+      const v = Math.max(0, Math.min(255, Math.round((col[b] - mx + 75)/75*255))), o = (y*W + px)*4;
+      img.data[o] = LUT[v*3]; img.data[o+1] = LUT[v*3+1]; img.data[o+2] = LUT[v*3+2]; img.data[o+3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+
+/* ---------- ataques ---------- */
+let atkCount = {golpeado: 0, normal: 0, soplado: 0}, atkN = 0, busy = false, activeBtn = null, runId = 0;
+const MBTN = "#atkBtn,#cpVowel,#cpSpeech,#tmfBtn,#sBtn,#zBtn";
+function startMeasure(btn){
+  if (busy){ if (btn === activeBtn) cancel(); return false; }
+  busy = true; activeBtn = btn; runId++; btn.dataset.txt = btn.textContent; btn.textContent = "Cancelar";
+  document.querySelectorAll(MBTN).forEach(el => { if (el !== btn) el.disabled = true; });
+  return true;
+}
+function setBusy(b){
+  if (b) return;
+  busy = false; if (activeBtn){ activeBtn.textContent = activeBtn.dataset.txt; activeBtn = null; }
+  document.querySelectorAll(MBTN).forEach(el => el.disabled = false);
+}
+function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus"].forEach(id => $(id).textContent = ""); }
+$("atkBtn").addEventListener("click", e => {
+  if (!startMeasure(e.currentTarget)) return;
+  let quiet = 0, ph = "quiet", trig = 0, last = performance.now();
+  $("atkStatus").textContent = "Silencio…";
+  task = (rel, t) => {
+    const dt = (t - last)/1000; last = t;
+    if (ph === "quiet"){ quiet = rel < cfg.sens ? quiet + dt : 0; if (quiet > .6){ ph = "ready"; $("atkStatus").textContent = "Ahora decí «a»"; } }
+    else if (ph === "ready" && rel >= cfg.sens + 4){ ph = "rec"; trig = t; $("atkStatus").textContent = "Analizando…"; }
+    else if (ph === "rec" && t - trig > 650){
+      task = null;
+      const x = ringLast(1.45), a = attack(x, sr), c = classifyAttack(a, cfg);
+      setBusy(false);
+      if (!a || !c){ $("atkStatus").textContent = "No se detectó un inicio claro. Probá de nuevo con más silencio antes."; return; }
+      $("atkStatus").textContent = "";
+      showAttack(x, a, c);
+    }
+  };
+});
+function showAttack(x, a, c){
+  $("atkRes").hidden = false;
+  $("atkChip").className = "chip " + c.key; $("atkChip").textContent = c.label;
+  $("atkRise").textContent = Math.round(a.rise);
+  $("atkAsp").textContent = a.asp == null ? "—" : Math.round(a.asp);
+  atkN++; $("atkN").textContent = atkN;
+  if (atkCount[c.key] != null) atkCount[c.key]++;
+  $("atkCounts").innerHTML = `<span>Golpeados: ${atkCount.golpeado}</span><span>Normales: ${atkCount.normal}</span><span>Soplados: ${atkCount.soplado}</span>`;
+  addHist({type: "ataque", label: c.label, rise: +a.rise.toFixed(1), asp: a.asp == null ? null : +a.asp.toFixed(1)});
+  const s0 = Math.max(0, a.t0 - Math.round(.1*sr)), seg = x.subarray(s0, Math.min(x.length, s0 + Math.round(.5*sr)));
+  const [g, W, H] = fitCanvas($("atkPlot"));
+  const css = getComputedStyle(document.body);
+  let mx = 1e-9; for (let i = 0; i < seg.length; i++) mx = Math.max(mx, Math.abs(seg[i]));
+  const X = i => i/seg.length*W;
+  if (a.tv > 0 && a.tv > a.t0){ g.fillStyle = "#d9822b44"; g.fillRect(X(a.t0 - s0), 0, X(a.tv - a.t0), H); }
+  g.strokeStyle = css.getPropertyValue("--soft"); g.lineWidth = 1; g.beginPath();
+  for (let px = 0; px < W; px++){
+    const i0 = Math.floor(px/W*seg.length), i1 = Math.floor((px + 1)/W*seg.length); let lo = 0, hi = 0;
+    for (let i = i0; i < i1; i++){ lo = Math.min(lo, seg[i]); hi = Math.max(hi, seg[i]); }
+    g.moveTo(px + .5, H/2 - hi/mx*H*.45); g.lineTo(px + .5, H/2 - lo/mx*H*.45);
+  }
+  g.stroke();
+  const mark = (i, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(X(i - s0), 0); g.lineTo(X(i - s0), H); g.stroke(); };
+  mark(a.t0, "#8a94ad"); if (a.tv > 0) mark(a.tv, "#e0115f");
+  g.fillStyle = css.getPropertyValue("--soft"); g.font = "12px 'Red Hat Text', sans-serif"; g.fillText("0", 4, H - 6); g.textAlign = "right"; g.fillText("500 ms", W - 4, H - 6);
+  drawSpecgram($("atkSg"), seg, 512, Math.max(1, Math.round(sr*.002)), 5000);
+}
+
+/* ---------- CPPS ---------- */
+function record(sec, label, onTick){
+  return new Promise(res => {
+    let ph = "wait", t1 = 0;
+    $("cpStatus").textContent = label;
+    task = (rel, t) => {
+      if (ph === "wait" && rel >= cfg.sens + 4){ ph = "rec"; t1 = t; rec = [new Float32Array(ringLast(.15))]; }
+      else if (ph === "rec"){
+        const left = sec - (t - t1)/1000;
+        if (onTick) onTick(left);
+        if (left <= 0){ task = null; const x = joinRec(rec); rec = null; res(x); }
+      }
+    };
+  });
+}
+async function measureCPPS(kind, btn){
+  if (!startMeasure(btn)) return; const id = runId;
+  const sec = kind === "vocal" ? 3.6 : 5.2;
+  const x = await record(sec, kind === "vocal" ? "Sostené «a» con tu voz habitual…" : "Leé la frase con tu voz habitual…", left => { $("cpStatus").textContent = `Grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; });
+  if (id !== runId) return;
+  $("cpStatus").textContent = "Calculando…";
+  await wait(30);
+  const cut = kind === "vocal" ? x.subarray(Math.round(.45*sr), x.length - Math.round(.15*sr)) : x;
+  const r = cpps(cut, sr, kind !== "vocal");
+  const fs = [];
+  for (let s = 0; s + Math.round(.04*sr) < cut.length; s += Math.round(.01*sr)){ const p = pitchAC(cut, sr, s, Math.round(.04*sr), 60, 600); if (p && p.r > .6) fs.push(p.f); }
+  setBusy(false);
+  if (!r || fs.length < 10){ $("cpStatus").textContent = "No hubo suficiente voz para analizar. Probá de nuevo más cerca del celular."; return; }
+  const mean = fs.reduce((a, b) => a + b, 0)/fs.length;
+  const st = fs.map(f => 12*Math.log2(f/mean)), sd = Math.sqrt(st.reduce((a, b) => a + b*b, 0)/st.length);
+  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.task === kind);
+  $("cpStatus").textContent = "";
+  $("cpRes").hidden = false;
+  $("cpVal").textContent = f1(r.cpps);
+  $("cpTask").textContent = kind === "vocal" ? "vocal sostenida" : "frase";
+  $("cpF0").textContent = Math.round(mean);
+  $("cpSd").textContent = f1(sd);
+  $("cpDiff").textContent = prev ? (r.cpps - prev.cpps >= 0 ? "+" : "") + f1(r.cpps - prev.cpps) + " dB" : "Primera";
+  addHist({type: "cpps", task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2)});
+  drawSpecgram($("cpSg"), cut, 1024, Math.round(sr*.01), 5000);
+}
+$("cpVowel").addEventListener("click", e => measureCPPS("vocal", e.currentTarget));
+$("cpSpeech").addEventListener("click", e => measureCPPS("frase", e.currentTarget));
+
+/* ---------- TMF y s/z ---------- */
+function sustain(kind, show){
+  return new Promise(res => {
+    let ph = "wait", t1 = 0, secs = 0, off = 0, last = 0;
+    task = (rel, t) => {
+      const dt = last ? (t - last)/1000 : 0; last = t;
+      const on = rel >= cfg.sens;
+      if (ph === "wait"){ if (on){ ph = "on"; t1 = t; } return; }
+      if (on){ secs += dt; off = 0; } else off += dt;
+      show(secs);
+      if (off > .5){ task = null; res(secs); }
+    };
+  });
+}
+const fmtS = s => s.toFixed(1).replace(".", ",") + " s";
+$("tmfBtn").addEventListener("click", async e => {
+  if (!startMeasure(e.currentTarget)) return; const id = runId;
+  $("tmfT").textContent = "0,0 s"; $("tStatus").textContent = "Esperando la «a»…";
+  const s = await sustain("tmf", v => { $("tmfT").textContent = fmtS(v); $("tStatus").textContent = "Midiendo…"; });
+  if (id !== runId) return;
+  setBusy(false); $("tStatus").textContent = "";
+  if (s > .8){ addHist({type: "tmf", secs: +s.toFixed(1)}); const best = Math.max(...hist.filter(h => h.type === "tmf" && h.date === today()).map(h => h.secs)); $("tmfBest").textContent = `Mejor de hoy: ${fmtS(best)}`; }
+});
+let sDur = null, zDur = null;
+function updSZ(){ $("sT").textContent = sDur == null ? "—" : f1(sDur); $("zT").textContent = zDur == null ? "—" : f1(zDur); $("szR").textContent = sDur && zDur ? (sDur/zDur).toFixed(2).replace(".", ",") : "—"; }
+async function measureSZ(which, btn){
+  if (!startMeasure(btn)) return; const id = runId;
+  $("tStatus").textContent = which === "s" ? "Sostené «sss»…" : "Sostené «zzz»…";
+  const s = await sustain(which, v => { $(which + "T").textContent = f1(v); });
+  if (id !== runId) return;
+  setBusy(false); $("tStatus").textContent = "";
+  if (which === "s") sDur = s; else zDur = s;
+  updSZ();
+  if (sDur && zDur){ addHist({type: "sz", s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("tStatus").textContent = "Guardado en el historial."; }
+}
+$("sBtn").addEventListener("click", e => measureSZ("s", e.currentTarget));
+$("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
+
+/* ---------- historial ---------- */
+const fmtDate = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
+function describe(h){
+  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz"];
+  if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
+  if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
+  if (h.type === "sz") return ["s/z", String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
+  return [h.type, ""];
+}
+function renderHist(){
+  $("hBody").innerHTML = hist.slice(-40).reverse().map(h => { const [a, b] = describe(h); return `<tr><td>${fmtDate(h.date)}</td><td>${a}</td><td>${b}</td></tr>`; }).join("") || `<tr><td colspan="3">Todavía no hay registros.</td></tr>`;
+  const [g, W, H] = fitCanvas($("hPlot"));
+  const css = getComputedStyle(document.body), soft = css.getPropertyValue("--soft");
+  const pts = hist.filter(h => h.type === "cpps");
+  g.fillStyle = soft; g.font = "12px 'Red Hat Text', sans-serif";
+  if (pts.length < 2){ g.textAlign = "center"; g.fillText("Hacen falta al menos dos mediciones de CPPS.", W/2, H/2); return; }
+  const lo = Math.floor(Math.min(...pts.map(p => p.cpps)) - 1), hi = Math.ceil(Math.max(...pts.map(p => p.cpps)) + 1);
+  const t0 = pts[0].ts, t1 = pts[pts.length - 1].ts || t0 + 1, L = 34, R = 10, T = 10, B = 22;
+  const X = ts => L + (ts - t0)/Math.max(1, t1 - t0)*(W - L - R), Y = v => T + (hi - v)/(hi - lo)*(H - T - B);
+  g.strokeStyle = css.getPropertyValue("--line"); g.lineWidth = 1; g.textAlign = "right";
+  for (let v = lo; v <= hi; v += Math.max(1, Math.round((hi - lo)/4))){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v, L - 6, Y(v) + 4); }
+  g.textAlign = "left"; g.fillText(fmtDate(pts[0].date), L, H - 5); g.textAlign = "right"; g.fillText(fmtDate(pts[pts.length - 1].date), W - R, H - 5);
+  for (const [task, col] of [["vocal", "#e0115f"], ["frase", "#2a6fdb"]]){
+    const p = pts.filter(q => q.task === task); if (!p.length) continue;
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(q.ts), Y(q.cpps)) : g.moveTo(X(q.ts), Y(q.cpps))); g.stroke();
+    for (const q of p){ g.beginPath(); g.arc(X(q.ts), Y(q.cpps), 3.5, 0, 7); g.fill(); }
+  }
+}
+function histText(){
+  const lines = [`Mirá tu Voz – registros`, `Paciente: ${cfg.code || "sin código"}`, ""];
+  for (const h of hist.slice(-60)){ const [a, b] = describe(h); lines.push(`${fmtDate(h.date)} · ${a}: ${b}`); }
+  return lines.join("\n");
+}
+function histCsv(){
+  const head = ["Paciente","Fecha","Prueba","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","/z/ (s)","s/z"];
+  const n = v => v == null ? "" : String(v).replace(".", ",");
+  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type, n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio)]);
+  return [head, ...rows].map(r => r.join(";")).join("\n");
+}
+$("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
+$("hCsv").addEventListener("click", () => {
+  try { const b = new Blob(["﻿" + histCsv()], {type: "text/csv;charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mira-tu-voz.csv"; document.body.appendChild(a); a.click(); a.remove(); $("hNote").textContent = "Archivo descargado."; }
+  catch(e){ $("hNote").textContent = "No se pudo descargar."; }
+});
+$("hClear").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tocá otra vez para borrar"; return; }
+  hist = []; store.set("hist", hist); b.dataset.sure = ""; b.textContent = "Borrar todo"; renderHist();
+});
+
+/* ---------- pestañas y ventanas ---------- */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  if (busy) cancel();
+  tab = b.dataset.t;
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "t-" + tab);
+  if (tab === "espectro") sizeSpec();
+  if (tab === "historial") renderHist();
+}));
+$("freeze").addEventListener("click", () => { frozen = !frozen; $("freeze").textContent = frozen ? "Seguir" : "Pausar"; });
+$("range").addEventListener("click", () => { fmax = fmax === 5000 ? 8000 : 5000; $("range").textContent = fmax === 5000 ? "Hasta 8 kHz" : "Hasta 5 kHz"; sizeSpec(); });
+$("f0tog").addEventListener("click", () => { showF0 = !showF0; $("f0tog").textContent = showF0 ? "Ocultar F0" : "Mostrar F0"; });
+$("goBtn").addEventListener("click", async () => {
+  $("err").textContent = "";
+  if (!(await initMic())){ $("err").textContent = "No se pudo usar el micrófono. Revisá el permiso del navegador y que la página se abra con https."; return; }
+  if (actx.state === "suspended") await actx.resume();
+  $("goBtn").disabled = true; $("goBtn").textContent = "Midiendo el silencio…";
+  await calibrate();
+  $("startOv").hidden = true;
+  sizeSpec(); requestAnimationFrame(loop);
+});
+$("credBtn").addEventListener("click", () => { $("credOv").hidden = false; });
+$("credClose").addEventListener("click", () => { $("credOv").hidden = true; });
+$("setBtn").addEventListener("click", () => { $("setOv").hidden = false; });
+$("setClose").addEventListener("click", () => { $("setOv").hidden = true; });
+$("recal").addEventListener("click", async () => { if (!an) return; $("recal").textContent = "Silencio…"; await calibrate(); $("recal").textContent = "Medir silencio"; });
+for (const id of ["asp", "hard", "sens"]){
+  const el = $(id); el.value = cfg[id]; $(id + "V").textContent = cfg[id];
+  el.addEventListener("input", () => { cfg[id] = +el.value; $(id + "V").textContent = el.value; store.set("cfg", cfg); });
+}
+$("code").value = cfg.code;
+$("code").addEventListener("input", e => { cfg.code = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12); e.target.value = cfg.code; store.set("cfg", cfg); });
+$("floorV").textContent = floor.toFixed(0);
+}
+</script>
+</body>
+</html>
