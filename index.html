@@ -163,6 +163,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
         <canvas class="sg" id="atkSg"></canvas>
         <p class="legend">Gris: comienza el sonido · Magenta: comienza la vibración periódica. Una zona naranja ancha indica soplo previo; una subida casi vertical, golpe glótico.</p>
         <div class="counts" id="atkCounts"></div>
+        <p class="note" style="margin-top:10px">En la compu, el micrófono suele aplicar supresión de ruido y control de volumen automáticos que suavizan los inicios y borran el soplo. Para medir ataques conviene el celular o un micrófono externo.</p>
       </div>
     </div>
   </section>
@@ -400,34 +401,45 @@ function cpps(x, sr, voicedOnly){
   return {cpps: mean, frames: vals.length};
 }
 
-/* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad, rise = 10–90 % */
+/* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad,
+   rise = 10–90 % hasta la primera meseta de la envolvente (no el pico global) */
 function attack(x, sr){
   const F = Math.round(sr*.002), nF = Math.floor(x.length/F), env = new Float64Array(nF), db = new Float64Array(nF);
   for (let k = 0; k < nF; k++){ let e = 0; for (let i = k*F; i < (k + 1)*F; i++) e += x[i]*x[i]; env[k] = Math.sqrt(e/F); db[k] = 20*Math.log10(env[k] + 1e-9); }
   const pre = Math.min(nF, Math.round(.08*sr/F)), srt = Array.from(db.slice(0, pre)).sort((a, b) => a - b), floorDb = srt[srt.length >> 1];
   let peakDb = -200; for (let k = 0; k < nF; k++) peakDb = Math.max(peakDb, db[k]);
   if (peakDb - floorDb < 15) return null;
-  const thr = floorDb + Math.min(12, (peakDb - floorDb)*.35);
+  /* umbral bajo para captar el soplo previo */
+  const thr = floorDb + Math.max(6, Math.min(10, (peakDb - floorDb)*.2));
   let k0 = -1;
-  for (let k = pre; k < nF - 3; k++) if (db[k] > thr && db[k+1] > thr && db[k+2] > thr){ k0 = k; break; }
+  for (let k = pre; k < nF - 5; k++) if (db[k] > thr && db[k+1] > thr && db[k+2] > thr && db[k+3] > thr && db[k+4] > thr){ k0 = k; break; }
   if (k0 < 0) return null;
-  const W = Math.round(sr*.025), step = Math.round(sr*.0025);
+  /* inicio de la vibración periódica */
+  const W = Math.round(sr*.02), step = Math.round(sr*.002);
   let tv = -1;
-  for (let s = Math.max(0, (k0 - 10)*F); s + W < x.length && s < (k0 + 250)*F; s += step){
-    let e = 0; for (let i = s; i < s + W; i++) e += x[i]*x[i];
-    if (20*Math.log10(Math.sqrt(e/W) + 1e-9) < thr - 3) continue;
+  for (let s = k0*F; s + W < x.length && s < (k0 + 300)*F; s += step){
     const p = pitchAC(x, sr, s, W, 70, 600);
-    if (p && p.r > .6){ tv = s + W/2; break; }
+    if (p && p.r > .65){ tv = s + Math.round(W*.25); break; }
   }
-  const end = Math.min(nF, k0 + Math.round(.4*sr/F));
-  let pk = 0; for (let k = k0; k < end; k++) pk = Math.max(pk, env[k]);
-  let k10 = k0, k90 = k0;
-  for (let k = k0 - 5 > 0 ? k0 - 5 : 0; k < end; k++){ if (env[k] >= .1*pk){ k10 = k; break; } }
-  for (let k = k10; k < end; k++){ if (env[k] >= .9*pk){ k90 = k; break; } }
-  const t0 = k10*F;
+  /* envolvente suavizada (10 ms) desde el inicio de la vibración */
+  const kv = tv > 0 ? Math.floor(tv/F) : k0, sm = new Float64Array(nF);
+  for (let k = 0; k < nF; k++){ let t = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(nF - 1, k + 2); j++){ t += env[j]; n++; } sm[k] = t/n; }
+  /* fin de la subida inicial: cuando la pendiente cae por debajo del 20 % de la máxima */
+  const lim = Math.min(nF - 2, kv + Math.round(.25*sr/F));
+  let ms = 0, kms = kv;
+  for (let k = Math.max(1, kv - 5); k < Math.min(lim, kv + Math.round(.08*sr/F)); k++){ const d = sm[k+1] - sm[k-1]; if (d > ms){ ms = d; kms = k; } }
+  let kp = lim;
+  for (let k = kms; k < lim - 3; k++){
+    if (sm[k+1] - sm[k-1] < .2*ms && sm[k+2] - sm[k] < .2*ms && sm[k+3] - sm[k+1] < .2*ms){ kp = k; break; }
+  }
+  const pk = sm[kp];
+  let k10 = kv, k90 = kp;
+  for (let k = Math.max(0, kv - 15); k <= kp; k++){ if (sm[k] >= .1*pk){ k10 = k; break; } }
+  for (let k = k10; k <= kp; k++){ if (sm[k] >= .9*pk){ k90 = k; break; } }
+  const t0 = k0*F;
   return {
-    t0, tv, rise: (k90 - k10)*F/sr*1000,
-    asp: tv < 0 ? null : Math.max(0, (tv - t0)/sr*1000 - 12.5),
+    t0, tv, rise: Math.max(0, (k90 - k10)*F/sr*1000),
+    asp: tv < 0 ? null : Math.max(0, (tv - t0)/sr*1000),
     env, F, floorDb
   };
 }
