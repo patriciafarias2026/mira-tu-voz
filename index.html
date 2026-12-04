@@ -3,1345 +3,1208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirá tu Voz</title>
+<title>Voz en Juego</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: clínico y sereno, para adultos; números claros y pocas palabras.
-IDEA: ver la propia voz, como la pantalla de un laboratorio de voz de bolsillo, como la pantalla de un equipo de análisis acústico.
-PICTURE: el espectrograma en vivo ocupa la pantalla; cada prueba muestra su propia gráfica.
-COLOUR and TYPE: azul Oxford, paneles blancos, magenta para el resultado; Red Hat Display y Red Hat Text.
-LAYOUT: banda superior con pestañas, una columna de paneles, resultados grandes arriba.
+VOICE: juego infantil, cálido y simple; consignas cortas y habladas.
+IDEA: cuatro amigos que reaccionan a la voz: globo, sorbete, pajarito y sirena.
+PICTURE: cada juego dibujado grande en un cielo, con un medidor de voz al costado.
+COLOUR and TYPE: cielo celeste, coral, verde y amarillo de acento; Baloo 2.
+LAYOUT: una columna, menú de tarjetas grandes y juego a pantalla completa.
 */
-:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#070f26);--panel:light-dark(#ffffff,#101b3d);--ink:light-dark(#0b1f4b,#e8edf8);--soft:light-dark(#5a6788,#9fb0d4);--band:#0b1f4b;--mag:#e0115f;--line:light-dark(#d9e0ec,#22305a);--ok:#1f9d63;--warn:#d9822b}
+:root{color-scheme:light dark;--bg:light-dark(#7cc8f2,#14204a);--bg2:light-dark(#c9ecff,#2b3a78);--ink:light-dark(#12305a,#f3f6ff);--panel:light-dark(#ffffffee,#1d2a5cee);--ok:#2fbf71;--loud:#ff4d4d;--sun:#ffd23f;--coral:#ff6b5b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-body.banner{padding-bottom:80px}
-header{background:var(--band);color:#f3f6ff;padding:14px max(4vw,14px) 0}
-.top{display:flex;align-items:center;gap:10px}
-h1{font:700 24px/1.05 "Red Hat Display",sans-serif;margin:0;flex:1}
-h1 small{display:block;font:500 13px/1.3 "Red Hat Text",sans-serif;opacity:.75;margin-top:3px}
-.icon{background:#ffffff1a;color:#fff;border:0;border-radius:12px;min-width:44px;min-height:44px;font:700 15px "Red Hat Text",sans-serif;cursor:pointer;padding:0 12px}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
-nav button{flex:none;background:none;border:0;color:#c9d4ee;font:700 15px "Red Hat Text",sans-serif;padding:12px 12px 13px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
-nav button[aria-selected=true]{color:#fff;border-color:var(--mag)}
-main{max-width:860px;margin:0 auto;padding:14px max(3vw,12px) 28px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.panel h2{font:700 20px/1.15 "Red Hat Display",sans-serif;margin:0 0 6px}
-.panel p{margin:4px 0 10px;color:var(--soft)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button.b{font:700 16px "Red Hat Text",sans-serif;min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.p{background:var(--mag);border-color:var(--mag);color:#fff}
-button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
-button:disabled{opacity:.5}
-.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.read div{background:light-dark(#f4f6fb,#0c1532);border-radius:12px;padding:10px 12px}
-.read b{display:block;font:700 22px/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.read span{font-size:13px;color:var(--soft)}
-.fig{position:relative;border-radius:12px;overflow:hidden;background:#000}
-#spec{display:block;width:100%;height:min(52vh,420px);cursor:pointer}
-.snaps{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.snaps:empty{display:none}
-.snaps figure{margin:0;flex:0 0 auto;width:132px}.snaps img{width:132px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:pointer}
-.snaps figcaption{font-size:12px;color:var(--soft);text-align:center;margin-top:2px}
-.ax{position:absolute;right:6px;font:700 12px "Red Hat Text",sans-serif;color:#ffffffcc;transform:translateY(-50%);pointer-events:none}
-.res{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0}
-.big{font:700 clamp(40px,11vw,64px)/1 "Red Hat Display",sans-serif;color:var(--mag);font-variant-numeric:tabular-nums}
-.chip{display:inline-block;font:700 16px "Red Hat Text",sans-serif;padding:6px 12px;border-radius:999px;color:#fff}
-.chip.golpeado{background:#c0392b}.chip.normal{background:var(--ok)}.chip.soplado{background:var(--warn)}.chip.sinvoz{background:#6b7280}
-.status{font:700 18px "Red Hat Display",sans-serif;min-height:1.5em;margin:6px 0}
-canvas.plot{display:block;width:100%;height:170px;border-radius:10px;background:light-dark(#f4f6fb,#0c1532)}
-canvas.sg{display:block;width:100%;height:150px;border-radius:10px;background:#000;margin-top:8px}
-.legend{font-size:13px;color:var(--soft);margin-top:6px}
-.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.counts span{font-size:14px;padding:4px 10px;border-radius:999px;background:light-dark(#f4f6fb,#0c1532)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
-td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto}
-.over{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+html,body{height:100%}
+@supports (height:100dvh){html,body{height:100dvh}}
+body{margin:0;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.app{position:relative;height:100%;max-width:620px;margin:0 auto;display:grid;grid-template-rows:auto 1fr}
+.app.banner{padding-bottom:80px}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{width:34px;height:34px;flex:none}
+#back:not([hidden])+.logo{display:none}
+h1{font-size:24px;margin:0;line-height:1.05;flex:1}
+.stars{font-weight:800;font-size:20px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.stars svg{width:26px;height:26px}
+button{font:inherit;font-weight:700;font-size:17px;min-height:46px;padding:6px 16px;border-radius:24px;border:0;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #0002}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.big{background:var(--coral);color:#fff;font-size:22px;padding:10px 30px}
+#back{padding:0 14px;font-size:22px}
+/* menú */
+#home{overflow:auto;padding:4px 14px 18px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gcard{display:grid;gap:2px;justify-items:center;text-align:center;padding:14px 10px;border-radius:26px;min-height:170px}
+.gcard svg{width:84px;height:84px}
+.gcard b{font-size:20px;line-height:1.1}
+.gcard small{font-weight:500;font-size:14px;opacity:.8;line-height:1.2}
+.plan{background:var(--panel);color:var(--ink);border-radius:26px;padding:14px 16px;margin:0 auto 14px;max-width:560px;box-shadow:0 3px 0 #0002}
+.plan h2{margin:0 0 6px;font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan .streak{font-size:16px;font-weight:700;background:#ffd23f55;border-radius:14px;padding:2px 10px;white-space:nowrap}
+.pitem{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;text-align:left;border-radius:18px;padding:8px 14px;margin:6px 0;min-height:56px;background:light-dark(#eaf6ff,#24346e)}
+.pitem .pb{grid-column:1/3;height:10px;border-radius:6px;background:#8fa8c844;overflow:hidden}.pitem .pb i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.pitem.done{background:light-dark(#dff7e9,#1f4a3a)}
+.plan .yay{margin:8px 0 0;font-weight:700;text-align:center;font-size:19px}
+.pe{display:grid;grid-template-columns:1fr 120px;gap:6px 10px;align-items:center}.pe select{padding:6px 8px}
+.btnl{display:inline-flex;align-items:center;font-weight:700;font-size:17px;min-height:46px;padding:6px 16px;border-radius:24px;background:var(--panel);color:var(--ink);text-decoration:none;box-shadow:0 3px 0 #0002}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.hello{margin:2px 4px 12px;font-size:18px}
+.sign{text-align:center;font-size:14px;opacity:.8;margin:14px 0 0}
+/* juego */
+#game{display:grid;grid-template-rows:1fr auto auto auto;min-height:0}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:10px;padding:0 14px;min-height:0}
+.sky{position:relative;overflow:hidden;border-radius:28px;background:light-dark(#ffffff22,#ffffff10)}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.meter{position:relative;border-radius:21px;background:var(--panel);overflow:hidden;box-shadow:inset 0 2px 6px #0002}
+.zone{position:absolute;left:0;right:0}
+#zLoud{top:0;background:#ff4d4d33}#zOk{background:#2fbf7133}
+#lvl{position:absolute;left:6px;right:6px;bottom:6px;border-radius:15px;background:var(--ok);height:0}
+.msg{text-align:center;font-size:22px;font-weight:800;min-height:2.5em;display:grid;place-items:center;padding:2px 14px;line-height:1.1}
+.bar{height:14px;border-radius:9px;background:var(--panel);margin:0 14px;overflow:hidden}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--sun),#ff9f43);border-radius:9px}
+.gfoot{display:flex;gap:10px;padding:10px 14px 14px;justify-content:center;flex-wrap:wrap}
+/* ventanas */
+.over{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0006;z-index:5}
 .over[hidden],[hidden]{display:none!important}
-.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
-.card h2{font:700 24px/1.1 "Red Hat Display",sans-serif;margin:0 0 8px}
-.card h3{margin:14px 0 4px;font:700 17px "Red Hat Display",sans-serif}
-.card label{font-weight:700;display:block;margin-top:10px}
-.card small,.note{display:block;font-size:14px;color:var(--soft);line-height:1.4}
-input[type=range]{width:100%;height:32px;accent-color:var(--mag)}
-input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.timer{font:700 clamp(56px,16vw,96px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
-.pbar{height:12px;border-radius:6px;background:light-dark(#e6ebf4,#0c1532);overflow:hidden;margin-top:8px}
-.pbar i{display:block;height:100%;width:0;background:var(--mag);border-radius:6px}
-.lvl{height:8px;border-radius:4px;background:light-dark(#eef2f8,#0c1532);overflow:hidden;margin-top:8px}
-.lvl i{display:block;height:100%;width:0;border-radius:4px}
-.items{display:grid;gap:8px;margin-top:12px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;background:light-dark(#f4f6fb,#0c1532);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.item .iname{font:700 16px "Red Hat Text",sans-serif}
-.item .idet{grid-column:1;font-size:14px;color:var(--soft)}
-.item .istate{grid-column:2;grid-row:1/3;align-self:center;font:700 14px "Red Hat Text",sans-serif;color:var(--mag);white-space:nowrap}
-.item .ibar{grid-column:1/3;height:6px;border-radius:3px;background:light-dark(#e1e7f1,#16224d);overflow:hidden;margin-top:6px}
-.item .ibar i{display:block;height:100%;background:var(--mag)}
-.item.ok .istate{color:var(--ok)}.item.ok .ibar i{background:var(--ok)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--soft)}
-.week div{display:grid;gap:4px;justify-items:center}
-.wbar{display:flex;align-items:flex-end;width:100%;max-width:34px;height:64px;border-radius:8px;background:light-dark(#eef2f8,#0c1532);overflow:hidden}
-.wbar i{display:block;width:100%;background:var(--mag)}
-.perow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.chk{display:flex!important;align-items:center;gap:8px;font-weight:500!important;margin:0!important;min-height:36px}
-.chk input{width:20px;height:20px;accent-color:var(--mag)}
-.tg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);white-space:nowrap}
-.tg input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.pecust{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-input[type=time]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-a.lnk{display:inline-flex;align-items:center;text-decoration:none}
-#rcList{margin:4px 0 8px;padding-left:20px}
-.pos{margin:10px 0 0;text-align:center}.pos svg{width:100%;max-width:340px;height:auto;background:#f4f6fb;border-radius:12px}
-.pos figcaption{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.4}
-.pcfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.pcfg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
-.pSel{font:inherit;font-size:14px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
-.pcfg select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip2{font:700 15px "Red Hat Text",sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.chip2[aria-checked=true]{background:var(--band);color:#fff;border-color:var(--band)}
-canvas.chart{display:block;width:100%;height:260px;border-radius:10px;background:light-dark(#f4f6fb,#0c1532)}
-canvas.chart.sm{height:170px}
-h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
-.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:12px}.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-@media(max-width:520px){.pcfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.posd{margin-top:10px}.posd summary{cursor:pointer;font-weight:700;min-height:32px}
-@media(max-width:520px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--panel);color:var(--ink);border-radius:26px;padding:20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 30px #0004}
+.card h2{margin:0 0 8px;font-size:28px;line-height:1.05}
+.card h3{margin:14px 0 4px;font-size:19px}
+.card p{margin:6px 0 12px}
+.row{display:grid;gap:2px;margin:10px 0}
+.row label{font-weight:700}
+.row small{opacity:.75;font-size:14px;line-height:1.3}
+input[type=text],textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid #8fa8c8;background:light-dark(#fff,#16224d);color:var(--ink)}
+textarea{resize:vertical;min-height:110px}
+.card.wide{max-width:680px}
+.scroll{overflow-x:auto}
+.bars{display:grid;gap:4px;margin:10px 0}
+.bars div{display:grid;grid-template-columns:52px 1fr 44px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;border-radius:7px;background:var(--coral)}
+input[type=range]{width:100%;height:32px;accent-color:var(--coral)}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #8883}
+.stat span{flex:1 1 45%}.stat b{flex:1 1 55%;text-align:right;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:14px;opacity:.75;margin-top:10px;line-height:1.35}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:4px 2px;text-align:left;border-bottom:1px solid #8883}
+td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <h1>Mirá tu Voz<small>Dra. Patricia G. Farias · Especialista en Vocología</small></h1>
-    <button class="icon" id="setBtn" aria-label="Ajustes">Ajustes</button>
+<div class="app" id="app">
+  <header>
+    <button id="back" hidden aria-label="Volver al menú">‹</button>
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h22a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H16l-7 6v-6H6a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" fill="#ff6b5b"/><path d="M10 18v4M15 15v10M20 12v16M25 16v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><h1 id="title">Voz en Juego</h1>
+    <div class="stars" aria-label="Estrellas de hoy"><svg viewBox="0 0 24 24"><path fill="#ffd23f" stroke="#e0a800" stroke-width="1.2" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><span id="starN">0</span></div>
+  </header>
+
+  <main id="home">
+    <p class="hello">¡Hola! Elegí un juego y usá tu voz.</p>
+    <div class="plan" id="planBox" hidden></div>
+    <div class="games">
+      <button class="gcard" data-g="globito">
+        <svg viewBox="0 0 80 80"><path d="M40 66 C 38 72, 44 76, 40 80" stroke="#12305a" stroke-width="2" fill="none"/><ellipse cx="40" cy="34" rx="24" ry="29" fill="#ff6b5b"/><ellipse cx="31" cy="24" rx="5" ry="9" fill="#fff" opacity=".4"/><circle cx="33" cy="34" r="3" fill="#3a1020"/><circle cx="47" cy="34" r="3" fill="#3a1020"/><path d="M33 44 Q40 50 47 44" stroke="#3a1020" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <b>Globito</b><small>Inflalo con voz suave</small>
+      </button>
+      <button class="gcard" data-g="leon">
+        <svg viewBox="0 0 80 80"><g fill="#f08a24"><circle cx="40" cy="14" r="9"/><circle cx="58" cy="20" r="9"/><circle cx="66" cy="38" r="9"/><circle cx="58" cy="56" r="9"/><circle cx="40" cy="62" r="9"/><circle cx="22" cy="56" r="9"/><circle cx="14" cy="38" r="9"/><circle cx="22" cy="20" r="9"/></g><circle cx="40" cy="38" r="22" fill="#ffd23f"/><circle cx="32" cy="34" r="3" fill="#3a1020"/><circle cx="48" cy="34" r="3" fill="#3a1020"/><path d="M36 42 h8 l-4 5z" fill="#3a1020"/><path d="M34 50 Q40 54 46 50" stroke="#3a1020" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <b>León y ratón</b><small>Voz suave o fuerte, sin gritar</small>
+      </button>
+      <button class="gcard" data-g="sorbete">
+        <svg viewBox="0 0 80 80"><path d="M18 22 L62 22 L56 74 L24 74 Z" fill="#cfefff" stroke="#7aa9c9" stroke-width="2"/><path d="M21 40 L59 40 L56 74 L24 74 Z" fill="#59b8ff"/><rect x="44" y="4" width="6" height="56" rx="3" fill="#ff6b5b" transform="rotate(14 47 32)"/><circle cx="36" cy="60" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="42" cy="50" r="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="34" cy="46" r="2.5" fill="none" stroke="#fff" stroke-width="2"/></svg>
+        <b>Sorbete mágico</b><small>Burbujas con «uuu»</small>
+      </button>
+      <button class="gcard" data-g="velitas">
+        <svg viewBox="0 0 80 80"><rect x="12" y="46" width="56" height="26" rx="6" fill="#ff9db0"/><path d="M12 52 q7 8 14 0 t14 0 t14 0 t14 0" fill="#fff4f6"/><rect x="22" y="30" width="6" height="16" rx="2" fill="#59b8ff"/><rect x="37" y="28" width="6" height="18" rx="2" fill="#ffd23f"/><rect x="52" y="30" width="6" height="16" rx="2" fill="#2fbf71"/><path d="M25 18 q5 7 0 11 q-5-4 0-11z" fill="#ff9f43"/><path d="M40 16 q5 7 0 11 q-5-4 0-11z" fill="#ff9f43"/><path d="M55 18 q5 7 0 11 q-5-4 0-11z" fill="#ff9f43"/></svg>
+        <b>Velitas</b><small>Un soplido largo, sin voz</small>
+      </button>
+      <button class="gcard" data-g="gotita">
+        <svg viewBox="0 0 80 80"><ellipse cx="40" cy="64" rx="32" ry="9" fill="#59b8ff"/><ellipse cx="40" cy="64" rx="18" ry="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M40 8 C 50 24, 54 32, 54 38 a14 14 0 0 1-28 0 c0-6 4-14 14-30z" fill="#8fd3ff"/><circle cx="35" cy="36" r="2.4" fill="#12305a"/><circle cx="45" cy="36" r="2.4" fill="#12305a"/><path d="M36 43 Q40 46 44 43" stroke="#12305a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <b>Gotita</b><small>Empezá la voz suavecito</small>
+      </button>
+      <button class="gcard" data-g="pajaro">
+        <svg viewBox="0 0 80 80"><path d="M2 56 Q40 66 78 56" stroke="#12305a" stroke-width="2.5" fill="none"/><ellipse cx="40" cy="44" rx="17" ry="14" fill="#ffd23f"/><circle cx="50" cy="34" r="10" fill="#ffd23f"/><circle cx="53" cy="32" r="2.4" fill="#3a1020"/><path d="M59 35 L67 37 L59 39 Z" fill="#ff9f43"/><path d="M28 42 Q38 36 44 46 Q34 52 28 42" fill="#f0b400"/></svg>
+        <b>Pajarito</b><small>Un sonido largo y parejo</small>
+      </button>
+      <button class="gcard" data-g="sirena">
+        <svg viewBox="0 0 80 80"><path d="M2 60 C 20 20, 40 20, 50 44 S 70 70, 78 30" stroke="#2fbf71" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="12" y="30" width="24" height="15" rx="6" fill="#ff6b5b"/><circle cx="18" cy="46" r="4" fill="#12305a"/><circle cx="30" cy="46" r="4" fill="#12305a"/><path d="M62 14 l2.5 5 5.5.6-4 3.8 1 5.5-5-2.7-5 2.7 1-5.5-4-3.8 5.5-.6z" fill="#ffd23f"/></svg>
+        <b>Sirena</b><small>Subí y bajá la voz</small>
+      </button>
+      <button class="gcard" data-g="eco">
+        <svg viewBox="0 0 80 80"><path d="M4 62 H52" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><ellipse cx="26" cy="50" rx="14" ry="11" fill="#8fd3ff"/><circle cx="34" cy="40" r="8" fill="#8fd3ff"/><circle cx="36" cy="38" r="2" fill="#3a1020"/><path d="M41 40 L48 42 L41 44 Z" fill="#ff9f43"/><circle cx="58" cy="30" r="5" fill="#ff6b5b"/><path d="M63 30 V12" stroke="#ff6b5b" stroke-width="2.5"/><circle cx="70" cy="20" r="5" fill="#ff6b5b"/><path d="M75 20 V4" stroke="#ff6b5b" stroke-width="2.5"/></svg>
+        <b>Eco</b><small>Repetí la canción del pájaro</small>
+      </button>
+    </div>
+    <div class="tools">
+      <button id="repBtn">Informe</button>
+      <button id="setBtn">Ajustes (fono)</button>
+      <button id="panelBtn">Panel del fono</button>
+      <button id="credBtn">Créditos</button>
+    </div>
+    <p class="sign">Creado por Dra. Patricia G. Farias · Especialista en Vocología<br>Uso gratuito · CC BY-NC-ND 4.0</p>
+  </main>
+
+  <section id="game" hidden>
+    <div class="stage">
+      <div class="sky"><canvas id="cv"></canvas></div>
+      <div class="meter" aria-label="Medidor de voz"><div class="zone" id="zLoud"></div><div class="zone" id="zOk"></div><div id="lvl"></div></div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="gfoot">
+      <button id="pauseBtn">Pausa</button>
+      <button id="setBtn2">Ajustes (fono)</button>
+    </div>
+  </section>
+
+  <div class="over" id="introOv" hidden>
+    <div class="card">
+      <h2 id="introT"></h2>
+      <p id="introP"></p>
+      <p class="note" id="introN">Primero vamos a escuchar el silencio un ratito: quedate callado cuando empiece.</p>
+      <div class="actions"><button class="big" id="goBtn">Empezar</button><button id="introBack">Volver</button></div>
+      <p class="note" id="err"></p>
+    </div>
   </div>
-  <nav role="tablist">
-    <button role="tab" data-t="hoy" aria-selected="true">Hoy</button>
-    <button role="tab" data-t="espectro" aria-selected="false">Espectrograma</button>
-    <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
-    <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
-    <button role="tab" data-t="pasajes" aria-selected="false">Pasajes</button>
-    <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/z</button>
-    <button role="tab" data-t="historial" aria-selected="false">Historial</button>
-  </nav>
-</header>
 
-<main>
-  <section id="t-hoy">
-    <div class="panel">
-      <p class="note" id="hoyDate" style="margin:0"></p>
-      <h2>Mi plan de hoy</h2>
-      <div class="res"><span class="big" id="hoyCount">—</span><span>ejercicios cumplidos</span></div>
-      <div class="pbar"><i id="hoyBar"></i></div>
-      <p class="note" id="hoyStreak" style="margin-top:8px"></p>
-      <div id="hoyList" class="items"></div>
+  <div class="over" id="setOv" hidden>
+    <div class="card">
+      <h2>Ajustes para el fono</h2>
+      <h3>Paciente</h3>
+      <div class="row"><label for="code">Código del paciente</label><input id="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Ej.: FAR-012"><small>Usá un código, nunca el nombre. Aparece en el informe que mandan los padres.</small></div>
+      <h3>Intensidad</h3>
+      <div class="row"><label for="sens">Voz mínima que cuenta: <span id="sensV"></span> dB</label><input type="range" id="sens" min="4" max="25" step="1"><small>Decibeles por encima del ruido ambiente.</small></div>
+      <div class="row"><label for="lim">Límite «muy fuerte»: <span id="limV"></span> dB</label><input type="range" id="lim" min="15" max="50" step="1"><small>Ajustalo mirando el medidor lateral.</small></div>
+      <h3>Globito y Sorbete</h3>
+      <div class="row"><label for="goal">Segundos de voz por ronda: <span id="goalV"></span> s</label><input type="range" id="goal" min="3" max="20" step="1"><small>Cada ronda nueva pide 2 segundos más.</small></div>
+      <h3>Pajarito</h3>
+      <div class="row"><label for="tmf">Meta de emisión sostenida: <span id="tmfV"></span> s</label><input type="range" id="tmf" min="3" max="25" step="1"><small>El pajarito llega al nido al cumplirla.</small></div>
+      <div class="row"><label for="tol">Tolerancia de cambio de tono: <span id="tolV"></span> semitonos</label><input type="range" id="tol" min="1" max="4" step=".5"></div>
+      <h3>Gotita</h3>
+      <div class="row"><label for="onset">Inicio brusco si sube en menos de: <span id="onsetV"></span> ms</label><input type="range" id="onset" min="20" max="120" step="5"><small>Más alto = más exigente con el inicio suave.</small></div>
+      <h3>Velitas</h3>
+      <div class="row"><label for="candle">Segundos de soplo por velita: <span id="candleV"></span> s</label><input type="range" id="candle" min=".3" max="2" step=".1"></div>
+      <h3>Sirena</h3>
+      <div class="row"><label for="range">Rango de la sirena: <span id="rangeV"></span> semitonos</label><input type="range" id="range" min="4" max="18" step="1"><small>Cuánto sube y baja el camino desde la voz cómoda.</small></div>
+      <h3>Plan diario</h3>
+      <p class="note" style="margin-top:0">Elegí qué juegos y cuántos minutos por día. Los chicos lo ven arriba como «Mi plan de hoy».</p>
+      <div class="pe" id="peList"></div>
+      <div class="row"><label for="peTime">Hora del recordatorio</label><input id="peTime" type="time" value="18:00" style="font:inherit;font-size:16px;padding:8px;border-radius:14px;border:2px solid #8fa8c8"></div>
+      <div class="actions"><button id="peLink">Copiar link del plan</button><a id="remGoogle" class="btnl" target="_blank" rel="noopener" href="#">Recordatorio en Google Calendar</a><button id="remIcs">Recordatorio (.ics)</button></div>
+      <p class="note" id="peNote">El link lleva el código y el plan (nada más). Mandalo por WhatsApp a la familia: al abrirlo, se carga en su celular.</p>
+      <p class="note">Voz cómoda medida: <b id="baseV">—</b>. Ruido ambiente: <b id="floorV">—</b> dBFS.</p>
+      <div class="actions"><button id="recal">Medir silencio</button><button id="recalP">Medir voz cómoda</button><button class="big" id="setClose">Listo</button></div>
+      <p class="note">Los niveles son relativos y dependen del dispositivo: no es una medición clínica.</p>
     </div>
-    <div class="panel">
-      <h2>Últimos 7 días</h2>
-      <div class="week" id="hoyWeek"></div>
-      <div class="row" style="margin-top:14px"><button class="b" id="hoyEdit">Editar plan (fono)</button></div>
-      <p class="note" style="margin-top:8px">Los ejercicios medidos se tildan solos al hacerlos en su pestaña.</p>
-    </div>
-  </section>
-
-  <section id="t-espectro" hidden>
-    <div class="panel">
-      <div class="fig"><canvas id="spec"></canvas><div id="axes"></div></div>
-      <div class="read">
-        <div><b id="rF0">—</b><span>F0 (Hz)</span></div>
-        <div><b id="rNote">—</b><span>Nota aproximada</span></div>
-        <div><b id="rDb">—</b><span>Intensidad relativa (dB)</span></div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="b" id="freeze">Pausar</button>
-        <button class="b" id="range">Hasta 8 kHz</button>
-        <button class="b" id="f0tog">Ocultar F0</button>
-        <button class="b p" id="snap">Capturar</button>
-      </div>
-      <div class="snaps" id="snaps"></div>
-      <p class="note" style="margin-top:10px">Tocá el espectrograma para pausarlo o seguir. «Capturar» lo congela y guarda una imagen (PNG) en el celular; las miniaturas de esta sesión quedan abajo para comparar antes y después. Armónicos nítidos y paralelos indican una voz periódica; el ruido entre armónicos, soplo o irregularidad. La línea celeste es la F0.</p>
-    </div>
-  </section>
-
-  <section id="t-ataques" hidden>
-    <div class="panel">
-      <h2>Ataque vocal</h2>
-      <p>Tocá «Medir», hacé un segundo de silencio y decí «a» como lo harías al empezar a hablar.</p>
-      <div class="row"><button class="b p" id="atkBtn">Medir ataque</button></div>
-      <div class="status" id="atkStatus" aria-live="polite"></div>
-      <div id="atkRes" hidden>
-        <div class="res"><span class="chip" id="atkChip"></span></div>
-        <div class="read">
-          <div><b id="atkRise">—</b><span>Subida 10–90 % (ms)</span></div>
-          <div><b id="atkAsp">—</b><span>Soplo antes de la vibración (ms)</span></div>
-          <div><b id="atkN">0</b><span>Intentos en esta sesión</span></div>
-        </div>
-        <canvas class="plot" id="atkPlot"></canvas>
-        <canvas class="sg" id="atkSg"></canvas>
-        <p class="legend">Gris: comienza el sonido · Magenta: comienza la vibración periódica. Una zona naranja ancha indica soplo previo; una subida casi vertical, golpe glótico.</p>
-        <div class="counts" id="atkCounts"></div>
-        <p class="note" style="margin-top:10px">En la compu, el micrófono suele aplicar supresión de ruido y control de volumen automáticos que suavizan los inicios y borran el soplo. Para medir ataques conviene el celular o un micrófono externo.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="t-calidad" hidden>
-    <div class="panel">
-      <h2>Calidad vocal (CPPS)</h2>
-      <p>Prominencia del pico cepstral suavizado: más alto, voz más periódica; más bajo, más ruido o irregularidad.</p>
-      <div class="row">
-        <button class="b p" id="cpVowel">Vocal /a/ sostenida · 3 s</button>
-        <button class="b" id="cpSpeech">Frase · 5 s</button>
-      </div>
-      <details class="posd"><summary>¿Cómo ubico el celular?</summary><figure class="pos"><svg viewBox="0 0 300 170" role="img" aria-label="Vista desde arriba: el celular a 10 cm de la boca, en diagonal, al costado; el aire sale hacia adelante sin pegarle al micrófono">
-<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94ad"/></marker></defs>
-<ellipse cx="80" cy="96" rx="52" ry="44" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<path d="M70 53 A52 44 0 0 0 70 139 Q48 96 70 53 Z" fill="#5a3b2e" opacity=".85"/>
-<ellipse cx="84" cy="51" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<ellipse cx="84" cy="141" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<path d="M130 89 L142 96 L130 103" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2" stroke-linejoin="round"/>
-<path d="M146 96 L255 96" stroke="#8a94ad" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah2)"/>
-<text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
-<path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
-<text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
-<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
-<path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
-<text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
-<text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
-</svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure></details>
-      <div class="pcfg" style="margin-top:10px"><label>Frase <select id="cpPh" style="max-width:100%"></select></label></div>
-      <p class="note" id="cpPhTxt" style="margin-top:6px"></p>
-      <div class="status" id="cpStatus" aria-live="polite"></div>
-      <div id="cpRes" hidden>
-        <div class="res"><span class="big" id="cpVal">—</span><span>dB · <span id="cpTask"></span></span></div>
-        <div class="read">
-          <div><b id="cpF0">—</b><span>F0 media (Hz)</span></div>
-          <div><b id="cpSd">—</b><span>Variación de F0 (semitonos)</span></div>
-          <div><b id="cpDiff">—</b><span>Respecto de la anterior</span></div>
-        </div>
-        <canvas class="sg" id="cpSg"></canvas>
-        <div class="row" style="margin-top:10px"><button class="b" id="cpWav">Descargar grabación (WAV)</button></div>
-        <p class="note" id="cpWavNote" style="margin-top:6px">Es el mismo tramo que analizó la app, para comparar con Praat. El archivo queda sólo en este dispositivo.</p>
-      </div>
-      <p class="note">El cálculo reproduce el CPPS de Praat con su configuración estándar (diferencia menor a 0,3 dB en las pruebas). Igual, el valor depende del micrófono, la sala y la tarea: usalo para seguir la evolución con el mismo celular, no para diagnosticar.</p>
-    </div>
-  </section>
-
-  <section id="t-pasajes" hidden>
-    <div class="panel">
-      <h2>Pasajes</h2>
-      <p>Grabá un glissando o una escala, ida y vuelta, y compará cómo pasa la voz con distintos sonidos.</p>
-      <div class="pcfg">
-        <label>Desde <select id="pFrom"></select></label>
-        <label>Hasta <select id="pTo"></select></label>
-        <label>Pasaje <select id="pM1"></select></label>
-        <label>2.º pasaje <select id="pM2"></select></label>
-      </div>
-      <div class="chips" id="pSnd" role="radiogroup" aria-label="Sonido">
-        <button class="chip2" data-s="labios" aria-checked="true">Vibración de labios</button>
-        <button class="chip2" data-s="u" aria-checked="false">/u/</button>
-        <button class="chip2" data-s="i" aria-checked="false">/i/</button>
-        <button class="chip2" data-s="a" aria-checked="false">/a/</button>
-        <button class="chip2" data-s="otro" aria-checked="false">Otro</button>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="b p" id="pRec">Grabar</button><button class="b" id="pClear">Borrar tomas</button></div>
-      <div class="status" id="pStatus" aria-live="polite"></div>
-      <h3 class="ch">Altura (F0) en notas</h3>
-      <canvas class="chart" id="pF0"></canvas>
-      <div class="legend" id="pLeg"></div>
-    </div>
-    <div class="panel" id="pResP" hidden>
-      <h2>Qué pasó en el pasaje</h2>
-      <div id="pSum"></div>
-      <h3 class="ch">H1–H2 por nota <span class="note">(sube cuando la voz se aliviana)</span></h3>
-      <canvas class="chart sm" id="pH12"></canvas>
-      <p class="note">Ojo: en /u/ e /i/ el primer formante (~300 Hz) refuerza H1 cerca de Re4–Mi4, y en /a/ el 2.º armónico cruza F1 en la zona de pasaje. Un salto de H1–H2 puede deberse a la resonancia y no sólo a un cambio de mecanismo; interpretalo junto con la curva de F0 y tu escucha. Se ignoran los primeros y últimos 0,25 s de cada toma y se analiza sólo el rango elegido.</p>
-      <h3 class="ch">Intensidad relativa por nota</h3>
-      <canvas class="chart sm" id="pInt"></canvas>
-      <div class="scroll"><table><thead><tr><th>Sonido</th><th>Salto máx.</th><th>Inestab.</th><th>Cambio H1–H2</th><th>Nota del cambio</th></tr></thead><tbody id="pTab"></tbody></table></div>
-      <p class="note" style="margin-top:8px">Salto: mayor quiebre de altura (semitonos). Inestabilidad: cuánto tiembla la curva (semitonos). Cambio H1–H2: el cambio más brusco de H1–H2 (dB por semitono), por mecanismo o resonancia. Si te equivocaste de sonido, cambialo en la tabla. Compará siempre con la misma vocal, el mismo celular y la misma distancia.</p>
-      <canvas class="sg" id="pSg"></canvas>
-      <p class="legend">Espectrograma de la última toma, con la F0 en celeste.</p>
-    </div>
-  </section>
-
-  <section id="t-tiempos" hidden>
-    <div class="panel">
-      <h2>Tiempo máximo de fonación</h2>
-      <p>Tomá aire y sostené «a» todo lo que puedas, sin forzar.</p>
-      <div class="timer" id="tmfT">0,0 s</div>
-      <div class="row"><button class="b p" id="tmfBtn">Medir TMF</button><span class="note" id="tmfBest"></span></div>
-    </div>
-    <div class="panel">
-      <h2>Cociente s/z</h2>
-      <p>Sostené «sss» todo lo que puedas; después, «zzz» (sonora). Un cociente cercano a 1 es lo esperable.</p>
-      <div class="read">
-        <div><b id="sT">—</b><span>/s/ (s)</span></div>
-        <div><b id="zT">—</b><span>/z/ (s)</span></div>
-        <div><b id="szR">—</b><span>Cociente s/z</span></div>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /z/</button></div>
-      <div class="status" id="tStatus" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="t-historial" hidden>
-    <div class="panel">
-      <h2>Evolución del CPPS</h2>
-      <canvas class="plot" id="hPlot"></canvas>
-      <p class="legend">Magenta: vocal sostenida · Azul: frase</p>
-    </div>
-    <div class="panel">
-      <h2>Registros</h2>
-      <div class="scroll"><table><thead><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th></tr></thead><tbody id="hBody"></tbody></table></div>
-      <div class="row" style="margin-top:12px">
-        <button class="b p" id="hCopy">Copiar para el fono</button>
-        <button class="b" id="hCsv">Descargar CSV</button>
-        <button class="b" id="hClear">Borrar todo</button>
-      </div>
-      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. El audio no se envía a ningún lado; sólo se guarda una grabación si la descargás vos en la pestaña Calidad.</p>
-    </div>
-  </section>
-</main>
-
-<div class="over" id="startOv">
-  <div class="card">
-    <h2>Mirá tu Voz</h2>
-    <p>Tu voz, a la vista. Análisis acústico en el celular: espectrograma, ataques, CPPS y tiempos. Para usar con la indicación de tu fonoaudiólogo/a.</p>
-    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 10 cm de la boca y apenas al costado (no de frente, para que el aire no golpee el micrófono). Mantené siempre la misma distancia. Al empezar se mide el silencio: quedate callado/a un momento.</p>
-    <figure class="pos"><svg viewBox="0 0 300 170" role="img" aria-label="Vista desde arriba: el celular a 10 cm de la boca, en diagonal, al costado; el aire sale hacia adelante sin pegarle al micrófono">
-<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94ad"/></marker></defs>
-<ellipse cx="80" cy="96" rx="52" ry="44" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<path d="M70 53 A52 44 0 0 0 70 139 Q48 96 70 53 Z" fill="#5a3b2e" opacity=".85"/>
-<ellipse cx="84" cy="51" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<ellipse cx="84" cy="141" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
-<path d="M130 89 L142 96 L130 103" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2" stroke-linejoin="round"/>
-<path d="M146 96 L255 96" stroke="#8a94ad" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah)"/>
-<text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
-<path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
-<text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
-<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
-<path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
-<text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
-<text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
-</svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure>
-    <div class="row" style="margin-top:14px"><button class="b p" id="goBtn">Activar micrófono</button><button class="b" id="credBtn">Créditos</button></div>
-    <p class="note" id="err"></p>
   </div>
-</div>
 
-<div class="over" id="setOv" hidden>
-  <div class="card">
-    <h2>Ajustes</h2>
-    <label for="code">Código del paciente</label>
-    <input id="code" type="text" maxlength="12" autocomplete="off" placeholder="Ej.: FAR-012">
-    <small>Usá un código, nunca el nombre. Aparece en lo que se copia para el fono.</small>
-    <h3>Ataques</h3>
-    <label for="asp">Soplado si hay soplo previo mayor a <span id="aspV"></span> ms</label>
-    <input type="range" id="asp" min="15" max="120" step="5">
-    <label for="hard">Golpeado si la subida es menor a <span id="hardV"></span> ms</label>
-    <input type="range" id="hard" min="5" max="60" step="1">
-    <h3>Frases para CPPS</h3>
-    <label for="phr">Una frase por línea</label>
-    <textarea id="phr" rows="4" style="width:100%;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-sizing:border-box"></textarea>
-    <small>La frase que viene de fábrica es de prueba, no está validada. Podés reemplazarla por las de tu protocolo (por ejemplo, las del CAPE-V adaptado). Cada resultado se compara sólo con mediciones de la misma frase.</small>
-    <h3>Detección de voz</h3>
-    <label for="sens">Umbral sobre el ruido ambiente: <span id="sensV"></span> dB</label>
-    <input type="range" id="sens" min="5" max="25" step="1">
-    <p class="note">Ruido ambiente medido: <b id="floorV">—</b> dBFS.</p>
-    <div class="row" style="margin-top:12px"><button class="b" id="recal">Medir silencio</button><button class="b p" id="setClose">Listo</button></div>
-    <p class="note" style="margin-top:12px">Los umbrales de ataque son orientativos y se ajustan según el criterio clínico.</p>
+  <div class="over" id="panelOv" hidden>
+    <div class="card wide">
+      <h2>Panel del fono</h2>
+      <p>Pegá acá los informes que te mandan las familias. Podés pegar varios juntos.</p>
+      <textarea id="paste" rows="5" placeholder="Pegá el informe completo, incluida la parte «Datos para el panel»"></textarea>
+      <div class="actions"><button class="big" id="addRep">Agregar</button><button id="panelClose">Cerrar</button></div>
+      <p class="note" id="panelNote"></p>
+      <div id="panelBody"></div>
+      <p class="note">Estos datos se guardan sólo en este dispositivo y no se envían a ningún lado.</p>
+    </div>
   </div>
-</div>
 
-<div class="over" id="tmOv" hidden>
-  <div class="card">
-    <h2 id="tmName"></h2>
-    <p id="tmInfo"></p>
-    <div class="timer" id="tmClock">0:00</div>
-    <div class="pbar"><i id="tmBar"></i></div>
-    <div class="lvl"><i id="tmLvl"></i></div>
-    <p class="note" id="tmHint"></p>
-    <div class="row" style="margin-top:12px"><button class="b p" id="tmGo">Empezar</button><button class="b" id="tmClose">Cerrar</button></div>
+  <div class="over" id="repOv" hidden>
+    <div class="card">
+      <h2>Informe</h2>
+      <div id="repBody"></div>
+      <div class="actions"><button class="big" id="copyBtn">Copiar para el fono</button><button id="resetBtn">Borrar hoy</button><button id="repClose">Cerrar</button></div>
+      <p class="note" id="copyNote">Los datos quedan sólo en este dispositivo.</p>
+    </div>
   </div>
-</div>
 
-<div class="over" id="peOv" hidden>
-  <div class="card">
-    <h2>Plan de ejercicios</h2>
-    <p class="note">Elegí los ejercicios y la meta diaria de cada uno.</p>
-    <div id="peList"></div>
-    <h3>Ejercicios propios</h3>
-    <div id="peCustom"></div>
-    <div class="row"><button class="b" id="peAdd">Agregar ejercicio propio</button></div>
-    <h3>Recordatorio diario</h3>
-    <label for="peTime">Hora</label>
-    <input type="time" id="peTime" value="19:00">
-    <div class="row" style="margin-top:10px"><a class="b lnk" id="remGoogle" href="https://calendar.google.com" target="_blank" rel="noopener">Agregar a Google Calendar</a><button class="b" id="remIcs">Otro calendario (.ics)</button></div>
-    <h3>Pasar el plan al paciente</h3>
-    <p class="note">Copiá el link y mandalo por WhatsApp: al abrirlo, el plan se carga en el celular del paciente. El link lleva sólo el plan y el código, sin datos personales.</p>
-    <div class="row" style="margin-top:10px"><button class="b" id="peLink">Copiar link del plan</button></div>
-    <p class="note" id="peNote" aria-live="polite" style="margin-top:8px"></p>
-    <div class="row" style="margin-top:14px"><button class="b p" id="peSave">Guardar plan</button><button class="b" id="peCancel">Cancelar</button></div>
+  <div class="over" id="rcOv" hidden>
+    <div class="card">
+      <h2>Tu fono te armó un plan</h2>
+      <ul id="rcList"></ul>
+      <p class="note" id="rcCode"></p>
+      <div class="actions"><button class="big" id="rcYes">Usar este plan</button><button id="rcNo">Ahora no</button></div>
+    </div>
   </div>
-</div>
 
-<div class="over" id="rcOv" hidden>
-  <div class="card">
-    <h2>Tu fono te envió un plan</h2>
-    <p>Ejercicios diarios:</p>
-    <ul id="rcList"></ul>
-    <p class="note" id="rcCode"></p>
-    <div class="row" style="margin-top:12px"><button class="b p" id="rcYes">Cargar el plan</button><button class="b" id="rcNo">Ahora no</button></div>
-  </div>
-</div>
-
-<div class="over" id="credOv" hidden>
-  <div class="card">
-    <h2>Créditos</h2>
-    <p><b>Creado por:</b> Dra. Patricia G. Farias<br>Especialista en Vocología</p>
-    <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
-    <p class="note">© 2026 Dra. Patricia G. Farias. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: se puede usar y compartir gratis citando a la autora; no se permite venderla ni modificarla.</p>
-    <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y nunca se envía a un servidor. Sólo se guarda una grabación cuando el usuario toca «Descargar grabación», y queda en su propio dispositivo.</p>
-    <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button></div>
+  <div class="over" id="credOv" hidden>
+    <div class="card">
+      <h2>Créditos</h2>
+      <p><b>Creado por:</b> Dra. Patricia G. Farias<br>Especialista en Vocología</p>
+      <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
+      <p>Juegos de biofeedback vocal para acompañar la terapia de voz en niños.</p>
+      <p class="note">© 2026 Dra. Patricia G. Farias. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: podés usarla y compartirla gratis citando a la autora; no se permite venderla ni modificarla.</p>
+      <p class="note">Herramienta de apoyo a la terapia indicada por un profesional. No reemplaza la evaluación fonoaudiológica ni otorrinolaringológica. El audio se analiza en el dispositivo y no se graba ni se envía a ningún lado.</p>
+      <div class="actions"><button class="big" id="credClose">Cerrar</button></div>
+    </div>
   </div>
 </div>
 
 <script>
-/* ---------- DSP: FFT, tono, CPPS, ataques ---------- */
-function fft(re, im){
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++){
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
-  }
-  for (let len = 2; len <= n; len <<= 1){
-    const ang = -2*Math.PI/len, wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len){
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len/2; k++){
-        const a = i + k, b = a + len/2;
-        const xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
-        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
-        const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t;
-      }
-    }
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("globito_"+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("globito_"+k, JSON.stringify(v)); } catch(e){} }
+};
+let inFrame = false; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
+if (/tiiny/.test(location.hostname) || /tiiny/.test(document.referrer) || inFrame) $("app").classList.add("banner");
+
+/* ---------- configuración e historial ---------- */
+const cfg = Object.assign({sens:10, lim:32, goal:5, tmf:8, tol:2, range:10, base:null, onset:50, candle:.6, code:""}, store.get("cfg", {}));
+const today = () => new Date().toLocaleDateString("en-CA");
+const hist = store.get("hist", {});
+function day(k){ return fill(k || today()); }
+function fill(d){
+  const def = {min:0, globito:{stars:0, voiced:0, shouts:0}, sorbete:{stars:0, secs:0, best:0, splashes:0}, pajaro:{stars:0, best:0, tries:0}, sirena:{stars:0, hit:0, total:0},
+    leon:{stars:0, ok:0, tries:0, shouts:0}, velitas:{stars:0, best:0, tries:0}, gotita:{stars:0, soft:0, hard:0}, eco:{stars:0, ok:0, total:0}};
+  if (!hist[d]) hist[d] = {};
+  for (const k in def) if (hist[d][k] == null) hist[d][k] = typeof def[k] === "object" ? {...def[k]} : def[k];
+  return hist[d];
+}
+function save(){
+  try { markPlan(); } catch(e){}
+  const keys = Object.keys(hist).sort();
+  while (keys.length > 60) delete hist[keys.shift()];
+  store.set("hist", hist);
+}
+const GAMES = ["globito","leon","sorbete","velitas","gotita","pajaro","sirena","eco"];
+function starsOf(d){ return GAMES.reduce((n, g) => n + ((d[g] && d[g].stars) || 0), 0); }
+/* ---------- plan diario ---------- */
+const GNAME = {globito:"Globito", leon:"León y ratón", sorbete:"Sorbete", velitas:"Velitas", gotita:"Gotita", pajaro:"Pajarito", sirena:"Sirena", eco:"Eco"};
+let plan = store.get("plan", {items: [], time: "18:00"});
+function planStatus(d){ d = d || day(); const it = plan.items.filter(x => x.min > 0); return {it, done: it.filter(x => ((d[x.g] && d[x.g].t) || 0) >= x.min*60).length, total: it.length}; }
+function streak(){
+  const ok = k => hist[k] && hist[k].pl && hist[k].pl[1] > 0 && hist[k].pl[0] >= hist[k].pl[1];
+  const d = new Date(); let n = 0;
+  if (!ok(d.toLocaleDateString("en-CA"))) d.setDate(d.getDate() - 1);
+  while (ok(d.toLocaleDateString("en-CA"))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function markPlan(){ const st = planStatus(); if (st.total) day().pl = [st.done, st.total]; }
+function renderPlan(){
+  const st = planStatus(), box = $("planBox");
+  if (!st.total){ box.hidden = true; return; }
+  box.hidden = false; markPlan();
+  const k = streak(), d = day();
+  box.innerHTML = `<h2>Mi plan de hoy <span class="streak">${k ? "🔥 " + k + (k === 1 ? " día" : " días") : "¡Empezá tu racha!"}</span></h2>` +
+    st.it.map(x => { const t = (d[x.g] && d[x.g].t) || 0, p = Math.min(1, t/(x.min*60)), ok = p >= 1;
+      return `<button class="pitem${ok ? " done" : ""}" data-g="${x.g}"><b>${GNAME[x.g]}</b><span>${ok ? "⭐ ¡Listo!" : Math.floor(t/60) + " de " + x.min + " min"}</span><span class="pb"><i style="width:${p*100}%"></i></span></button>`; }).join("") +
+    (st.done === st.total ? `<p class="yay">🏆 ¡Cumpliste tu plan de hoy!</p>` : "");
+  box.querySelectorAll(".pitem").forEach(b => b.addEventListener("click", () => openGame(b.dataset.g)));
+}
+let planAnn = {};
+function planTick(){
+  if (!curId) return;
+  const x = plan.items.find(i => i.g === curId && i.min > 0); if (!x) return;
+  const key = today() + curId;
+  if (!planAnn[key] && (day()[curId].t || 0) >= x.min*60){
+    planAnn[key] = 1; markPlan();
+    const st = planStatus();
+    const m = st.done === st.total ? "¡Cumpliste todo tu plan de hoy!" : "¡Listo este juego del plan!";
+    say(m); speak(m);
   }
 }
-const hannCache = {};
-function hann(N){ if (!hannCache[N]){ const w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = .5 - .5*Math.cos(2*Math.PI*i/(N - 1)); hannCache[N] = w; } return hannCache[N]; }
+function starsToday(){ return starsOf(day()); }
+function addStar(g){ day()[g].stars++; $("starN").textContent = starsToday(); save(); }
 
-/* autocorrelación normalizada: {f, r} o null */
-function pitchAC(x, sr, off, len, fmin, fmax){
-  off = off || 0; len = len || x.length - off; fmin = fmin || 60; fmax = fmax || 700;
-  const minL = Math.floor(sr/fmax), maxL = Math.min(Math.floor(sr/fmin), Math.floor(len/2)), W = len - maxL;
-  if (W < minL) return null;
-  const r = new Float64Array(maxL + 2); let best = 0;
-  for (let L = minL; L <= maxL + 1; L++){
+/* ---------- voz del juego (sin escucharse a sí mismo) ---------- */
+let deafUntil = 0, lastWarn = -1e9;
+function speak(t){
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = "es-AR"; u.rate = .95; u.pitch = 1.2;
+    deafUntil = performance.now() + 8000;
+    u.onend = u.onerror = () => { deafUntil = performance.now() + 400; };
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function listening(t){ let s = false; try { s = speechSynthesis.speaking; } catch(e){} return !s && t > deafUntil; }
+function warn(t, text){ if (t - lastWarn > 6000){ lastWarn = t; speak(text); } }
+function playNotes(freqs){
+  if (!actx) return 0;
+  const t0 = actx.currentTime + .1, d = .6;
+  freqs.forEach((f, i) => {
+    const o = actx.createOscillator(), gn = actx.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    gn.gain.setValueAtTime(0, t0 + i*d); gn.gain.linearRampToValueAtTime(.3, t0 + i*d + .04); gn.gain.linearRampToValueAtTime(0, t0 + i*d + d - .06);
+    o.connect(gn).connect(actx.destination); o.start(t0 + i*d); o.stop(t0 + i*d + d);
+  });
+  const ms = (freqs.length*d + .1)*1000;
+  deafUntil = performance.now() + ms + 450;
+  return ms;
+}
+function say(t){ if ($("msg").textContent !== t) $("msg").textContent = t; }
+
+/* ---------- audio: intensidad y tono ---------- */
+let actx, analyser, buf, ds, floor = -60, smooth = -90, loudLatched = false, wasLoud = false;
+const fHist = []; let fMiss = 0; const env = []; let lastEnvT = 0;
+async function initMic(){
+  if (actx) return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+    actx.createMediaStreamSource(stream).connect(analyser);
+    buf = new Float32Array(analyser.fftSize); ds = new Float32Array(analyser.fftSize/2);
+    return true;
+  } catch(e){ return false; }
+}
+function detectPitch(x, sr){
+  const N = x.length, minL = Math.floor(sr/1000), maxL = Math.min(Math.floor(sr/70), N/2), W = N - maxL;
+  const r = new Float32Array(maxL+2); let best = 0;
+  for (let L = minL; L <= maxL+1; L++){
     let n = 0, e1 = 0, e2 = 0;
-    for (let i = off; i < off + W; i++){ const a = x[i], b = x[i + L] || 0; n += a*b; e1 += a*a; e2 += b*b; }
-    r[L] = n/(Math.sqrt(e1*e2) + 1e-12); if (r[L] > best) best = r[L];
+    for (let i = 0; i < W; i++){ const a = x[i], b = x[i+L]; n += a*b; e1 += a*a; e2 += b*b; }
+    r[L] = n / (Math.sqrt(e1*e2) + 1e-12); if (r[L] > best) best = r[L];
   }
-  for (let L = minL + 1; L <= maxL; L++){
+  if (best < .7) return null;
+  for (let L = minL+1; L <= maxL; L++){
     if (r[L] >= .9*best && r[L] >= r[L-1] && r[L] >= r[L+1]){
-      const a = r[L-1], b = r[L], c = r[L+1], d = a - 2*b + c, p = d ? .5*(a - c)/d : 0;
-      return {f: sr/(L + p), r: b};
+      const a = r[L-1], b = r[L], c = r[L+1], d = a - 2*b + c;
+      const p = d ? .5*(a - c)/d : 0;
+      return {f: sr/(L + p), clarity: b};
     }
   }
   return null;
 }
-
-/* CPPS replicando el procedimiento de Praat:
-   To PowerCepstrogram: 60, 0.002, 5000, 50
-   Get CPPS: no, 0.01, 0.001, 60, 330, 0.05, Parabolic, 0.001, 0.05, Straight, Robust
-   (re-muestreo a 10 kHz, ventana gaussiana de 0,1 s, suavizado en potencia, recta de Theil-Sen).
-   CAL: corrección media medida contra Praat (parselmouth) en voces sintéticas. */
-const CPPS_CAL = 0.6;
-function resample10k(x, sr){
-  const fs = 10000, fc = 4750/sr, M = 120, h = new Float64Array(2*M + 1);
-  let sum = 0;
-  for (let i = -M; i <= M; i++){
-    const sinc = i === 0 ? 2*fc : Math.sin(2*Math.PI*fc*i)/(Math.PI*i);
-    const w = .42 - .5*Math.cos(2*Math.PI*(i + M)/(2*M)) + .08*Math.cos(4*Math.PI*(i + M)/(2*M));
-    h[i + M] = sinc*w; sum += h[i + M];
-  }
-  for (let i = 0; i < h.length; i++) h[i] /= sum;
-  const ratio = sr/fs, n = Math.floor(x.length/ratio), y = new Float64Array(n);
-  const filt = j => { let t = 0; for (let k = -M; k <= M; k++){ const idx = j + k; if (idx >= 0 && idx < x.length) t += x[idx]*h[k + M]; } return t; };
-  for (let i = 0; i < n; i++){
-    const p = i*ratio, j = Math.floor(p), f = p - j;
-    y[i] = f ? filt(j)*(1 - f) + filt(j + 1)*f : filt(j);
-  }
-  return y;
-}
-function theilSen(xs, ys){
-  const n = xs.length, h = n >> 1, sl = new Float64Array(h);
-  for (let i = 0; i < h; i++) sl[i] = (ys[i + h] - ys[i])/(xs[i + h] - xs[i]);
-  sl.sort(); const b = sl[h >> 1];
-  const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = ys[i] - b*xs[i];
-  r.sort(); return [r[n >> 1], b];
-}
-function cpps(x, sr){
-  const fs = 10000, y = resample10k(x, sr);
-  const a = Math.exp(-2*Math.PI*50/fs);
-  for (let i = y.length - 1; i > 0; i--) y[i] -= a*y[i-1];
-  const n = 1000, hop = 20, NF = 1024, half = NF/2 + 1;
-  const w = new Float64Array(n), edge = Math.exp(-12), imid = .5*(n + 1);
-  for (let i = 1; i <= n; i++){ const ph = (i - imid)/n; w[i-1] = (Math.exp(-48*ph*ph) - edge)/(1 - edge); }
-  const frames = [];
-  const re = new Float64Array(NF), im = new Float64Array(NF);
-  for (let s = 0; s + n <= y.length; s += hop){
-    re.fill(0); im.fill(0);
-    for (let i = 0; i < n; i++) re[i] = y[s + i]*w[i];
-    fft(re, im);
-    for (let i = 0; i < NF; i++){ re[i] = Math.log(re[i]*re[i] + im[i]*im[i] + 1e-300); im[i] = 0; }
-    fft(re, im);
-    const c = new Float64Array(half);
-    for (let i = 0; i < half; i++){ const v = re[i]/NF; c[i] = v*v; }
-    frames.push(c);
-  }
-  const T = frames.length; if (T < 10) return null;
-  const nt = 2, nq = 5, dq = 1/fs;
-  const q0 = Math.round(.001*fs), q1 = Math.round(.05*fs), p0 = Math.ceil(fs/330), p1 = Math.floor(fs/60);
-  const xs = new Float64Array(q1 - q0 + 1); for (let i = q0; i <= q1; i++) xs[i - q0] = i*dq;
-  const vals = [], tsm = new Float64Array(half), d = new Float64Array(half), ys = new Float64Array(q1 - q0 + 1);
-  for (let k = 0; k < T; k++){
-    tsm.fill(0);
-    for (let j = k - nt; j <= k + nt; j++){ const f = frames[Math.min(T - 1, Math.max(0, j))]; for (let i = 0; i < half; i++) tsm[i] += f[i]; }
-    for (let i = 0; i < half; i++){
-      let t = 0; for (let j = i - nq; j <= i + nq; j++) t += tsm[Math.min(half - 1, Math.max(0, j))];
-      d[i] = 10*Math.log10(t/((2*nt + 1)*(2*nq + 1)) + 1e-300);
+function analyze(){
+  analyser.getFloatTimeDomainData(buf);
+  let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i]*buf[i];
+  const db = 20*Math.log10(Math.sqrt(s/buf.length) + 1e-9);
+  {
+    const now = performance.now(), C = Math.round(actx.sampleRate*.005), N = Math.min(buf.length, Math.round(actx.sampleRate*(now - lastEnvT)/1000) || C*3);
+    const start = buf.length - Math.max(C, Math.min(N, buf.length)), nC = Math.floor((buf.length - start)/C);
+    for (let k = 0; k < nC; k++){
+      let e = 0; for (let i = start + k*C; i < start + (k+1)*C; i++) e += buf[i]*buf[i];
+      env.push([now - (nC - 1 - k)*5, 20*Math.log10(Math.sqrt(e/C) + 1e-9)]);
     }
-    for (let i = q0; i <= q1; i++) ys[i - q0] = d[i];
-    const [a0, b] = theilSen(xs, ys);
-    let kp = p0; for (let i = p0; i <= p1; i++) if (d[i] > d[kp]) kp = i;
-    let pv = d[kp], qk = kp*dq;
-    if (kp > 0 && kp < half - 1){ const y0 = d[kp-1], y1 = d[kp], y2 = d[kp+1], den = y0 - 2*y1 + y2; if (den){ const p = .5*(y0 - y2)/den; pv = y1 - .25*(y0 - y2)*p; qk = (kp + p)*dq; } }
-    vals.push(pv - (a0 + b*qk));
+    lastEnvT = now; while (env.length > 160) env.shift();
   }
-  const mean = vals.reduce((s, v) => s + v, 0)/vals.length;
-  return {cpps: mean + CPPS_CAL, frames: T};
-}
-
-/* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad,
-   rise = 10–90 % hasta la primera meseta de la envolvente (no el pico global) */
-function attack(x, sr){
-  const F = Math.round(sr*.002), nF = Math.floor(x.length/F), env = new Float64Array(nF), db = new Float64Array(nF);
-  for (let k = 0; k < nF; k++){ let e = 0; for (let i = k*F; i < (k + 1)*F; i++) e += x[i]*x[i]; env[k] = Math.sqrt(e/F); db[k] = 20*Math.log10(env[k] + 1e-9); }
-  const pre = Math.min(nF, Math.round(.08*sr/F)), srt = Array.from(db.slice(0, pre)).sort((a, b) => a - b), floorDb = srt[srt.length >> 1];
-  let peakDb = -200; for (let k = 0; k < nF; k++) peakDb = Math.max(peakDb, db[k]);
-  if (peakDb - floorDb < 15) return null;
-  /* umbral bajo para captar el soplo previo */
-  const thr = floorDb + Math.max(6, Math.min(10, (peakDb - floorDb)*.2));
-  let k0 = -1;
-  for (let k = pre; k < nF - 5; k++) if (db[k] > thr && db[k+1] > thr && db[k+2] > thr && db[k+3] > thr && db[k+4] > thr){ k0 = k; break; }
-  if (k0 < 0) return null;
-  /* inicio de la vibración periódica */
-  const W = Math.round(sr*.02), step = Math.round(sr*.002);
-  let tv = -1;
-  for (let s = k0*F; s + W < x.length && s < (k0 + 300)*F; s += step){
-    const p = pitchAC(x, sr, s, W, 70, 600);
-    if (p && p.r > .65){ tv = s + Math.round(W*.25); break; }
-  }
-  /* envolvente suavizada (10 ms) desde el inicio de la vibración */
-  const kv = tv > 0 ? Math.floor(tv/F) : k0, sm = new Float64Array(nF);
-  for (let k = 0; k < nF; k++){ let t = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(nF - 1, k + 2); j++){ t += env[j]; n++; } sm[k] = t/n; }
-  /* fin de la subida inicial: cuando la pendiente cae por debajo del 20 % de la máxima */
-  const lim = Math.min(nF - 2, kv + Math.round(.25*sr/F));
-  let ms = 0, kms = kv;
-  for (let k = Math.max(1, kv - 5); k < Math.min(lim, kv + Math.round(.08*sr/F)); k++){ const d = sm[k+1] - sm[k-1]; if (d > ms){ ms = d; kms = k; } }
-  let kp = lim;
-  for (let k = kms; k < lim - 3; k++){
-    if (sm[k+1] - sm[k-1] < .2*ms && sm[k+2] - sm[k] < .2*ms && sm[k+3] - sm[k+1] < .2*ms){ kp = k; break; }
-  }
-  const pk = sm[kp];
-  let k10 = kv, k90 = kp;
-  for (let k = Math.max(0, kv - 15); k <= kp; k++){ if (sm[k] >= .1*pk){ k10 = k; break; } }
-  for (let k = k10; k <= kp; k++){ if (sm[k] >= .9*pk){ k90 = k; break; } }
-  const t0 = k0*F;
-  return {
-    t0, tv, rise: Math.max(0, (k90 - k10)*F/sr*1000),
-    asp: tv < 0 ? null : Math.max(0, (tv - t0)/sr*1000),
-    env, F, floorDb
-  };
-}
-function classifyAttack(a, cfg){
-  if (!a) return null;
-  if (a.asp == null) return {key: "sinvoz", label: "Sin voz detectada"};
-  if (a.asp > cfg.asp) return {key: "soplado", label: "Soplado (aspirado)"};
-  if (a.rise < cfg.hard) return {key: "golpeado", label: "Golpeado (duro)"};
-  return {key: "normal", label: "Normal (simultáneo)"};
-}
-if (typeof module !== "undefined") module.exports = {fft, pitchAC, cpps, attack, classifyAttack};
-
-{
-const $ = id => document.getElementById(id);
-const store = {
-  get(k, d){ try { const v = localStorage.getItem("vozlab_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem("vozlab_" + k, JSON.stringify(v)); } catch(e){} }
-};
-let inFrame = false; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
-if (/tiiny/.test(location.hostname) || /tiiny/.test(document.referrer) || inFrame) document.body.classList.add("banner");
-
-const DEF_PHR = ["Ayer al mediodía vimos a mamá y a la abuela. (prueba, no validada)"];
-const cfg = Object.assign({asp: 40, hard: 20, sens: 10, code: "", phrases: DEF_PHR, ph: 0}, store.get("cfg", {}));
-if (!Array.isArray(cfg.phrases) || !cfg.phrases.length) cfg.phrases = DEF_PHR.slice();
-const curPhrase = () => cfg.phrases[Math.min(cfg.ph || 0, cfg.phrases.length - 1)];
-function renderPhrases(){
-  const sel = $("cpPh"); if (!sel) return;
-  sel.innerHTML = cfg.phrases.map((p, i) => `<option value="${i}"${i === (cfg.ph || 0) ? " selected" : ""}>${(i + 1) + ". " + p.replace(/[<>&]/g, "").slice(0, 40) + (p.length > 40 ? "…" : "")}</option>`).join("");
-  $("cpPhTxt").textContent = "«" + curPhrase() + "» Leela con tu voz habitual.";
-}
-let hist = store.get("hist", []);
-const f1 = n => (n == null || isNaN(n)) ? "—" : n.toFixed(1).replace(".", ",");
-const today = () => new Date().toLocaleDateString("en-CA");
-function addHist(r){ r.ts = Date.now(); r.date = today(); hist.push(r); if (hist.length > 600) hist = hist.slice(-600); store.set("hist", hist); try { renderHoy(); } catch(e){} }
-
-/* ---------- audio ---------- */
-let actx, an, sp, sr = 48000, tbuf, fbuf, ring, ringPos = 0, rec = null, floor = store.get("floor", -60), smooth = -90;
-async function initMic(){
-  if (actx) return true;
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
-    actx = new (window.AudioContext || window.webkitAudioContext)(); sr = actx.sampleRate;
-    const src = actx.createMediaStreamSource(stream);
-    an = actx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; an.minDecibels = -110; an.maxDecibels = -20;
-    src.connect(an);
-    sp = actx.createScriptProcessor(2048, 1, 1);
-    const mute = actx.createGain(); mute.gain.value = 0;
-    src.connect(sp); sp.connect(mute); mute.connect(actx.destination);
-    ring = new Float32Array(Math.round(sr*3));
-    sp.onaudioprocess = e => {
-      const d = e.inputBuffer.getChannelData(0);
-      for (let i = 0; i < d.length; i++){ ring[ringPos] = d[i]; ringPos = (ringPos + 1) % ring.length; }
-      if (rec) rec.push(new Float32Array(d));
-    };
-    tbuf = new Float32Array(an.fftSize); fbuf = new Float32Array(an.frequencyBinCount);
-    return true;
-  } catch(e){ return false; }
-}
-function ringLast(sec){
-  const n = Math.min(ring.length, Math.round(sec*sr)), out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = ring[(ringPos - n + i + ring.length) % ring.length];
-  return out;
-}
-function joinRec(chunks){ let n = 0; for (const c of chunks) n += c.length; const out = new Float32Array(n); let o = 0; for (const c of chunks){ out.set(c, o); o += c.length; } return out; }
-function level(){
-  an.getFloatTimeDomainData(tbuf);
-  let s = 0; for (let i = 0; i < tbuf.length; i++) s += tbuf[i]*tbuf[i];
-  const db = 20*Math.log10(Math.sqrt(s/tbuf.length) + 1e-9);
   smooth = db > smooth ? smooth*.5 + db*.5 : smooth*.85 + db*.15;
-  return smooth - floor;
+  const rel = smooth - floor;
+  loudLatched = loudLatched ? rel >= cfg.lim - 4 : rel >= cfg.lim;
+  const loudEdge = loudLatched && !wasLoud; wasLoud = loudLatched;
+  let f = 0, clarity = 0;
+  if (rel >= cfg.sens){
+    for (let i = 0; i < ds.length; i++) ds[i] = .5*(buf[2*i] + buf[2*i+1]);
+    const p = detectPitch(ds, actx.sampleRate/2);
+    if (p){ fHist.push(p.f); if (fHist.length > 5) fHist.shift(); fMiss = 0; clarity = p.clarity; } else fMiss++;
+  } else fMiss = 9;
+  if (fMiss > 3) fHist.length = 0;
+  if (fHist.length){ const m = [...fHist].sort((a,b)=>a-b); f = m[m.length >> 1]; }
+  return {rel, voiced: rel >= cfg.sens, loud: loudLatched, loudEdge, f, clarity, st: f ? 12*Math.log2(f/(cfg.base || 250)) : null};
 }
-function liveF0(){
-  const p = pitchAC(tbuf, sr, 0, tbuf.length, 60, 900);
-  return p && p.r > .7 ? p.f : 0;
+function measure(ms, fn){
+  return new Promise(res => {
+    const t0 = performance.now();
+    const step = () => { fn(analyze()); drawMeter(smooth - floor); if (performance.now() - t0 < ms) requestAnimationFrame(step); else res(); };
+    step();
+  });
 }
-function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
-async function calibrate(){
-  const v = []; const t0 = performance.now();
-  while (performance.now() - t0 < 1500){ an.getFloatTimeDomainData(tbuf); let s = 0; for (let i = 0; i < tbuf.length; i++) s += tbuf[i]*tbuf[i]; v.push(20*Math.log10(Math.sqrt(s/tbuf.length) + 1e-9)); await wait(30); }
-  v.sort((a, b) => a - b); floor = Math.max(-80, v[v.length >> 1]); smooth = floor; store.set("floor", floor);
-  $("floorV").textContent = floor.toFixed(0);
+async function calibrateNoise(){
+  say("Shhh… escuchando el silencio");
+  const v = []; floor = -90;
+  await measure(1800, () => v.push(smooth));
+  v.sort((a,b)=>a-b); floor = Math.max(-75, v[v.length >> 1]);
+  $("floorV").textContent = floor.toFixed(0); store.set("floor", floor);
+  return floor;
+}
+async function calibratePitch(){
+  say("Decí «aaaa» con tu voz de siempre");
+  speak("Decí aaaa con tu voz de siempre");
+  await new Promise(r => { const w = () => listening(performance.now()) ? r() : setTimeout(w, 100); w(); });
+  const v = [];
+  await measure(2500, A => { if (A.f) v.push(A.f); });
+  if (v.length > 10){ v.sort((a,b)=>a-b); cfg.base = Math.round(v[v.length >> 1]); store.set("cfg", cfg); }
+  else if (!cfg.base) cfg.base = 250;
+  $("baseV").textContent = cfg.base + " Hz";
+  return v.length > 10;
 }
 
-/* ---------- colores del espectrograma ---------- */
-const STOPS = [[0,0,0,4],[.15,40,11,84],[.35,101,21,110],[.55,159,42,99],[.72,212,72,66],[.86,245,125,21],[1,252,255,164]];
-const LUT = new Uint8ClampedArray(256*3);
-for (let i = 0; i < 256; i++){
-  const t = i/255; let k = 0; while (k < STOPS.length - 2 && t > STOPS[k+1][0]) k++;
-  const a = STOPS[k], b = STOPS[k+1], u = (t - a[0])/(b[0] - a[0]);
-  for (let c = 0; c < 3; c++) LUT[i*3 + c] = a[c+1] + (b[c+1] - a[c+1])*u;
+/* ---------- medidor ---------- */
+function drawMeter(rel){
+  const pct = v => Math.min(100, Math.max(0, v/50*100));
+  $("lvl").style.height = `max(0px, calc(${pct(rel)}% - 12px))`;
+  $("lvl").style.background = rel >= cfg.lim ? "var(--loud)" : rel >= cfg.sens ? "var(--ok)" : "#9aa7c0";
+  $("zLoud").style.height = (100 - pct(cfg.lim)) + "%";
+  $("zOk").style.bottom = pct(cfg.sens) + "%";
+  $("zOk").style.height = (pct(cfg.lim) - pct(cfg.sens)) + "%";
 }
 
-/* ---------- espectrograma en vivo ---------- */
-const spec = $("spec"), sg = spec.getContext("2d");
-let fmax = 5000, frozen = false, showF0 = true, tab = "hoy";
-function sizeSpec(){
-  const d = devicePixelRatio || 1; spec.width = Math.round(spec.clientWidth*d); spec.height = Math.round(spec.clientHeight*d);
-  sg.fillStyle = "#000"; sg.fillRect(0, 0, spec.width, spec.height);
-  const ax = $("axes"); ax.innerHTML = "";
-  const step = fmax > 5000 ? 2000 : 1000;
-  for (let f = step; f < fmax; f += step){ const el = document.createElement("div"); el.className = "ax"; el.style.top = (100 - f/fmax*100) + "%"; el.textContent = (f/1000) + " kHz"; ax.appendChild(el); }
+/* ---------- dibujo ---------- */
+const cv = $("cv"), g = cv.getContext("2d");
+if (!g.roundRect) g.roundRect = function(x, y, w, h){ this.rect(x, y, w, h); };
+let W = 300, H = 400;
+const ro = new ResizeObserver(() => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0); });
+ro.observe(cv);
+const dark = () => matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
+function cloud(x, y, s){ g.fillStyle = dark() ? "#3c4c90" : "#ffffffd0"; g.beginPath(); g.ellipse(x, y, 28*s, 13*s, 0, 0, 7); g.ellipse(x+24*s, y-6*s, 22*s, 16*s, 0, 0, 7); g.fill(); }
+function star(x, y, r, fill){
+  g.beginPath();
+  for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; g.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); }
+  g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = "#e0a800"; g.lineWidth = 1.5; g.stroke();
 }
-new ResizeObserver(sizeSpec).observe(spec);
-function specColumn(f0){
-  an.getFloatFrequencyData(fbuf);
-  const W = spec.width, H = spec.height, cw = Math.max(2, Math.round((devicePixelRatio || 1)*2));
-  sg.drawImage(spec, cw, 0, W - cw, H, 0, 0, W - cw, H);
-  const img = sg.createImageData(cw, H), nb = fbuf.length, binHz = sr/2/nb;
-  for (let y = 0; y < H; y++){
-    const f = fmax*(1 - y/H), b = Math.min(nb - 1, Math.round(f/binHz));
-    const v = Math.max(0, Math.min(255, Math.round((fbuf[b] + 110)/90*255)));
-    for (let x = 0; x < cw; x++){ const o = (y*cw + x)*4; img.data[o] = LUT[v*3]; img.data[o+1] = LUT[v*3+1]; img.data[o+2] = LUT[v*3+2]; img.data[o+3] = 255; }
-  }
-  sg.putImageData(img, W - cw, 0);
-  if (showF0 && f0){ const y = H*(1 - f0/fmax); sg.fillStyle = "#38d6ff"; sg.fillRect(W - cw, y - 2, cw, 4); }
+function face(x, y, s, mood){
+  g.fillStyle = "#3a1020";
+  const ey = mood === "scared" ? 1.3 : 1;
+  g.beginPath(); g.ellipse(x - 14*s, y, 4.5*s, 6*s*ey, 0, 0, 7); g.ellipse(x + 14*s, y, 4.5*s, 6*s*ey, 0, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 12.5*s, y - 2*s, 1.6*s, 0, 7); g.arc(x + 15.5*s, y - 2*s, 1.6*s, 0, 7); g.fill();
+  g.strokeStyle = "#3a1020"; g.lineWidth = 3*s; g.lineCap = "round"; g.beginPath();
+  if (mood === "scared"){ g.moveTo(x - 9*s, y + 22*s); g.quadraticCurveTo(x, y + 13*s, x + 9*s, y + 22*s); g.stroke(); }
+  else if (mood === "sing"){ g.fillStyle = "#3a1020"; g.ellipse(x, y + 18*s, 6*s, 8*s, 0, 0, 7); g.fill(); }
+  else { g.moveTo(x - 11*s, y + 15*s); g.quadraticCurveTo(x, y + 25*s, x + 11*s, y + 15*s); g.stroke(); }
 }
-const NOTES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
-function noteName(f){ const m = Math.round(69 + 12*Math.log2(f/440)); return NOTES[(m % 12 + 12) % 12] + (Math.floor(m/12) - 1); }
-let lastRead = 0;
-function loop(t){
-  if (an){
-    const rel = level();
-    if (tab === "espectro" && !frozen){
-      const f0 = rel > cfg.sens ? liveF0() : 0;
-      specColumn(f0);
-      if (t - lastRead > 150){ lastRead = t; $("rF0").textContent = f0 ? Math.round(f0) : "—"; $("rNote").textContent = f0 ? noteName(f0) : "—"; $("rDb").textContent = rel > 0 ? Math.round(rel) : "0"; }
+
+/* ---------- juegos ---------- */
+const COLORS = [["#ff9d8f","#e8483a"],["#8fd3ff","#2a8fe0"],["#b6f09a","#3fb04a"],["#ffe38a","#f0b400"],["#d9a8ff","#8a4fe0"]];
+const goalSec = lvl => cfg.goal + lvl*2;
+
+const games = {
+  globito: {
+    title: "Globito",
+    intro: ["¡Inflá el globo con tu voz!", "Decí «aaaa» o «mmmm» suavecito, como si le hablaras a un bebé que duerme. Si gritás, el globo se asusta."],
+    reset(){ this.p = 0; this.lvl = 0; this.fly = 0; this.scared = 0; this.run = 0; this.mood = "rest"; },
+    update(dt, A, t){
+      const d = day().globito;
+      if (this.fly){ if (t - this.fly > 2200){ this.fly = 0; this.p = 0; this.lvl++; say("Otro globo. ¡Decí «aaaa» suavecito!"); } return; }
+      if (A.loud){
+        if (A.loudEdge){ d.shouts++; warn(t, "¡Uy, muy fuerte! Más suave"); }
+        this.scared = t + 800; this.p = Math.max(0, this.p - dt*.25); this.run = 0;
+      } else if (A.voiced){ this.p = Math.min(1, this.p + dt/goalSec(this.lvl)); d.voiced += dt; }
+      const sc = t < this.scared;
+      this.mood = sc ? "scared" : A.voiced ? "sing" : "rest";
+      say(sc ? "¡Muy fuerte! Más suave…" : A.voiced ? "¡Así! Seguí suavecito…" : this.p > 0 ? "Seguí inflando con «aaaa»" : "Decí «aaaa» suavecito");
+      $("prog").style.width = this.p*100 + "%";
+      if (this.p >= 1){ this.fly = t; addStar("globito"); say("¡Muy bien! ¡Ganaste una estrella!"); speak("¡Muy bien! Ganaste una estrella"); }
+    },
+    draw(t){
+      cloud(W*.2, H*.15, 1); cloud(W*.72, H*.32, .8);
+      const [c1, c2] = COLORS[this.lvl % COLORS.length];
+      const s = .35 + .65*this.p, base = Math.min(W*.42, H*.34);
+      const rx = base*s, ry = rx*1.2;
+      let cx = W/2, by = H*.74;
+      if (t < this.scared) cx += Math.sin(t*.06)*5;
+      if (this.fly){ const k = (t - this.fly)/2200; by -= k*k*H*1.3; }
+      g.strokeStyle = dark() ? "#cdd6ff" : "#12305a"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx, by); g.bezierCurveTo(cx - 10, by + 40, cx + 14, by + 70, cx, H + 10); g.stroke();
+      const cy = by - ry;
+      const gr = g.createRadialGradient(cx - rx*.35, cy - ry*.4, rx*.1, cx, cy, rx*1.3);
+      gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill();
+      g.fillStyle = c2; g.beginPath(); g.moveTo(cx - 7*s, by + 1); g.lineTo(cx + 7*s, by + 1); g.lineTo(cx, by - 8); g.fill();
+      g.fillStyle = "#ffffff55"; g.beginPath(); g.ellipse(cx - rx*.42, cy - ry*.4, rx*.13, ry*.24, .45, 0, 7); g.fill();
+      face(cx, cy, rx/62, this.mood);
     }
-    if (task) task(rel, t);
+  },
+
+  sorbete: {
+    title: "Sorbete mágico",
+    intro: ["¡Hacé burbujas con el sorbete!", "Poné un sorbete en un vaso con agua y hacé «uuuu» por el sorbete, suave y largo. Las burbujas llenan el vaso. Si soplás muy fuerte, ¡salpica!"],
+    DRINKS: [["#59b8ff","agua"],["#ffa53d","jugo de naranja"],["#ff6f91","jugo de frutilla"],["#9b6bff","jugo de uva"],["#7bd389","limonada"]],
+    reset(){ this.p = 0; this.round = 0; this.b = []; this.drops = []; this.run = 0; this.party = 0; this.acc = 0; },
+    update(dt, A, t){
+      const d = day().sorbete;
+      if (this.party){ if (t - this.party > 2000){ this.party = 0; this.p = 0; this.round++; say(`Ahora es ${this.DRINKS[this.round % this.DRINKS.length][1]}. ¡Más burbujas!`); } }
+      else if (A.loud){
+        if (A.loudEdge){ d.splashes++; warn(t, "¡Uy, salpica! Más suave"); for (let i = 0; i < 14; i++) this.drops.push({x: 0, y: 0, vx: (Math.random() - .5)*260, vy: -200 - Math.random()*220, life: 1}); }
+        this.p = Math.max(0, this.p - dt*.2); this.run = 0;
+        say("¡Salpica! Más suavecito…");
+      } else if (A.voiced){
+        this.p = Math.min(1, this.p + dt/goalSec(this.round)); d.secs += dt; this.run += dt; d.best = Math.max(d.best, this.run);
+        this.acc += dt*(10 + Math.min(20, A.rel - cfg.sens));
+        while (this.acc > 1){ this.acc--; this.b.push({x: (Math.random() - .5)*14, y: 0, r: 3 + Math.random()*6, v: 50 + Math.random()*60, ph: Math.random()*6}); }
+        say(`¡Qué lindas burbujas! ${this.run.toFixed(0)} s`);
+      } else { this.run = 0; say(this.p > 0 ? "Seguí con «uuuu» por el sorbete" : "Hacé «uuuu» por el sorbete"); }
+      for (const b of this.b){ b.y -= b.v*dt; b.ph += dt*6; }
+      for (const p of this.drops){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 600*dt; p.life -= dt*.8; }
+      this.drops = this.drops.filter(p => p.life > 0);
+      $("prog").style.width = this.p*100 + "%";
+      if (!this.party && this.p >= 1){ this.party = t; addStar("sorbete"); speak("¡Genial! Ganaste una estrella"); say("¡Vaso lleno! ¡Una estrella!"); }
+    },
+    draw(t){
+      cloud(W*.18, H*.12, .8);
+      const gw = Math.min(W*.62, H*.5), gh = gw*1.25, cx = W/2, top = H*.95 - gh, bot = H*.95;
+      const inset = gw*.12, col = this.DRINKS[this.round % this.DRINKS.length][0];
+      const lvl = .38 + .5*this.p, wy = bot - gh*lvl;
+      const xAt = y => (gw/2) - inset*(y - top)/gh;
+      g.fillStyle = dark() ? "#ffffff22" : "#ffffff88";
+      g.beginPath(); g.moveTo(cx - gw/2, top); g.lineTo(cx + gw/2, top); g.lineTo(cx + gw/2 - inset, bot); g.lineTo(cx - gw/2 + inset, bot); g.fill();
+      g.fillStyle = col; g.beginPath();
+      g.moveTo(cx - xAt(wy), wy);
+      for (let i = 0; i <= 20; i++){ const x = cx - xAt(wy) + i/20*2*xAt(wy); g.lineTo(x, wy + Math.sin(t*.004 + i)*2.5); }
+      g.lineTo(cx + gw/2 - inset, bot); g.lineTo(cx - gw/2 + inset, bot); g.fill();
+      // espuma
+      g.fillStyle = "#ffffffcc";
+      const foam = Math.floor(6 + this.p*10);
+      for (let i = 0; i < foam; i++){ const x = cx - xAt(wy) + (i + .5)/foam*2*xAt(wy); g.beginPath(); g.arc(x, wy, 5 + 4*this.p + Math.sin(t*.003 + i)*1.5, 0, 7); g.fill(); }
+      // sorbete
+      const sx = cx + gw*.1, sy = bot - gh*.12;
+      g.save(); g.translate(sx, sy); g.rotate(.22);
+      const sl = gh*1.05, sw = Math.max(10, gw*.06);
+      g.fillStyle = "#fff"; g.fillRect(-sw/2, -sl, sw, sl);
+      g.fillStyle = "#ff6b5b"; for (let y = -sl; y < 0; y += sw*2.2) g.fillRect(-sw/2, y, sw, sw*1.1);
+      g.restore();
+      // burbujas
+      g.strokeStyle = "#ffffffee"; g.lineWidth = 2;
+      this.b = this.b.filter(b => sy + b.y > wy + 4);
+      for (const b of this.b){ g.beginPath(); g.arc(sx + b.x + Math.sin(b.ph)*4, sy + b.y, b.r, 0, 7); g.stroke(); }
+      for (const p of this.drops){ g.fillStyle = col; g.globalAlpha = Math.max(0, p.life); g.beginPath(); g.arc(cx + p.x, top + p.y, 5, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+      g.strokeStyle = dark() ? "#9fb6ff" : "#7aa9c9"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx - gw/2, top); g.lineTo(cx - gw/2 + inset, bot); g.lineTo(cx + gw/2 - inset, bot); g.lineTo(cx + gw/2, top); g.stroke();
+      if (this.party) for (let i = 0; i < 5; i++) star(cx + Math.cos(t*.003 + i*1.26)*gw*.55, top - 10 + Math.sin(t*.003 + i*1.26)*30, 12, "#ffd23f");
+    }
+  },
+
+  pajaro: {
+    title: "Pajarito",
+    intro: ["¡Llevá al pajarito hasta su nido!", "Respirá hondo y decí «aaaa» largo y parejito, sin cambiar la voz. Mientras dure tu sonido, el pajarito camina por el cable."],
+    reset(){ this.ph = "wait"; this.secs = 0; this.ref = null; this.smp = []; this.off = 0; this.dev = 0; this.endT = 0; this.reason = ""; this.got = false; this.notes = []; },
+    end(t, why){
+      const d = day().pajaro;
+      this.ph = "end"; this.endT = t; this.reason = why;
+      if (this.secs > .8){ d.tries++; d.best = Math.max(d.best, this.secs); }
+      const s = this.secs.toFixed(1).replace(".", ",");
+      say(why === "tono" ? `${s} s. ¡Se tambaleó! Probá sin cambiar la voz` : why === "fuerte" ? `${s} s. ¡Muy fuerte! Más suave` : this.got ? `¡${s} segundos! ¡Llegó al nido!` : `¡${s} segundos! Respirá y probá otra vez`);
+      if (why === "fuerte") warn(t, "¡Muy fuerte! Más suave");
+    },
+    update(dt, A, t){
+      const ok = A.voiced && !A.loud && A.f;
+      if (this.ph === "end"){ if (t - this.endT > 2200 && !A.voiced){ this.reset(); } return; }
+      if (this.ph === "wait"){
+        say("Respirá hondo y decí «aaaa» largo");
+        $("prog").style.width = "0%";
+        if (ok){ this.ph = "sing"; this.secs = 0; }
+        return;
+      }
+      if (A.loud) return this.end(t, "fuerte");
+      if (ok){
+        this.secs += dt; this.off = 0;
+        const st = 12*Math.log2(A.f/100);
+        if (this.ref == null){ this.smp.push(st); if (this.secs > .35){ const m = [...this.smp].sort((a,b)=>a-b); this.ref = m[m.length >> 1]; } }
+        else { this.dev = Math.abs(st - this.ref) > cfg.tol ? this.dev + dt : 0; }
+        if (Math.random() < dt*3) this.notes.push({x: 0, y: 0, a: 1});
+      } else this.off += dt;
+      if (this.off > .3) return this.end(t, "aire");
+      if (this.dev > .4) return this.end(t, "tono");
+      $("prog").style.width = Math.min(100, this.secs/cfg.tmf*100) + "%";
+      if (!this.got && this.secs >= cfg.tmf){ this.got = true; addStar("pajaro"); }
+      say(this.got ? `¡Llegó al nido! Seguí… ${this.secs.toFixed(0)} s` : this.dev > 0 ? "¡Parejito! Sin cambiar la voz" : `¡Muy bien! ${this.secs.toFixed(0)} s`);
+    },
+    draw(t){
+      cloud(W*.25, H*.14, .9); cloud(W*.78, H*.24, .7);
+      const y0 = H*.55, x0 = W*.06, x1 = W*.86;
+      const wireY = x => y0 + Math.sin((x - x0)/(x1 - x0)*Math.PI)*18;
+      g.fillStyle = dark() ? "#8a6a4a" : "#8b5a2b"; g.fillRect(x0 - 5, y0 - 10, 10, H); g.fillRect(x1 - 5, y0 - 10, 10, H);
+      g.strokeStyle = dark() ? "#cdd6ff" : "#12305a"; g.lineWidth = 2.5;
+      g.beginPath(); for (let x = x0; x <= x1; x += 6) g.lineTo(x, wireY(x)); g.stroke();
+      // nido
+      g.fillStyle = "#a0672f"; g.beginPath(); g.ellipse(x1, y0 - 12, 30, 13, 0, 0, Math.PI); g.fill();
+      g.strokeStyle = "#7a4b1e"; g.lineWidth = 2; for (let i = -2; i <= 2; i++){ g.beginPath(); g.moveTo(x1 - 28, y0 - 8 + i*2); g.lineTo(x1 + 28, y0 - 10 - i*2); g.stroke(); }
+      const k = Math.min(1, this.secs/cfg.tmf);
+      let bx = x0 + 24 + (x1 - x0 - 24)*k, by = wireY(bx) - 22;
+      let rot = 0;
+      if (this.ph === "end" && this.reason !== "aire" && !this.got){ const e = (t - this.endT)/1000; by += e*e*300; rot = e*3; }
+      if (this.ph === "sing" && this.dev > 0) rot = Math.sin(t*.04)*.35;
+      if (this.ph === "sing") by += Math.sin(t*.012)*2;
+      const s = Math.min(W, H)/360;
+      g.save(); g.translate(bx, by); g.rotate(rot); g.scale(s, s);
+      g.fillStyle = "#ffd23f"; g.beginPath(); g.ellipse(0, 0, 26, 21, 0, 0, 7); g.fill();
+      g.beginPath(); g.arc(15, -16, 15, 0, 7); g.fill();
+      g.fillStyle = "#f0b400"; g.beginPath(); g.moveTo(-20, -2); g.quadraticCurveTo(-2, -16, 10, 2); g.quadraticCurveTo(-6, 12, -20, -2); g.fill();
+      g.fillStyle = "#ff9f43"; g.beginPath(); g.moveTo(28, -16); g.lineTo(this.ph === "sing" ? 42 : 40, -12); g.lineTo(28, -8); g.fill();
+      if (this.ph === "sing"){ g.beginPath(); g.moveTo(28, -10); g.lineTo(40, -4); g.lineTo(28, -6); g.fill(); }
+      g.fillStyle = "#3a1020"; g.beginPath(); g.arc(19, -19, 3.2, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(20, -20, 1.1, 0, 7); g.fill();
+      g.strokeStyle = "#ff9f43"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-4, 20); g.lineTo(-4, 26); g.moveTo(6, 20); g.lineTo(6, 26); g.stroke();
+      g.restore();
+      g.fillStyle = dark() ? "#f3f6ff" : "#12305a"; g.font = `800 ${Math.round(22*s + 6)}px "Baloo 2", sans-serif`; g.textAlign = "center";
+      for (const n of this.notes){ n.y -= 1; n.x += .4; n.a -= .012; g.globalAlpha = Math.max(0, n.a); g.fillText("♪", bx + 30*s + n.x, by - 30*s + n.y); }
+      this.notes = this.notes.filter(n => n.a > 0); g.globalAlpha = 1;
+      g.font = `800 ${Math.round(Math.min(64, H*.12))}px "Baloo 2", sans-serif`;
+      g.fillText(this.secs.toFixed(1).replace(".", ",") + " s", W/2, H*.2);
+      g.font = `700 16px "Baloo 2", sans-serif`;
+      g.fillText(`Récord de hoy: ${day().pajaro.best.toFixed(1).replace(".", ",")} s · Nido: ${cfg.tmf} s`, W/2, H*.2 + 26);
+      if (this.got) star(x1, y0 - 44, 16, "#ffd23f");
+    }
+  },
+
+  sirena: {
+    title: "Sirena",
+    intro: ["¡Manejá el autito con tu voz!", "Hacé una sirena «uuuuu»: voz finita para subir y voz gruesa para bajar. Juntá las estrellas del camino."],
+    PER: 7, N: 8,
+    reset(){ this.tau = 0; this.car = null; this.trail = []; this.res = {}; this.lap = 0; this.got = 0; this.party = 0; },
+    lo(){ return -Math.round(cfg.range/3); }, hi(){ return cfg.range - Math.round(cfg.range/3); },
+    path(u){ const lo = this.lo(), hi = this.hi(), mid = (lo + hi)/2, amp = (hi - lo)/2*.75; return mid - amp*Math.cos(2*Math.PI*u/this.PER); },
+    y(st){ const lo = this.lo() - 1.5, hi = this.hi() + 1.5; return H*.9 - (st - lo)/(hi - lo)*H*.8; },
+    update(dt, A, t){
+      const d = day().sirena;
+      this.tau += dt;
+      const ok = A.voiced && !A.loud && A.st != null;
+      const tgt = ok ? A.st : this.lo() - 1.5;
+      if (this.car == null) this.car = tgt;
+      this.car += (tgt - this.car)*Math.min(1, dt*(ok ? 10 : 2));
+      this.trail.push([this.tau, this.car]); while (this.trail.length && this.trail[0][0] < this.tau - 2.5) this.trail.shift();
+      if (A.loudEdge) warn(t, "¡Muy fuerte! Más suave");
+      const step = this.PER/4;
+      const k = Math.floor((this.tau - 1)/step);
+      if (k >= 1 && this.res[k] == null){
+        const hit = ok && Math.abs(this.car - this.path(k*step + 1)) < 2.5;
+        this.res[k] = hit; d.total++; if (hit){ d.hit++; this.got++; }
+        if (k % this.N === 0){
+          if (this.got >= this.N - 2){ addStar("sirena"); speak("¡Muy bien! Ganaste una estrella"); this.party = t; }
+          this.lap++; this.got = 0;
+        }
+      }
+      $("prog").style.width = ((k % this.N)/this.N*100) + "%";
+      say(A.loud ? "¡Muy fuerte! La sirena es suave" : !ok ? "Hacé «uuuu» para mover el autito" : t - this.party < 2000 ? "¡Estrella! ¡Seguí así!" : "Subí y bajá con el camino");
+    },
+    draw(t){
+      const cx = W*.25, sp = W/4.5, step = this.PER/4;
+      const X = u => cx + (u - this.tau)*sp;
+      g.font = `700 14px "Baloo 2", sans-serif`; g.textAlign = "right"; g.fillStyle = dark() ? "#cdd6ffaa" : "#12305aaa";
+      g.fillText("voz finita", W - 10, 22); g.fillText("voz gruesa", W - 10, H - 12);
+      g.strokeStyle = "#2fbf71"; g.lineWidth = 16; g.lineCap = "round"; g.globalAlpha = .5;
+      g.beginPath(); for (let x = -10; x <= W + 10; x += 6){ const u = this.tau + (x - cx)/sp; g.lineTo(x, this.y(this.path(u))); } g.stroke();
+      g.globalAlpha = 1;
+      const k0 = Math.max(1, Math.floor((this.tau - cx/sp)/step)), k1 = Math.ceil((this.tau + (W - cx)/sp)/step);
+      for (let k = k0; k <= k1; k++){
+        const x = X(k*step + 1), y = this.y(this.path(k*step + 1));
+        const r = this.res[k];
+        if (r === true) continue;
+        star(x, y, k % this.N === 0 ? 15 : 11, r === false ? "#b7c0d4" : "#ffd23f");
+      }
+      g.strokeStyle = "#ff6b5b88"; g.lineWidth = 5; g.beginPath();
+      for (const [u, st] of this.trail) g.lineTo(X(u), this.y(st)); g.stroke();
+      const y = this.y(this.car == null ? this.lo() : this.car), s = Math.min(W, H)/380;
+      g.save(); g.translate(cx, y); g.scale(s, s);
+      g.fillStyle = "#ff6b5b"; g.beginPath(); g.roundRect(-30, -20, 60, 28, 10); g.fill();
+      g.fillStyle = "#cfefff"; g.beginPath(); g.roundRect(-14, -34, 30, 18, 7); g.fill();
+      g.fillStyle = "#12305a"; g.beginPath(); g.arc(-17, 10, 8, 0, 7); g.arc(17, 10, 8, 0, 7); g.fill();
+      g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(28, -8, 4, 0, 7); g.fill();
+      g.restore();
+      if (t - this.party < 2000) for (let i = 0; i < 5; i++) star(cx + Math.cos(t*.004 + i*1.26)*50, y - 40 + Math.sin(t*.004 + i*1.26)*25, 10, "#ffd23f");
+    }
+  },
+
+  leon: {
+    title: "León y ratón",
+    intro: ["¡Voz de ratón o voz de león!", "Cuando aparezca el ratón, hablá con voz suavecita. Cuando aparezca el león, usá voz fuerte pero sin gritar. Mantenela hasta que se llene la barrita."],
+    reset(){ this.want = Math.random() < .5 ? "raton" : "leon"; this.hold = 0; this.n = 0; this.ok = 0; this.res = []; this.flash = 0; this.shout = 0; this.tWant = 0; this.rel = -99; },
+    zones(){ const a = cfg.sens, w = cfg.lim - cfg.sens; return {raton: [a, a + w*.45], leon: [a + w*.58, cfg.lim]}; },
+    next(){ this.want = Math.random() < .5 ? "raton" : "leon"; this.hold = 0; this.tWant = 0; speak(this.want === "raton" ? "Voz de ratón" : "Voz de león"); },
+    end(t, good){
+      const d = day().leon; d.tries++; if (good){ d.ok++; this.ok++; }
+      this.res.push(good); this.n++; this.flash = t;
+      if (this.n >= 6){
+        if (this.ok >= 5){ addStar("leon"); speak("¡Muy bien! Ganaste una estrella"); say("¡Estrella!"); } else say(`Lograste ${this.ok} de 6. ¡Otra ronda!`);
+        this.n = 0; this.ok = 0; this.res = [];
+      } else say(good ? "¡Muy bien!" : "¡Casi! Vamos con otro");
+    },
+    update(dt, A, t){
+      const d = day().leon;
+      this.rel = A.rel;
+      if (this.flash){ if (t - this.flash > 1300){ this.flash = 0; this.next(); } return; }
+      if (!this.tWant) this.tWant = t;
+      const z = this.zones()[this.want];
+      if (A.loud){ if (A.loudEdge){ d.shouts++; warn(t, "¡Eso es un grito! El león ruge sin gritar"); } this.hold = Math.max(0, this.hold - dt*2); this.shout = t + 800; }
+      else if (A.voiced && A.rel >= z[0] && A.rel < z[1]) this.hold += dt;
+      else this.hold = Math.max(0, this.hold - dt*.8);
+      $("prog").style.width = (this.n/6*100) + "%";
+      const soft = A.voiced && A.rel < z[0], strong = A.voiced && A.rel >= z[1] && !A.loud;
+      say(t < this.shout ? "¡Eso es un grito! Más suave" : this.want === "raton" ? (strong ? "Más suavecito, como un ratón" : "Voz de ratón: suavecita") : (soft ? "¡Un poco más fuerte, sin gritar!" : "Voz de león: fuerte, sin gritar"));
+      if (this.hold >= 1.5) this.end(t, true);
+      else if (t - this.tWant > 9000) this.end(t, false);
+    },
+    draw(t){
+      const cx = W/2, cy = H*.36, r = Math.min(W, H)*.19*(1 + Math.min(this.hold, 1.5)*.06);
+      if (this.want === "leon"){
+        g.fillStyle = "#f08a24";
+        for (let i = 0; i < 12; i++){ const a = i/12*Math.PI*2; g.beginPath(); g.arc(cx + Math.cos(a)*r*1.05, cy + Math.sin(a)*r*1.05, r*.36, 0, 7); g.fill(); }
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+        g.fillStyle = "#3a1020"; g.beginPath(); g.moveTo(cx - r*.16, cy + r*.12); g.lineTo(cx + r*.16, cy + r*.12); g.lineTo(cx, cy + r*.3); g.fill();
+        g.strokeStyle = "#3a1020"; g.lineWidth = r*.06; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - r*.25, cy + r*.45); g.quadraticCurveTo(cx, cy + r*.62, cx + r*.25, cy + r*.45); g.stroke();
+      } else {
+        g.fillStyle = "#a7adbb";
+        g.beginPath(); g.arc(cx - r*.78, cy - r*.68, r*.55, 0, 7); g.arc(cx + r*.78, cy - r*.68, r*.55, 0, 7); g.fill();
+        g.fillStyle = "#ffb3c4"; g.beginPath(); g.arc(cx - r*.78, cy - r*.68, r*.34, 0, 7); g.arc(cx + r*.78, cy - r*.68, r*.34, 0, 7); g.fill();
+        g.fillStyle = "#c4c9d4"; g.beginPath(); g.arc(cx, cy, r*.95, 0, 7); g.fill();
+        g.fillStyle = "#ff7f9f"; g.beginPath(); g.arc(cx, cy + r*.2, r*.12, 0, 7); g.fill();
+        g.strokeStyle = "#5b6275"; g.lineWidth = 2;
+        for (const s of [-1, 1]) for (const k of [-.12, .02, .16]){ g.beginPath(); g.moveTo(cx + s*r*.18, cy + r*(.22 + k)); g.lineTo(cx + s*r*.85, cy + r*(.12 + k*1.8)); g.stroke(); }
+      }
+      g.fillStyle = "#3a1020"; g.beginPath(); g.arc(cx - r*.35, cy - r*.15, r*.09, 0, 7); g.arc(cx + r*.35, cy - r*.15, r*.09, 0, 7); g.fill();
+      g.fillStyle = dark() ? "#f3f6ff" : "#12305a"; g.textAlign = "center";
+      g.font = `800 ${Math.round(Math.min(34, W*.08))}px "Baloo 2", sans-serif`;
+      g.fillText(this.want === "leon" ? "¡Voz de león!" : "Voz de ratón", cx, cy + r*1.55 + 10);
+      const x0 = W*.08, x1 = W*.92, gy = H*.8, gh = 24, max = cfg.lim + 12, X = v => x0 + Math.max(0, Math.min(1, v/max))*(x1 - x0);
+      const z = this.zones();
+      g.fillStyle = "#ffffff66"; g.fillRect(x0, gy, x1 - x0, gh);
+      g.fillStyle = "#8fd3ff"; g.fillRect(X(z.raton[0]), gy, X(z.raton[1]) - X(z.raton[0]), gh);
+      g.fillStyle = "#ffb35c"; g.fillRect(X(z.leon[0]), gy, X(z.leon[1]) - X(z.leon[0]), gh);
+      g.fillStyle = "#ff4d4d"; g.fillRect(X(cfg.lim), gy, x1 - X(cfg.lim), gh);
+      const tz = z[this.want]; g.strokeStyle = dark() ? "#f3f6ff" : "#12305a"; g.lineWidth = 3; g.strokeRect(X(tz[0]), gy - 2, X(tz[1]) - X(tz[0]), gh + 4);
+      g.font = `700 14px "Baloo 2", sans-serif`; g.fillStyle = dark() ? "#f3f6ff" : "#12305a";
+      g.fillText("ratón", (X(z.raton[0]) + X(z.raton[1]))/2, gy + gh + 18); g.fillText("león", (X(z.leon[0]) + X(z.leon[1]))/2, gy + gh + 18); g.fillText("grito", (X(cfg.lim) + x1)/2, gy + gh + 18);
+      g.fillStyle = "#12305a"; g.beginPath(); g.arc(X(this.rel), gy + gh/2, 11, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke();
+      g.fillStyle = "#2fbf71"; g.fillRect(x0, gy - 16, (x1 - x0)*Math.min(1, this.hold/1.5), 8);
+      for (let i = 0; i < 6; i++){ g.beginPath(); g.arc(W/2 + (i - 2.5)*24, 18, 8, 0, 7); g.fillStyle = i < this.res.length ? (this.res[i] ? "#2fbf71" : "#b7c0d4") : "#ffffff66"; g.fill(); }
+    }
+  },
+
+  velitas: {
+    title: "Velitas",
+    intro: ["¡Soplá las velitas!", "Tomá aire y soplá largo y suave hacia el celular, sin hacer voz, como «ffff». Cada velita se apaga si seguís soplando. ¡Apagalas todas en un solo soplido!"],
+    reset(){ this.n = 5; this.out = 0; this.acc = 0; this.ph = "wait"; this.secs = 0; this.gap = 0; this.endT = 0; this.round = 0; this.voiceT = 0; this.won = false; },
+    per(){ return cfg.candle + this.round*.15; },
+    finish(t, win){
+      const d = day().velitas; this.ph = "end"; this.endT = t; this.won = win; d.tries++; d.best = Math.max(d.best, this.secs);
+      if (win){ addStar("velitas"); speak("¡Feliz cumpleaños! Ganaste una estrella"); say("¡Apagaste todas! ¡Una estrella!"); }
+      else say(`Apagaste ${this.out} de ${this.n}. ¡Tomá aire y probá otra vez!`);
+    },
+    update(dt, A, t){
+      const blow = A.voiced && !A.f, voice = A.voiced && A.f > 0;
+      if (this.ph === "end"){ if (t - this.endT > 1800 && !A.voiced){ if (this.won) this.round++; this.out = 0; this.acc = 0; this.ph = "wait"; this.secs = 0; } return; }
+      if (voice) this.voiceT = t + 700;
+      if (this.ph === "wait"){
+        say(t < this.voiceT ? "Sin voz: solo aire, como «ffff»" : "Tomá aire y soplá largo");
+        $("prog").style.width = "0%";
+        if (blow){ this.ph = "blow"; this.secs = 0; this.gap = 0; }
+        return;
+      }
+      if (blow){ this.secs += dt; this.acc += dt; this.gap = 0; if (this.acc >= this.per() && this.out < this.n){ this.out++; this.acc = 0; } }
+      else this.gap += dt;
+      $("prog").style.width = (this.out/this.n*100) + "%";
+      say(t < this.voiceT ? "¡Sin voz! Solo aire" : `¡Soplá, soplá! ${this.out} de ${this.n}`);
+      if (this.out >= this.n) this.finish(t, true);
+      else if (this.gap > .35) this.finish(t, false);
+    },
+    draw(t){
+      const cw = Math.min(W*.84, H*.62), ch = cw*.4, cx = W/2, by = H*.88, top = by - ch;
+      g.fillStyle = dark() ? "#3c4c90" : "#ffffffaa"; g.beginPath(); g.ellipse(cx, by + 6, cw*.58, 14, 0, 0, 7); g.fill();
+      g.fillStyle = "#ff9db0"; g.beginPath(); g.roundRect(cx - cw/2, top, cw, ch, 16); g.fill();
+      g.fillStyle = "#fff4f6"; g.beginPath(); g.moveTo(cx - cw/2, top + 14);
+      for (let i = 0; i <= 8; i++){ const x = cx - cw/2 + i*cw/8; g.quadraticCurveTo(x - cw/16, top + 40, x, top + 14); }
+      g.lineTo(cx + cw/2, top + 6); g.lineTo(cx - cw/2, top + 6); g.fill();
+      g.fillStyle = "#fff4f6"; g.beginPath(); g.roundRect(cx - cw/2, top, cw, 16, 8); g.fill();
+      const cols = ["#59b8ff","#ffd23f","#2fbf71","#d9a8ff","#ff9f43"], w = cw*.06, hgt = ch*.75;
+      for (let i = 0; i < this.n; i++){
+        const x = cx - cw*.4 + i*cw*.8/(this.n - 1);
+        g.fillStyle = cols[i % 5]; g.beginPath(); g.roundRect(x - w/2, top - hgt, w, hgt, 4); g.fill();
+        g.strokeStyle = "#12305a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top - hgt); g.lineTo(x, top - hgt - 8); g.stroke();
+        const fy = top - hgt - 10;
+        if (i >= this.out){
+          const fl = 1 + Math.sin(t*.02 + i)*.08, lean = this.ph === "blow" ? -8 : 0, s = w*1.1*fl;
+          g.fillStyle = "#ff9f43"; g.beginPath(); g.moveTo(x, fy); g.bezierCurveTo(x - s, fy - s*.6, x + lean - s*.3, fy - s*1.8, x + lean, fy - s*2.4); g.bezierCurveTo(x + lean + s*.3, fy - s*1.8, x + s, fy - s*.6, x, fy); g.fill();
+          g.fillStyle = "#ffd23f"; g.beginPath(); g.ellipse(x + lean*.4, fy - s*.7, s*.35, s*.6, 0, 0, 7); g.fill();
+        } else {
+          g.fillStyle = "#9aa7c088";
+          for (let k = 0; k < 3; k++){ const ph = (t*.001 + k*.33 + i*.2) % 1; g.beginPath(); g.arc(x + Math.sin(ph*6 + i)*6, fy - ph*50, 4 + ph*6, 0, 7); g.fill(); }
+        }
+      }
+      g.fillStyle = dark() ? "#f3f6ff" : "#12305a"; g.textAlign = "center";
+      g.font = `800 ${Math.round(Math.min(56, H*.1))}px "Baloo 2", sans-serif`;
+      g.fillText(this.secs.toFixed(1).replace(".", ",") + " s", W/2, H*.16);
+      g.font = `700 15px "Baloo 2", sans-serif`;
+      g.fillText(`Soplo más largo de hoy: ${day().velitas.best.toFixed(1).replace(".", ",")} s`, W/2, H*.16 + 24);
+    }
+  },
+
+  gotita: {
+    title: "Gotita",
+    intro: ["¡Que la gotita caiga suave!", "Decí «aaa» empezando suavecito, como un suspiro: «haaa». Si arrancás de golpe, la gotita salpica. Entre una y otra, hacé silencio."],
+    reset(){ this.ph = "ready"; this.quiet = 0; this.res = []; this.anim = 0; this.kind = ""; this.onT = 0; this.rise = null; },
+    update(dt, A, t){
+      const d = day().gotita;
+      $("prog").style.width = (this.res.length/5*100) + "%";
+      if (this.ph === "anim"){
+        if (t - this.anim > 1500){
+          this.ph = "ready"; this.quiet = 0;
+          if (this.res.length >= 5){
+            const ok = this.res.filter(x => x).length;
+            if (ok >= 4){ addStar("gotita"); speak("¡Muy bien! Ganaste una estrella"); }
+            this.res = [];
+          }
+        }
+        return;
+      }
+      if (this.ph === "ready"){
+        if (!A.voiced) this.quiet += dt;
+        else if (this.quiet >= .5){ this.ph = "listen"; this.onT = t; }
+        else this.quiet = 0;
+        say(this.quiet >= .5 ? "Ahora: «haaa» suavecito" : "Hacé silencio un momento…");
+        return;
+      }
+      if (this.ph === "listen" && t - this.onT > 330){
+        const w = env.filter(e => e[0] >= this.onT - 220 && e[0] <= t);
+        let peak = -200; for (const e of w) peak = Math.max(peak, e[1]);
+        const st = w.find(e => e[1] >= floor + cfg.sens*.6), rc = w.find(e => e[1] >= peak - 3);
+        const rise = st && rc ? Math.max(0, rc[0] - st[0]) : 999;
+        const soft = rise >= cfg.onset;
+        this.rise = rise; this.kind = soft ? "soft" : "hard"; this.res.push(soft);
+        if (soft) d.soft++; else d.hard++;
+        this.ph = "anim"; this.anim = t;
+        say(soft ? "¡Qué suave! Gotita feliz" : "¡Plaf! Salpicó. Probá más suavecito");
+      }
+    },
+    draw(t){
+      const cx = W/2, py = H*.84, pw = W*.42;
+      g.fillStyle = "#59b8ff"; g.beginPath(); g.ellipse(cx, py, pw, H*.06, 0, 0, 7); g.fill();
+      const dropAt = (x, y, s, happy) => {
+        g.fillStyle = "#8fd3ff"; g.beginPath(); g.moveTo(x, y - 2.2*s); g.bezierCurveTo(x + .9*s, y - s, x + s, y - .2*s, x + s, y); g.arc(x, y, s, 0, Math.PI); g.bezierCurveTo(x - s, y - .2*s, x - .9*s, y - s, x, y - 2.2*s); g.fill();
+        g.fillStyle = "#12305a"; g.beginPath(); g.arc(x - s*.35, y - s*.1, s*.1, 0, 7); g.arc(x + s*.35, y - s*.1, s*.1, 0, 7); g.fill();
+        g.strokeStyle = "#12305a"; g.lineWidth = Math.max(2, s*.08); g.beginPath();
+        if (happy){ g.moveTo(x - s*.3, y + s*.25); g.quadraticCurveTo(x, y + s*.5, x + s*.3, y + s*.25); } else { g.arc(x, y + s*.35, s*.15, 0, 7); }
+        g.stroke();
+      };
+      const s = Math.min(W, H)*.08, k = this.ph === "anim" ? (t - this.anim)/1500 : 0;
+      if (this.ph !== "anim"){ dropAt(cx, H*.26 + Math.sin(t*.004)*4, s, true); }
+      else if (k < .35){ const f = k/.35; dropAt(cx, H*.26 + f*f*(py - H*.26 - s), s, this.kind === "soft"); }
+      else {
+        const f = (k - .35)/.65;
+        if (this.kind === "soft"){
+          g.strokeStyle = "#ffffffcc"; g.lineWidth = 3;
+          for (let i = 0; i < 3; i++){ const r = (f*1.2 - i*.2); if (r > 0){ g.globalAlpha = Math.max(0, 1 - r); g.beginPath(); g.ellipse(cx, py, pw*r*.8, H*.06*r*.8, 0, 0, 7); g.stroke(); } }
+          g.globalAlpha = 1;
+        } else {
+          g.fillStyle = "#8fd3ff";
+          for (let i = 0; i < 10; i++){ const a = Math.PI*(.1 + .8*i/9), v = 160 + (i % 3)*40; g.beginPath(); g.arc(cx + Math.cos(a)*v*f*(i % 2 ? 1 : -1), py - Math.sin(a)*v*f + 260*f*f, 6, 0, 7); g.fill(); }
+        }
+      }
+      for (let i = 0; i < 5; i++){ g.beginPath(); g.arc(W/2 + (i - 2)*26, 20, 9, 0, 7); g.fillStyle = i < this.res.length ? (this.res[i] ? "#2fbf71" : "#ff4d4d") : "#ffffff66"; g.fill(); }
+      if (this.rise != null){ g.fillStyle = dark() ? "#cdd6ffaa" : "#12305aaa"; g.font = `700 13px "Baloo 2", sans-serif`; g.textAlign = "left"; g.fillText(`inicio: ${this.rise > 900 ? "—" : Math.round(this.rise) + " ms"}`, 10, H - 10); }
+    }
+  },
+
+  eco: {
+    title: "Eco",
+    intro: ["¡Repetí la canción del pajarito!", "Escuchá las notas del pajarito y cantalas igual con «la» o «aaa»: si sube, subís; si baja, bajás."],
+    PATS: [[0,5],[5,0],[0,4,7],[7,4,0],[0,5,0],[5,0,5],[0,7],[7,0],[0,3,5],[5,3,0]],
+    reset(){ this.res = []; this.smp = []; this.seg = null; this.ok = null; this.newPat(); },
+    newPat(){ this.pat = this.PATS[Math.floor(Math.random()*this.PATS.length)]; this.ph = "play"; this.t0 = 0; this.seg = null; this.ok = null; },
+    freq(s){ return (cfg.base || 250)*Math.pow(2, (s - 2)/12); },
+    judge(t){
+      const d = day().eco, n = this.pat.length, L = this.smp.length;
+      let ok = false;
+      if (L >= n*6){
+        const seg = [];
+        for (let i = 0; i < n; i++){
+          const a = Math.floor(i*L/n), b = Math.floor((i + 1)*L/n), m = Math.floor((b - a)*.2);
+          let part = this.smp.slice(a + m, b - m); if (!part.length) part = this.smp.slice(a, b);
+          part.sort((x, y) => x - y); seg.push(part[part.length >> 1]);
+        }
+        ok = true;
+        for (let i = 1; i < n; i++){ const want = this.pat[i] - this.pat[i-1], got = seg[i] - seg[i-1]; if (Math.sign(got) !== Math.sign(want) || Math.abs(got) < 1.5) ok = false; }
+        this.seg = seg;
+      }
+      d.total++; if (ok) d.ok++;
+      this.res.push(ok); this.ok = ok; this.ph = "res"; this.resT = t;
+      say(ok ? "¡Igualito! ¡Muy bien!" : L < n*6 ? "Cantá un poquito más largo" : "¡Casi! Escuchá bien la próxima");
+    },
+    update(dt, A, t){
+      $("prog").style.width = (this.res.length/5*100) + "%";
+      if (this.ph === "play"){
+        if (!this.t0){ this.t0 = t; this.playMs = playNotes(this.pat.map(s => this.freq(s))); say("Escuchá al pajarito…"); }
+        else if (t > this.t0 + this.playMs){ this.ph = "turn"; this.turnT = t; }
+        return;
+      }
+      if (this.ph === "turn"){
+        say("¡Tu turno! Cantá igual");
+        if (A.voiced && A.f && !A.loud){ this.ph = "sing"; this.smp = []; this.off = 0; this.singT = t; }
+        else if (t - this.turnT > 6000) this.newPat();
+        return;
+      }
+      if (this.ph === "sing"){
+        if (A.voiced && A.st != null){ this.smp.push(A.st); this.off = 0; this.cur = A.st; } else this.off += dt;
+        say("¡Cantando!");
+        if (this.off > .45 || t - this.singT > 5000) this.judge(t);
+        return;
+      }
+      if (this.ph === "res" && t - this.resT > 1900){
+        if (this.res.length >= 5){
+          const ok = this.res.filter(x => x).length;
+          if (ok >= 4){ addStar("eco"); speak("¡Qué lindo cantás! Ganaste una estrella"); }
+          this.res = [];
+        }
+        this.newPat();
+      }
+    },
+    draw(t){
+      const by = H*.7, Y = s => H*.6 - s*H*.04;
+      g.strokeStyle = "#8b5a2b"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(0, by + 24); g.lineTo(W*.36, by + 24); g.stroke();
+      const sc = Math.min(W, H)/340, bx = W*.17, sing = this.ph === "play" && this.t0;
+      g.save(); g.translate(bx, by + Math.sin(t*.01)*2); g.scale(sc, sc);
+      g.fillStyle = "#8fd3ff"; g.beginPath(); g.ellipse(0, 0, 26, 21, 0, 0, 7); g.fill(); g.beginPath(); g.arc(15, -16, 15, 0, 7); g.fill();
+      g.fillStyle = "#59b8ff"; g.beginPath(); g.moveTo(-20, -2); g.quadraticCurveTo(-2, -16, 10, 2); g.quadraticCurveTo(-6, 12, -20, -2); g.fill();
+      g.fillStyle = "#ff9f43"; g.beginPath(); g.moveTo(28, -16); g.lineTo(42, -12); g.lineTo(28, -8); g.fill();
+      if (sing){ g.beginPath(); g.moveTo(28, -10); g.lineTo(40, -3); g.lineTo(28, -6); g.fill(); }
+      g.fillStyle = "#3a1020"; g.beginPath(); g.arc(19, -19, 3.2, 0, 7); g.fill();
+      g.restore();
+      const n = this.pat.length, X = i => W*.44 + i*(W*.5/(n > 1 ? n - 1 : 1));
+      const playing = this.ph === "play" && this.t0 ? Math.floor((t - this.t0 - 100)/600) : -1;
+      for (let i = 0; i < n; i++){
+        const x = X(i), y = Y(this.pat[i] - 2);
+        g.fillStyle = i === playing ? "#ff6b5b" : "#ff6b5b88"; g.beginPath(); g.ellipse(x, y, 16, 12, -.3, 0, 7); g.fill();
+        g.strokeStyle = g.fillStyle; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 14, y - 4); g.lineTo(x + 14, y - 46); g.stroke();
+      }
+      if (this.seg) for (let i = 0; i < n; i++){ g.fillStyle = this.ok ? "#2fbf71" : "#2a8fe0"; g.beginPath(); g.arc(X(i), Y(this.seg[i]), 9, 0, 7); g.fill(); }
+      if (this.ph === "sing" && this.cur != null){ g.fillStyle = "#2a8fe0"; g.beginPath(); g.arc(W*.44 + Math.min(1, (t - this.singT)/2500)*W*.5, Y(this.cur), 9, 0, 7); g.fill(); }
+      for (let i = 0; i < 5; i++){ g.beginPath(); g.arc(W/2 + (i - 2)*26, 20, 9, 0, 7); g.fillStyle = i < this.res.length ? (this.res[i] ? "#2fbf71" : "#b7c0d4") : "#ffffff66"; g.fill(); }
+      g.fillStyle = dark() ? "#cdd6ffaa" : "#12305aaa"; g.font = `700 13px "Baloo 2", sans-serif`; g.textAlign = "left";
+      g.fillText("rojo: pajarito · azul: tu voz", 10, H - 10);
+    }
   }
+};
+
+/* ---------- flujo de pantallas ---------- */
+let cur = null, curId = null, running = false, last = 0;
+function show(id){ $(id).hidden = false; }
+function hide(id){ $(id).hidden = true; }
+function openGame(id){
+  cur = games[id]; curId = id; cur.reset();
+  { const d0 = day(); planAnn[today() + id] = !!plan.items.find(i => i.g === id && i.min > 0 && (d0[id].t || 0) >= i.min*60); }
+  $("title").textContent = cur.title; $("back").hidden = false;
+  hide("home"); show("game");
+  $("introT").textContent = cur.intro[0]; $("introP").textContent = cur.intro[1];
+  $("introN").textContent = actx ? ((id === "sirena" || id === "eco") && !cfg.base ? "Primero vamos a escuchar tu voz de siempre." : "") : "Primero vamos a escuchar el silencio un ratito: quedate callado cuando empiece.";
+  $("err").textContent = ""; say(""); $("prog").style.width = "0%";
+  show("introOv");
+}
+async function go(){
+  $("err").textContent = "";
+  if (!(await initMic())){ $("err").textContent = "No pude usar el micrófono. Revisá el permiso del navegador y que la página se abra con https."; return; }
+  hide("introOv");
+  if (actx.state === "suspended") await actx.resume();
+  const st = store.get("floor", null);
+  if (!running && (st == null || !go.done)) { await calibrateNoise(); go.done = true; }
+  if ((cur === games.sirena || cur === games.eco) && !cfg.base) await calibratePitch();
+  if (floor > -38) say("Hay mucho ruido. Buscá un lugar más tranquilo.");
+  speak(cur.intro[0].replace(/[¡!]/g, ""));
+  running = true; $("pauseBtn").textContent = "Pausa"; last = performance.now(); requestAnimationFrame(loop);
+}
+function stop(){ running = false; save(); }
+function home(){
+  stop(); cur = null; curId = null; hide("game"); renderPlan(); show("home"); $("back").hidden = true; $("title").textContent = "Voz en Juego";
+  try { speechSynthesis.cancel(); } catch(e){}
+}
+function loop(t){
+  if (!running || !cur) return;
+  const dt = Math.min(.1, (t - last)/1000); last = t;
+  const A = analyze();
+  drawMeter(A.rel);
+  day().min += dt/60;
+  if (curId){ const dg = day()[curId]; dg.t = (dg.t || 0) + dt; planTick(); }
+  if (listening(t)) cur.update(dt, A, t);
+  g.clearRect(0, 0, W, H);
+  cur.draw(t);
   requestAnimationFrame(loop);
 }
-let task = null;
+setInterval(() => { if (running) save(); }, 4000);
 
-/* ---------- gráficas ---------- */
-function cssColor(name){
-  const p = document.createElement("span"); p.style.color = `var(${name})`; p.style.display = "none"; document.body.appendChild(p);
-  const c = getComputedStyle(p).color; p.remove(); return c || "#5a6788";
+/* ---------- informe ---------- */
+const f1 = n => n.toFixed(1).replace(".", ",");
+function reportLines(){
+  const d = day(), date = today().split("-").reverse().join("/");
+  return [
+    `Voz en Juego – informe del ${date}`,
+    `Paciente: ${cfg.code || "sin código"}`,
+    `Minutos de práctica: ${f1(d.min)}`,
+    `Estrellas: ${starsToday()}`,
+    ...(planStatus().total ? [`Plan de hoy: ${planStatus().done} de ${planStatus().total} juegos cumplidos · racha: ${streak()} días`] : []),
+    `Globito – voz suave: ${Math.round(d.globito.voiced)} s · gritos: ${d.globito.shouts}`,
+    `Sorbete – burbujas: ${Math.round(d.sorbete.secs)} s · más larga: ${f1(d.sorbete.best)} s · salpicadas: ${d.sorbete.splashes}`,
+    `Pajarito – emisión sostenida récord: ${f1(d.pajaro.best)} s · intentos: ${d.pajaro.tries}`,
+    `Sirena – estrellas del camino: ${d.sirena.total ? Math.round(d.sirena.hit/d.sirena.total*100) : 0}% (${d.sirena.hit}/${d.sirena.total})`,
+    `León y ratón – consignas logradas: ${d.leon.ok}/${d.leon.tries} · gritos: ${d.leon.shouts}`,
+    `Velitas – soplo más largo: ${f1(d.velitas.best)} s · intentos: ${d.velitas.tries}`,
+    `Gotita – inicios suaves: ${d.gotita.soft} · bruscos: ${d.gotita.hard}`,
+    `Eco – melodías imitadas: ${d.eco.ok}/${d.eco.total}`
+  ];
 }
-function fitCanvas(c){ const d = devicePixelRatio || 1; c.width = Math.round(c.clientWidth*d); c.height = Math.round(c.clientHeight*d); const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); return [g, c.clientWidth, c.clientHeight]; }
-function drawSpecgram(c, x, N, hop, fm){
-  const d = devicePixelRatio || 1; c.width = Math.round(c.clientWidth*d); c.height = Math.round(c.clientHeight*d);
-  const g = c.getContext("2d"), W = c.width, H = c.height, nF = Math.max(1, Math.floor((x.length - N)/hop));
-  const re = new Float64Array(N), im = new Float64Array(N), w = hann(N), cols = [];
-  let mx = -300;
-  for (let k = 0; k < nF; k++){
-    for (let i = 0; i < N; i++){ re[i] = (x[k*hop + i] || 0)*w[i]; im[i] = 0; }
-    fft(re, im);
-    const col = new Float32Array(N/2);
-    for (let i = 0; i < N/2; i++){ col[i] = 10*Math.log10(re[i]*re[i] + im[i]*im[i] + 1e-20); if (col[i] > mx) mx = col[i]; }
-    cols.push(col);
-  }
-  const img = g.createImageData(W, H), binHz = sr/N;
-  for (let px = 0; px < W; px++){
-    const col = cols[Math.min(cols.length - 1, Math.floor(px/W*cols.length))];
-    for (let y = 0; y < H; y++){
-      const b = Math.min(N/2 - 1, Math.round(fm*(1 - y/H)/binHz));
-      const v = Math.max(0, Math.min(255, Math.round((col[b] - mx + 75)/75*255))), o = (y*W + px)*4;
-      img.data[o] = LUT[v*3]; img.data[o+1] = LUT[v*3+1]; img.data[o+2] = LUT[v*3+2]; img.data[o+3] = 255;
-    }
-  }
-  g.putImageData(img, 0, 0);
+function dataLine(k){
+  const d = day(k), n = v => (+v || 0).toFixed(1);
+  return ["VEJ1", cfg.code || "SIN-CODIGO", k, "min=" + n(d.min), "est=" + starsOf(d), "glv=" + Math.round(d.globito.voiced), "glg=" + d.globito.shouts,
+    "sos=" + Math.round(d.sorbete.secs), "sob=" + n(d.sorbete.best), "pab=" + n(d.pajaro.best), "sih=" + d.sirena.hit, "sit=" + d.sirena.total,
+    "leo=" + d.leon.ok, "let=" + d.leon.tries, "veb=" + n(d.velitas.best), "gos=" + d.gotita.soft, "goh=" + d.gotita.hard, "eco=" + d.eco.ok, "ect=" + d.eco.total, "plc=" + ((d.pl && d.pl[0]) || 0), "plt=" + ((d.pl && d.pl[1]) || 0)].join(";");
 }
-
-/* ---------- ataques ---------- */
-let atkCount = {golpeado: 0, normal: 0, soplado: 0}, atkN = 0, busy = false, activeBtn = null, runId = 0;
-const MBTN = "#atkBtn,#cpVowel,#cpSpeech,#tmfBtn,#sBtn,#zBtn,#pRec";
-function startMeasure(btn){
-  if (busy){ if (btn === activeBtn) cancel(); return false; }
-  busy = true; activeBtn = btn; runId++; btn.dataset.txt = btn.textContent; btn.textContent = "Cancelar";
-  document.querySelectorAll(MBTN).forEach(el => { if (el !== btn) el.disabled = true; });
-  return true;
+function reportText(){
+  const days = Object.keys(hist).sort().slice(-7);
+  return [...reportLines(), "", "Datos para el panel (últimos 7 días, no borrar):", ...days.map(dataLine)].join("\n");
 }
-function setBusy(b){
-  if (b) return;
-  busy = false; if (activeBtn){ activeBtn.textContent = activeBtn.dataset.txt; activeBtn = null; }
-  document.querySelectorAll(MBTN).forEach(el => el.disabled = false);
-}
-function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus","pStatus"].forEach(id => $(id).textContent = ""); }
-$("atkBtn").addEventListener("click", e => {
-  if (!startMeasure(e.currentTarget)) return;
-  let quiet = 0, ph = "quiet", trig = 0, last = performance.now();
-  $("atkStatus").textContent = "Silencio…";
-  task = (rel, t) => {
-    const dt = (t - last)/1000; last = t;
-    if (ph === "quiet"){ quiet = rel < cfg.sens ? quiet + dt : 0; if (quiet > .6){ ph = "ready"; $("atkStatus").textContent = "Ahora decí «a»"; } }
-    else if (ph === "ready" && rel >= cfg.sens + 4){ ph = "rec"; trig = t; $("atkStatus").textContent = "Analizando…"; }
-    else if (ph === "rec" && t - trig > 650){
-      task = null;
-      const x = ringLast(1.45), a = attack(x, sr), c = classifyAttack(a, cfg);
-      setBusy(false);
-      if (!a || !c){ $("atkStatus").textContent = "No se detectó un inicio claro. Probá de nuevo con más silencio antes."; return; }
-      $("atkStatus").textContent = "";
-      showAttack(x, a, c);
-    }
-  };
-});
-function showAttack(x, a, c){
-  $("atkRes").hidden = false;
-  $("atkChip").className = "chip " + c.key; $("atkChip").textContent = c.label;
-  $("atkRise").textContent = Math.round(a.rise);
-  $("atkAsp").textContent = a.asp == null ? "—" : Math.round(a.asp);
-  atkN++; $("atkN").textContent = atkN;
-  if (atkCount[c.key] != null) atkCount[c.key]++;
-  $("atkCounts").innerHTML = `<span>Golpeados: ${atkCount.golpeado}</span><span>Normales: ${atkCount.normal}</span><span>Soplados: ${atkCount.soplado}</span>`;
-  addHist({type: "ataque", label: c.label, rise: +a.rise.toFixed(1), asp: a.asp == null ? null : +a.asp.toFixed(1)});
-  const s0 = Math.max(0, a.t0 - Math.round(.1*sr)), seg = x.subarray(s0, Math.min(x.length, s0 + Math.round(.5*sr)));
-  const [g, W, H] = fitCanvas($("atkPlot"));
-  const css = getComputedStyle(document.body);
-  let mx = 1e-9; for (let i = 0; i < seg.length; i++) mx = Math.max(mx, Math.abs(seg[i]));
-  const X = i => i/seg.length*W;
-  if (a.tv > 0 && a.tv > a.t0){ g.fillStyle = "#d9822b44"; g.fillRect(X(a.t0 - s0), 0, X(a.tv - a.t0), H); }
-  g.strokeStyle = cssColor("--soft"); g.lineWidth = 1; g.beginPath();
-  for (let px = 0; px < W; px++){
-    const i0 = Math.floor(px/W*seg.length), i1 = Math.floor((px + 1)/W*seg.length); let lo = 0, hi = 0;
-    for (let i = i0; i < i1; i++){ lo = Math.min(lo, seg[i]); hi = Math.max(hi, seg[i]); }
-    g.moveTo(px + .5, H/2 - hi/mx*H*.45); g.lineTo(px + .5, H/2 - lo/mx*H*.45);
-  }
-  g.stroke();
-  const mark = (i, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(X(i - s0), 0); g.lineTo(X(i - s0), H); g.stroke(); };
-  mark(a.t0, "#8a94ad"); if (a.tv > 0) mark(a.tv, "#e0115f");
-  g.fillStyle = cssColor("--soft"); g.font = "12px 'Red Hat Text', sans-serif"; g.fillText("0", 4, H - 6); g.textAlign = "right"; g.fillText("500 ms", W - 4, H - 6);
-  drawSpecgram($("atkSg"), seg, 512, Math.max(1, Math.round(sr*.002)), 5000);
+function openReport(){
+  const L = reportLines();
+  const days = Object.keys(hist).sort().slice(-7).reverse();
+  $("repBody").innerHTML =
+    L.slice(1).map(l => { const i = l.indexOf(": "); return `<div class="stat"><span>${l.slice(0, i)}</span><b>${l.slice(i + 2)}</b></div>`; }).join("") +
+    `<h3>Últimos días</h3><table><thead><tr><th>Día</th><th>Min</th><th>Plan</th><th>Estrellas</th><th>Pajarito</th></tr></thead><tbody>` +
+    days.map(k => { const d = hist[k]; const s = starsOf(d); return `<tr><td>${k.slice(8)}/${k.slice(5,7)}</td><td>${f1(d.min)}</td><td>${d.pl ? d.pl[0] + "/" + d.pl[1] : "—"}</td><td>${s}</td><td>${f1(d.pajaro.best)} s</td></tr>`; }).join("") +
+    `</tbody></table>`;
+  $("copyNote").textContent = "Los datos quedan sólo en este dispositivo."; show("repOv");
 }
 
-/* ---------- CPPS ---------- */
-function record(sec, label, onTick){
-  return new Promise(res => {
-    let ph = "wait", t1 = 0;
-    $("cpStatus").textContent = label;
-    task = (rel, t) => {
-      if (ph === "wait" && rel >= cfg.sens + 4){ ph = "rec"; t1 = t; rec = [new Float32Array(ringLast(.15))]; }
-      else if (ph === "rec"){
-        const left = sec - (t - t1)/1000;
-        if (onTick) onTick(left);
-        if (left <= 0){ task = null; const x = joinRec(rec); rec = null; res(x); }
-      }
-    };
+/* ---------- ajustes ---------- */
+function bindRange(id){
+  const el = $(id), out = $(id + "V");
+  el.value = cfg[id]; out.textContent = cfg[id];
+  el.addEventListener("input", () => {
+    cfg[id] = +el.value; out.textContent = el.value;
+    if (cfg.lim <= cfg.sens + 4){ cfg.lim = cfg.sens + 5; $("lim").value = cfg.lim; $("limV").textContent = cfg.lim; }
+    store.set("cfg", cfg); drawMeter(-99);
   });
 }
-async function measureCPPS(kind, btn){
-  if (!startMeasure(btn)) return; const id = runId;
-  const sec = kind === "vocal" ? 3.6 : 5.2;
-  const x = await record(sec, kind === "vocal" ? "Sostené «a» con tu voz habitual…" : "Leé la frase con tu voz habitual…", left => { $("cpStatus").textContent = `Grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; });
-  if (id !== runId) return;
-  $("cpStatus").textContent = "Calculando…";
-  await wait(30);
-  const cut = kind === "vocal" ? x.subarray(Math.round(.45*sr), x.length - Math.round(.15*sr)) : x;
-  const r = cpps(cut, sr, kind !== "vocal");
-  const fs = [];
-  for (let s = 0; s + Math.round(.04*sr) < cut.length; s += Math.round(.01*sr)){ const p = pitchAC(cut, sr, s, Math.round(.04*sr), 60, 600); if (p && p.r > .6) fs.push(p.f); }
-  setBusy(false);
-  if (!r || fs.length < 10){ $("cpStatus").textContent = "No hubo suficiente voz para analizar. Probá de nuevo más cerca del celular."; return; }
-  const mean = fs.reduce((a, b) => a + b, 0)/fs.length;
-  const st = fs.map(f => 12*Math.log2(f/mean)), sd = Math.sqrt(st.reduce((a, b) => a + b*b, 0)/st.length);
-  const phrase = kind === "vocal" ? "" : curPhrase();
-  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 2 && h.task === kind && (kind === "vocal" || (h.phrase || DEF_PHR[0]) === phrase));
-  $("cpStatus").textContent = "";
-  $("cpRes").hidden = false;
-  $("cpVal").textContent = f1(r.cpps);
-  $("cpTask").textContent = kind === "vocal" ? "vocal sostenida" : "frase";
-  $("cpF0").textContent = Math.round(mean);
-  $("cpSd").textContent = f1(sd);
-  $("cpDiff").textContent = prev ? (r.cpps - prev.cpps >= 0 ? "+" : "") + f1(r.cpps - prev.cpps) + " dB" : "Primera";
-  const d0 = new Date(), tag = d0.toLocaleDateString("en-CA").replace(/-/g, "") + "_" + String(d0.getHours()).padStart(2, "0") + String(d0.getMinutes()).padStart(2, "0") + String(d0.getSeconds()).padStart(2, "0");
-  const fname = `${cfg.code || "SINCODIGO"}_${kind}_${tag}_app${r.cpps.toFixed(2).replace(".", ",")}.wav`;
-  lastTake = {x: cut, name: fname};
-  $("cpWavNote").textContent = "Es el mismo tramo que analizó la app, para comparar con Praat. Se guarda como " + fname + ". El archivo queda sólo en este dispositivo.";
-  addHist({type: "cpps", v: 2, task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2), file: fname, phrase});
-  drawSpecgram($("cpSg"), cut, 1024, Math.round(sr*.01), 5000);
-}
-let lastTake = null;
-function wavBlob(x){
-  const n = x.length, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, "RIFF"); v.setUint32(4, 36 + n*2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, sr, true); v.setUint32(28, sr*2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n*2, true);
-  for (let i = 0; i < n; i++){ const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i*2, s < 0 ? s*32768 : s*32767, true); }
-  return new Blob([buf], {type: "audio/wav"});
-}
-$("cpWav").addEventListener("click", () => {
-  if (!lastTake) return;
-  try { const a = document.createElement("a"); a.href = URL.createObjectURL(wavBlob(lastTake.x)); a.download = lastTake.name; document.body.appendChild(a); a.click(); a.remove(); }
-  catch(e){ $("cpWavNote").textContent = "No se pudo descargar la grabación."; }
-});
-$("cpVowel").addEventListener("click", e => measureCPPS("vocal", e.currentTarget));
-$("cpSpeech").addEventListener("click", e => measureCPPS("frase", e.currentTarget));
+["sens","lim","goal","tmf","tol","range","onset","candle"].forEach(bindRange);
+const fl = store.get("floor", null); if (fl != null){ floor = fl; $("floorV").textContent = fl.toFixed(0); }
+if (cfg.base) $("baseV").textContent = cfg.base + " Hz";
 
-/* ---------- TMF y s/z ---------- */
-function sustain(kind, show){
-  return new Promise(res => {
-    let ph = "wait", t1 = 0, secs = 0, off = 0, last = 0;
-    task = (rel, t) => {
-      const dt = last ? (t - last)/1000 : 0; last = t;
-      const on = rel >= cfg.sens;
-      if (ph === "wait"){ if (on){ ph = "on"; t1 = t; } return; }
-      if (on){ secs += dt; off = 0; } else off += dt;
-      show(secs);
-      if (off > .5){ task = null; res(secs); }
-    };
-  });
-}
-const fmtS = s => s.toFixed(1).replace(".", ",") + " s";
-$("tmfBtn").addEventListener("click", async e => {
-  if (!startMeasure(e.currentTarget)) return; const id = runId;
-  $("tmfT").textContent = "0,0 s"; $("tStatus").textContent = "Esperando la «a»…";
-  const s = await sustain("tmf", v => { $("tmfT").textContent = fmtS(v); $("tStatus").textContent = "Midiendo…"; });
-  if (id !== runId) return;
-  setBusy(false); $("tStatus").textContent = "";
-  if (s > .8){ addHist({type: "tmf", secs: +s.toFixed(1)}); const best = Math.max(...hist.filter(h => h.type === "tmf" && h.date === today()).map(h => h.secs)); $("tmfBest").textContent = `Mejor de hoy: ${fmtS(best)}`; }
+/* ---------- eventos ---------- */
+document.querySelectorAll(".gcard").forEach(b => b.addEventListener("click", () => openGame(b.dataset.g)));
+$("goBtn").addEventListener("click", go);
+$("introBack").addEventListener("click", () => { hide("introOv"); home(); });
+$("back").addEventListener("click", home);
+$("pauseBtn").addEventListener("click", () => {
+  if (running){ running = false; save(); $("pauseBtn").textContent = "Seguir"; say("En pausa"); }
+  else { running = true; last = performance.now(); $("pauseBtn").textContent = "Pausa"; requestAnimationFrame(loop); }
 });
-let sDur = null, zDur = null;
-function updSZ(){ $("sT").textContent = sDur == null ? "—" : f1(sDur); $("zT").textContent = zDur == null ? "—" : f1(zDur); $("szR").textContent = sDur && zDur ? (sDur/zDur).toFixed(2).replace(".", ",") : "—"; }
-async function measureSZ(which, btn){
-  if (!startMeasure(btn)) return; const id = runId;
-  $("tStatus").textContent = which === "s" ? "Sostené «sss»…" : "Sostené «zzz»…";
-  const s = await sustain(which, v => { $(which + "T").textContent = f1(v); });
-  if (id !== runId) return;
-  setBusy(false); $("tStatus").textContent = "";
-  if (which === "s") sDur = s; else zDur = s;
-  updSZ();
-  if (sDur && zDur){ addHist({type: "sz", s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("tStatus").textContent = "Guardado en el historial."; }
-}
-$("sBtn").addEventListener("click", e => measureSZ("s", e.currentTarget));
-$("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
-
-/* ---------- historial ---------- */
-const fmtDate = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
-function describe(h){
-  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.task !== "vocal" && h.phrase ? " · «" + h.phrase.slice(0, 30) + (h.phrase.length > 30 ? "…" : "") + "»" : "") + (h.v === 2 ? "" : " (escala anterior)")];
-  if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
-  if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
-  if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + " · salto " + f1(h.jump) + " st · H1–H2 " + f1(h.rate) + " dB/st" + (h.note ? " · cerca de " + h.note : "")];
-  if (h.type === "sz") return ["s/z", String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
-  return [h.type, ""];
-}
-function renderHist(){
-  $("hBody").innerHTML = hist.slice(-40).reverse().map(h => { const [a, b] = describe(h); return `<tr><td>${fmtDate(h.date)}</td><td>${a}</td><td>${b}</td></tr>`; }).join("") || `<tr><td colspan="3">Todavía no hay registros.</td></tr>`;
-  const [g, W, H] = fitCanvas($("hPlot"));
-  const css = getComputedStyle(document.body), soft = cssColor("--soft");
-  const pts = hist.filter(h => h.type === "cpps" && h.v === 2);
-  g.fillStyle = soft; g.font = "12px 'Red Hat Text', sans-serif";
-  if (pts.length < 2){ g.textAlign = "center"; g.fillText("Hacen falta al menos dos mediciones de CPPS.", W/2, H/2); return; }
-  const lo = Math.floor(Math.min(...pts.map(p => p.cpps)) - 1), hi = Math.ceil(Math.max(...pts.map(p => p.cpps)) + 1);
-  const t0 = pts[0].ts, t1 = pts[pts.length - 1].ts || t0 + 1, L = 34, R = 10, T = 10, B = 22;
-  const X = ts => L + (ts - t0)/Math.max(1, t1 - t0)*(W - L - R), Y = v => T + (hi - v)/(hi - lo)*(H - T - B);
-  g.strokeStyle = cssColor("--line"); g.lineWidth = 1; g.textAlign = "right";
-  for (let v = lo; v <= hi; v += Math.max(1, Math.round((hi - lo)/4))){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v, L - 6, Y(v) + 4); }
-  g.textAlign = "left"; g.fillText(fmtDate(pts[0].date), L, H - 5); g.textAlign = "right"; g.fillText(fmtDate(pts[pts.length - 1].date), W - R, H - 5);
-  for (const [task, col] of [["vocal", "#e0115f"], ["frase", "#2a6fdb"]]){
-    const p = pts.filter(q => q.task === task); if (!p.length) continue;
-    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(q.ts), Y(q.cpps)) : g.moveTo(X(q.ts), Y(q.cpps))); g.stroke();
-    for (const q of p){ g.beginPath(); g.arc(X(q.ts), Y(q.cpps), 3.5, 0, 7); g.fill(); }
+const openSet = () => { if (running){ running = false; setOv.wasRunning = true; } show("setOv"); };
+const setOv = $("setOv");
+$("setBtn").addEventListener("click", openSet); $("setBtn2").addEventListener("click", openSet);
+$("setClose").addEventListener("click", () => { hide("setOv"); if (setOv.wasRunning && cur){ setOv.wasRunning = false; running = true; last = performance.now(); requestAnimationFrame(loop); } });
+$("recal").addEventListener("click", async () => { if (!(await initMic())) return; hide("setOv"); await calibrateNoise(); show("setOv"); });
+$("recalP").addEventListener("click", async () => { if (!(await initMic())) return; hide("setOv"); if (!go.done){ await calibrateNoise(); go.done = true; } await calibratePitch(); show("setOv"); });
+$("repBtn").addEventListener("click", openReport);
+$("repClose").addEventListener("click", () => hide("repOv"));
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(reportText()); $("copyNote").textContent = "Copiado. Pegalo en WhatsApp para el fono."; }
+  catch(e){ $("copyNote").textContent = "No se pudo copiar automáticamente."; }
+});
+$("resetBtn").addEventListener("click", () => { delete hist[today()]; save(); $("starN").textContent = starsToday(); openReport(); });
+$("credBtn").addEventListener("click", () => show("credOv"));
+const panel = store.get("panel", {});
+const KEYS = ["min","est","glv","glg","sos","sob","pab","sih","sit","leo","let","veb","gos","goh","eco","ect","plc","plt"];
+const pct = (a, b) => b ? Math.round(a/b*100) + "%" : "—";
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let panelSel = "";
+function parseReports(text){
+  let n = 0;
+  for (const raw of text.split(/\r?\n/)){
+    const l = raw.trim(); if (!l.startsWith("VEJ1;")) continue;
+    const p = l.split(";"); if (p.length < 4 || !/^\d{4}-\d{2}-\d{2}$/.test(p[2])) continue;
+    const code = p[1].toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12) || "SIN-CODIGO";
+    const r = {code, date: p[2]};
+    for (const kv of p.slice(3)){ const [k, v] = kv.split("="); if (KEYS.includes(k)) r[k] = parseFloat(v) || 0; }
+    panel[code + "|" + p[2]] = r; n++; panelSel = code;
   }
-}
-function histText(){
-  const lines = [`Mirá tu Voz – registros`, `Paciente: ${cfg.code || "sin código"}`, ""];
-  if (planItems().length){
-    lines.push("Plan de ejercicios – cumplimiento últimos 7 días:");
-    for (let k = 6; k >= 0; k--){ const dd = dateOff(k), s = dayStatus(dd); lines.push(`${fmtDate(dd)} · ${s.done}/${s.total} (${Math.round(s.pct*100)} %)`); }
-    lines.push(`Racha actual: ${streak()} días`, "");
-  }
-  for (const h of hist.slice(-60)){ const [a, b] = describe(h); lines.push(`${fmtDate(h.date)} · ${a}: ${b}`); }
-  return lines.join("\n");
-}
-function histCsv(){
-  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","/z/ (s)","s/z","Frase"];
-  const n = v => v == null ? "" : String(v).replace(".", ",");
-  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), (h.phrase || "").replace(/;/g, ",")]);
-  return [head, ...rows].map(r => r.join(";")).join("\n");
-}
-$("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
-$("hCsv").addEventListener("click", () => {
-  try { const b = new Blob(["﻿" + histCsv()], {type: "text/csv;charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mira-tu-voz.csv"; document.body.appendChild(a); a.click(); a.remove(); $("hNote").textContent = "Archivo descargado."; }
-  catch(e){ $("hNote").textContent = "No se pudo descargar."; }
-});
-$("hClear").addEventListener("click", e => {
-  const b = e.currentTarget;
-  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tocá otra vez para borrar"; return; }
-  hist = []; store.set("hist", hist); b.dataset.sure = ""; b.textContent = "Borrar todo"; renderHist();
-});
-
-/* ---------- plan diario ---------- */
-const CATALOG = [
-  {id: "atk", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
-  {id: "tmf", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/z, sostené «a» todo lo que puedas, sin forzar."},
-  {id: "cpps", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
-  {id: "pas", kind: "auto", tab: "pasajes", name: "Glissandos en el pasaje", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
-  {id: "sz", kind: "auto", tab: "tiempos", name: "Cociente s/z", unit: "medición", def: 1, info: "En TMF y s/z, medí /s/ y después /z/."},
-  {id: "sovt", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas. El reloj avanza mientras haya sonido."},
-  {id: "hum", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a». El reloj avanza mientras haya sonido."},
-  {id: "gliss", kind: "timer", voiced: true, name: "Glissandos (sirena)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
-  {id: "resp", kind: "timer", voiced: false, name: "Respiración y relajación", unit: "min", def: 3, info: "Respiración costodiafragmática lenta, con hombros y cuello relajados."}
-];
-const DEF_PLAN = {items: [{id: "atk", target: 10}, {id: "tmf", target: 3}, {id: "sovt", target: 3}, {id: "hum", target: 2}], custom: [], time: "19:00"};
-let plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN));
-let prog = store.get("prog", {});
-function savePlan(){ store.set("plan", plan); }
-function planItems(){
-  const out = [];
-  for (const it of plan.items){ const c = CATALOG.find(x => x.id === it.id); if (c) out.push(Object.assign({}, c, {target: it.target})); }
-  for (const c of plan.custom) if (c.name) out.push({id: c.id, kind: "timer", voiced: !!c.voiced, name: c.name, unit: "min", target: c.min, info: c.info || ""});
-  return out;
-}
-function itemValue(it, d){
-  const H = hist.filter(h => h.date === d);
-  if (it.id === "atk") return H.filter(h => h.type === "ataque" && /^Normal/.test(h.label)).length;
-  if (it.id === "tmf") return H.filter(h => h.type === "tmf").length;
-  if (it.id === "cpps") return H.filter(h => h.type === "cpps").length;
-  if (it.id === "sz") return H.filter(h => h.type === "sz").length;
-  if (it.id === "pas") return H.filter(h => h.type === "pasaje").length;
-  return ((prog[d] || {})[it.id] || 0)/60;
-}
-function dayStatus(d){
-  const its = planItems(); if (!its.length) return {done: 0, total: 0, pct: 0};
-  const done = its.filter(it => itemValue(it, d) >= it.target - 1e-9).length;
-  return {done, total: its.length, pct: done/its.length};
-}
-function dateOff(n){ const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString("en-CA"); }
-function streak(){
-  let n = 0, i = dayStatus(today()).pct >= 1 ? 0 : 1;
-  while (i < 400 && dayStatus(dateOff(i)).pct >= 1){ n++; i++; }
+  store.set("panel", panel);
   return n;
 }
-const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s % 60).padStart(2, "0"); };
-const DIAS = ["D","L","M","M","J","V","S"];
-function renderHoy(){
-  const its = planItems(), d = today(), st = dayStatus(d);
-  const now = new Date();
-  const ds = now.toLocaleDateString("es-AR", {weekday: "long", day: "numeric", month: "long"}); $("hoyDate").textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
-  $("hoyCount").textContent = its.length ? `${st.done} de ${st.total}` : "—";
-  $("hoyBar").style.width = (st.pct*100) + "%";
-  const sk = streak(); $("hoyStreak").textContent = sk ? `Racha: ${sk} ${sk === 1 ? "día" : "días"} seguidos cumplidos` : "Completá el plan de hoy para empezar una racha.";
-  $("hoyList").innerHTML = its.length ? its.map(it => {
-    const v = itemValue(it, d), ok = v >= it.target - 1e-9, pct = Math.min(100, v/it.target*100);
-    const det = it.kind === "timer" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
-    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" ? "Empezar" : "Ir"}</span></button>`;
-  }).join("") : `<p class="note">Todavía no hay plan. Tu fono lo arma con «Editar plan».</p>`;
-  $("hoyList").querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openItem(b.dataset.id)));
-  $("hoyWeek").innerHTML = Array.from({length: 7}, (_, k) => {
-    const dd = dateOff(6 - k), s = dayStatus(dd), wd = new Date(dd + "T12:00:00").getDay();
-    return `<div title="${fmtDate(dd)}: ${Math.round(s.pct*100)} %"><span class="wbar"><i style="height:${Math.round(s.pct*100)}%"></i></span><span>${DIAS[wd]}</span></div>`;
-  }).join("");
+function renderPanel(){
+  const recs = Object.values(panel), codes = [...new Set(recs.map(r => r.code))].sort();
+  if (!codes.length){ $("panelBody").innerHTML = ""; return; }
+  if (!codes.includes(panelSel)) panelSel = codes[0];
+  const rows = recs.filter(r => r.code === panelSel).sort((a, b) => a.date < b.date ? -1 : 1);
+  const maxMin = Math.max(1, ...rows.map(r => r.min || 0));
+  $("panelBody").innerHTML =
+    `<div class="row"><label for="pSel">Paciente</label><select id="pSel">${codes.map(c => `<option${c === panelSel ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></div>` +
+    `<h3>Minutos de práctica por día</h3><div class="bars">${rows.map(r => `<div><span>${r.date.slice(8)}/${r.date.slice(5,7)}</span><i style="width:${(r.min || 0)/maxMin*100}%"></i><b>${f1(r.min || 0)}</b></div>`).join("")}</div>` +
+    `<h3>Detalle</h3><div class="scroll"><table><thead><tr><th>Día</th><th>Min</th><th>Plan</th><th>Estrellas</th><th>Pajarito</th><th>Velitas</th><th>Gotita suave</th><th>León</th><th>Sirena</th><th>Eco</th><th>Gritos</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.date.slice(8)}/${r.date.slice(5,7)}</td><td>${f1(r.min || 0)}</td><td>${r.plt ? (r.plc || 0) + "/" + r.plt : "—"}</td><td>${r.est || 0}</td><td>${f1(r.pab || 0)} s</td><td>${f1(r.veb || 0)} s</td><td>${pct(r.gos || 0, (r.gos || 0) + (r.goh || 0))}</td><td>${pct(r.leo || 0, r.let || 0)}</td><td>${pct(r.sih || 0, r.sit || 0)}</td><td>${pct(r.eco || 0, r.ect || 0)}</td><td>${r.glg || 0}</td></tr>`).join("") +
+    `</tbody></table></div>` +
+    `<div class="actions"><button id="csvBtn">Descargar Excel (CSV)</button><button id="csvCopy">Copiar tabla</button><button id="delPat">Borrar paciente</button></div>`;
+  $("pSel").addEventListener("change", e => { panelSel = e.target.value; renderPanel(); });
+  $("csvBtn").addEventListener("click", () => {
+    try {
+      const blob = new Blob(["\ufeff" + csv()], {type: "text/csv;charset=utf-8"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "voz-en-juego.csv"; document.body.appendChild(a); a.click(); a.remove();
+      $("panelNote").textContent = "Archivo descargado.";
+    } catch(e){ $("panelNote").textContent = "No se pudo descargar: usá «Copiar tabla»."; }
+  });
+  $("csvCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(csv()); $("panelNote").textContent = "Tabla copiada: pegala en Excel o Google Sheets."; } catch(e){ $("panelNote").textContent = "No se pudo copiar."; } });
+  $("delPat").addEventListener("click", () => {
+    if ($("delPat").dataset.sure !== "1"){ $("delPat").dataset.sure = "1"; $("delPat").textContent = "Tocá otra vez para confirmar"; return; }
+    for (const k of Object.keys(panel)) if (panel[k].code === panelSel) delete panel[k];
+    store.set("panel", panel); panelSel = ""; renderPanel();
+  });
 }
-const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function goTab(t){ const b = document.querySelector(`nav button[data-t="${t}"]`); if (b) b.click(); }
-
-/* temporizador de ejercicios */
-let tmr = null;
-function openItem(id){
-  const it = planItems().find(x => x.id === id); if (!it) return;
-  if (it.kind === "auto"){ goTab(it.tab); return; }
-  if (busy) cancel();
-  tmr = {it, run: false, last: 0};
-  $("tmName").textContent = it.name; $("tmInfo").textContent = it.info || "";
-  $("tmGo").textContent = "Empezar"; $("tmHint").textContent = it.voiced ? "El reloj avanza sólo mientras hay sonido." : "";
-  updTimer(0); $("tmOv").hidden = false;
+function csv(){
+  const head = ["Paciente","Fecha","Minutos","Estrellas","Globito voz suave (s)","Globito gritos","Sorbete (s)","Sorbete más larga (s)","Pajarito récord (s)","Sirena aciertos","Sirena total","León logradas","León consignas","Velitas récord (s)","Gotita suaves","Gotita bruscos","Eco logradas","Eco total","Plan cumplidos","Plan total"];
+  const rows = Object.values(panel).sort((a, b) => (a.code + a.date) < (b.code + b.date) ? -1 : 1).map(r => [r.code, r.date, ...KEYS.map(k => String(r[k] ?? 0).replace(".", ","))]);
+  return [head, ...rows].map(r => r.join(";")).join("\n");
 }
-function updTimer(rel){
-  const d = today(), v = ((prog[d] || {})[tmr.it.id] || 0), tgt = tmr.it.target*60;
-  $("tmClock").textContent = mmss(Math.max(0, tgt - v));
-  $("tmBar").style.width = Math.min(100, v/tgt*100) + "%";
-  $("tmLvl").style.width = Math.max(0, Math.min(100, rel/50*100)) + "%";
-  $("tmLvl").style.background = rel >= cfg.lim ? "#c0392b" : rel >= cfg.sens ? "var(--ok)" : "#8a94ad";
-  if (v >= tgt){ $("tmGo").textContent = "Hecho"; $("tmGo").disabled = true; $("tmHint").textContent = "¡Ejercicio cumplido por hoy!"; }
-  else $("tmGo").disabled = false;
-}
-cfg.lim = cfg.lim || 32;
-$("tmGo").addEventListener("click", () => {
-  if (!tmr) return;
-  tmr.run = !tmr.run; tmr.last = 0; $("tmGo").textContent = tmr.run ? "Pausa" : "Seguir";
-  if (tmr.run){
-    task = (rel, t) => {
-      const dt = tmr.last ? Math.min(.2, (t - tmr.last)/1000) : 0; tmr.last = t;
-      if (!tmr.it.voiced || rel >= cfg.sens){
-        const d = today(); prog[d] = prog[d] || {}; prog[d][tmr.it.id] = (prog[d][tmr.it.id] || 0) + dt;
-      }
-      updTimer(rel);
-      if (((prog[today()] || {})[tmr.it.id] || 0) >= tmr.it.target*60){ task = null; tmr.run = false; store.set("prog", prog); }
-    };
-  } else { task = null; store.set("prog", prog); }
+$("panelBtn").addEventListener("click", () => { $("panelNote").textContent = ""; renderPanel(); show("panelOv"); });
+$("panelClose").addEventListener("click", () => hide("panelOv"));
+$("addRep").addEventListener("click", () => {
+  const n = parseReports($("paste").value);
+  $("panelNote").textContent = n ? `Se agregaron ${n} días.` : "No encontré datos. Pegá el informe completo, con las líneas que empiezan con «VEJ1».";
+  if (n) $("paste").value = "";
+  renderPanel();
 });
-$("tmClose").addEventListener("click", () => { if (tmr && tmr.run) task = null; tmr = null; store.set("prog", prog); $("tmOv").hidden = true; renderHoy(); });
-setInterval(() => { if (tmr && tmr.run) store.set("prog", prog); }, 3000);
+$("code").value = cfg.code || "";
+$("code").addEventListener("input", e => { cfg.code = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12); e.target.value = cfg.code; store.set("cfg", cfg); });
+$("credClose").addEventListener("click", () => hide("credOv"));
+document.addEventListener("visibilitychange", () => { if (document.hidden && running){ running = false; save(); $("pauseBtn").textContent = "Seguir"; } });
 
-/* editor del plan (fono) */
+/* plan: editor, link, recordatorio, recibir */
+const MINS = [0, 1, 2, 3, 4, 5, 8, 10];
 function renderEditor(){
-  $("peList").innerHTML = CATALOG.map(c => {
-    const it = plan.items.find(x => x.id === c.id);
-    return `<div class="perow"><label class="chk"><input type="checkbox" data-id="${c.id}"${it ? " checked" : ""}> ${esc(c.name)}</label><span class="tg"><input type="number" min="1" max="60" step="1" data-t="${c.id}" value="${it ? it.target : c.def}" aria-label="Meta para ${esc(c.name)}"> ${esc(c.unit)}</span></div>`;
-  }).join("");
-  $("peCustom").innerHTML = plan.custom.map((c, i) => `<div class="pecust"><input type="text" data-cn="${i}" maxlength="50" placeholder="Nombre del ejercicio" value="${esc(c.name || "")}"><div class="row"><span class="tg"><input type="number" min="1" max="60" data-cm="${i}" value="${c.min || 2}" aria-label="Minutos"> min</span><label class="chk"><input type="checkbox" data-cv="${i}"${c.voiced ? " checked" : ""}> cuenta sólo con sonido</label><button class="b" data-cx="${i}">Quitar</button></div><input type="text" data-ci="${i}" maxlength="240" placeholder="Indicación para el paciente" value="${esc(c.info || "")}"></div>`).join("");
-  $("peCustom").querySelectorAll("[data-cx]").forEach(b => b.addEventListener("click", () => { readEditor(); plan.custom.splice(+b.dataset.cx, 1); renderEditor(); }));
-  $("peAdd").disabled = plan.custom.length >= 4;
-  $("peTime").value = plan.time || "19:00";
+  $("peList").innerHTML = GAMES.map(g => { const x = plan.items.find(i => i.g === g), v = x ? x.min : 0;
+    return `<label for="pe_${g}">${GNAME[g]}</label><select id="pe_${g}" data-g="${g}">${MINS.map(m => `<option value="${m}"${m === v ? " selected" : ""}>${m ? m + " min" : "—"}</option>`).join("")}</select>`; }).join("");
+  $("peTime").value = plan.time || "18:00";
+  $("peList").querySelectorAll("select").forEach(sel => sel.addEventListener("change", readEditor));
 }
 function readEditor(){
-  const items = [];
-  for (const c of CATALOG){
-    const on = document.querySelector(`#peList input[data-id="${c.id}"]`).checked;
-    const v = Math.max(1, Math.min(60, parseInt(document.querySelector(`#peList input[data-t="${c.id}"]`).value) || c.def));
-    if (on) items.push({id: c.id, target: v});
-  }
-  plan.items = items;
-  plan.custom = plan.custom.map((c, i) => ({
-    id: c.id, name: (document.querySelector(`[data-cn="${i}"]`) || {}).value || "",
-    min: Math.max(1, Math.min(60, parseInt((document.querySelector(`[data-cm="${i}"]`) || {}).value) || 2)),
-    voiced: !!(document.querySelector(`[data-cv="${i}"]`) || {}).checked,
-    info: (document.querySelector(`[data-ci="${i}"]`) || {}).value || ""
-  }));
-  plan.time = $("peTime").value || "19:00";
+  plan = {items: GAMES.map(g => ({g, min: +$("pe_" + g).value})).filter(x => x.min > 0), time: /^\d\d:\d\d$/.test($("peTime").value) ? $("peTime").value : "18:00"};
+  store.set("plan", plan); renderPlan();
 }
-$("hoyEdit").addEventListener("click", () => { renderEditor(); $("peNote").textContent = ""; $("peOv").hidden = false; });
-$("peAdd").addEventListener("click", () => { readEditor(); plan.custom.push({id: "c" + Date.now().toString(36), name: "", min: 2, voiced: true, info: ""}); renderEditor(); });
-$("peSave").addEventListener("click", () => { readEditor(); savePlan(); $("peOv").hidden = true; renderHoy(); });
-$("peCancel").addEventListener("click", () => { plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN)); $("peOv").hidden = true; });
+$("peTime").addEventListener("change", readEditor);
 function b64e(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function b64d(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+const APPURL = () => location.origin + location.pathname;
 $("peLink").addEventListener("click", async () => {
-  readEditor(); savePlan();
-  const url = location.origin + location.pathname + "?plan=" + b64e(JSON.stringify({v: 1, p: plan, c: cfg.code || ""}));
-  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan" + (cfg.code ? " con el código " + cfg.code : "") + "."; }
+  readEditor();
+  if (!plan.items.length){ $("peNote").textContent = "Primero elegí al menos un juego con minutos."; return; }
+  const url = APPURL() + "?plan=" + b64e(JSON.stringify({v: 1, i: plan.items.map(x => [x.g, x.min]), t: plan.time, c: cfg.code || ""}));
+  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo a la familia por WhatsApp: al abrirlo se carga este plan" + (cfg.code ? " con el código " + cfg.code : "") + "."; }
   catch(e){ $("peNote").textContent = "No se pudo copiar. Link: " + url; }
 });
-
-/* recordatorio diario */
-function nextAt(hhmm){ const [h, m] = (hhmm || "19:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); return d; }
+function nextAt(hhmm){ const [h, m] = (hhmm || "18:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); return d; }
 const stamp = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + "00";
-const APPURL = () => location.origin + location.pathname;
 $("remGoogle").addEventListener("click", () => {
-  readEditor(); savePlan();
-  const s = nextAt(plan.time), e = new Date(s.getTime() + 15*60000);
-  const u = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Ejercicios de voz – Mirá tu Voz") + "&details=" + encodeURIComponent("Abrí la app: " + APPURL()) + "&dates=" + stamp(s) + "/" + stamp(e) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY");
-  $("remGoogle").href = u;
+  readEditor();
+  const s0 = nextAt(plan.time), e0 = new Date(s0.getTime() + 15*60000);
+  $("remGoogle").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Jugar con la voz – Voz en Juego") + "&details=" + encodeURIComponent("Abrí la app: " + APPURL()) + "&dates=" + stamp(s0) + "/" + stamp(e0) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY");
 });
 $("remIcs").addEventListener("click", () => {
-  readEditor(); savePlan();
-  const s = nextAt(plan.time), e = new Date(s.getTime() + 15*60000);
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mira tu Voz//ES","BEGIN:VEVENT","UID:" + Date.now() + "@miratuvoz","DTSTAMP:" + stamp(new Date()),"DTSTART:" + stamp(s),"DTEND:" + stamp(e),"RRULE:FREQ=DAILY","SUMMARY:Ejercicios de voz – Mirá tu Voz","DESCRIPTION:Abrí la app: " + APPURL(),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Ejercicios de voz","TRIGGER:-PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-  try { const b = new Blob([ics], {type: "text/calendar"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "recordatorio-mira-tu-voz.ics"; document.body.appendChild(a); a.click(); a.remove(); $("peNote").textContent = "Archivo descargado: abrilo para agregarlo al calendario."; }
+  readEditor();
+  const s0 = nextAt(plan.time), e0 = new Date(s0.getTime() + 15*60000);
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Voz en Juego//ES","BEGIN:VEVENT","UID:" + Date.now() + "@vozenjuego","DTSTAMP:" + stamp(new Date()),"DTSTART:" + stamp(s0),"DTEND:" + stamp(e0),"RRULE:FREQ=DAILY","SUMMARY:Jugar con la voz – Voz en Juego","DESCRIPTION:Abrí la app: " + APPURL(),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Jugar con la voz","TRIGGER:-PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  try { const b = new Blob([ics], {type: "text/calendar"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "recordatorio-voz-en-juego.ics"; document.body.appendChild(a); a.click(); a.remove(); $("peNote").textContent = "Archivo descargado: abrilo para agregarlo al calendario."; }
   catch(e){ $("peNote").textContent = "No se pudo descargar el archivo."; }
 });
-
-/* plan recibido por link */
 (function(){
   const q = new URLSearchParams(location.search).get("plan");
   if (!q) return;
   try {
     const o = JSON.parse(b64d(q));
-    if (!o || !o.p || !Array.isArray(o.p.items)) throw 0;
-    const items = o.p.items.filter(x => CATALOG.some(c => c.id === x.id)).map(x => ({id: x.id, target: Math.max(1, Math.min(60, +x.target || 1))}));
-    const custom = (o.p.custom || []).slice(0, 4).map(c => ({id: String(c.id || "c").slice(0, 20), name: String(c.name || "").slice(0, 50), min: Math.max(1, Math.min(60, +c.min || 2)), voiced: !!c.voiced, info: String(c.info || "").slice(0, 240)}));
-    const incoming = {items, custom, time: /^\d\d:\d\d$/.test(o.p.time || "") ? o.p.time : "19:00"};
+    if (!o || !Array.isArray(o.i)) throw 0;
+    const items = o.i.filter(x => Array.isArray(x) && GAMES.includes(x[0])).map(x => ({g: x[0], min: Math.max(1, Math.min(30, +x[1] || 1))}));
+    if (!items.length) throw 0;
+    const incoming = {items, time: /^\d\d:\d\d$/.test(o.t || "") ? o.t : "18:00"};
     const code = String(o.c || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
-    const names = [...items.map(x => { const c = CATALOG.find(k => k.id === x.id); return `${c.name}: ${x.target} ${c.unit}`; }), ...custom.filter(c => c.name).map(c => `${c.name}: ${c.min} min`)];
-    $("rcList").innerHTML = names.map(n => `<li>${esc(n)}</li>`).join("");
-    $("rcCode").textContent = code ? `Código de paciente: ${code}` : "";
-    $("rcOv").hidden = false;
-    $("rcYes").addEventListener("click", () => { plan = incoming; savePlan(); if (code){ cfg.code = code; store.set("cfg", cfg); $("code").value = code; } $("rcOv").hidden = true; renderHoy(); });
-    $("rcNo").addEventListener("click", () => { $("rcOv").hidden = true; });
+    $("rcList").innerHTML = items.map(x => `<li>${esc(GNAME[x.g])}: ${x.min} min</li>`).join("");
+    $("rcCode").textContent = code ? "Código de paciente: " + code : "";
+    show("rcOv");
+    $("rcYes").addEventListener("click", () => { plan = incoming; store.set("plan", plan); if (code){ cfg.code = code; store.set("cfg", cfg); $("code").value = code; } hide("rcOv"); renderEditor(); renderPlan(); });
+    $("rcNo").addEventListener("click", () => hide("rcOv"));
   } catch(e){}
   try { history.replaceState(null, "", location.pathname); } catch(e){}
 })();
+renderEditor(); renderPlan();
 
-/* ---------- pasajes ---------- */
-const SND = {labios: ["Vibración de labios", "#2a6fdb"], u: ["/u/", "#1f9d63"], i: ["/i/", "#d9822b"], a: ["/a/", "#e0115f"], otro: ["Otro", "#6b7280"]};
-const midiName = m => NOTES[((m % 12) + 12) % 12] + (Math.floor(m/12) - 1);
-const pcfg = Object.assign({from: 62, to: 71, m1: 64, m2: 0, snd: "labios"}, store.get("pcfg", {}));
-let takes = [], pTake = null;
-(function initPas(){
-  const opts = (sel, withNone) => { let h = withNone ? `<option value="0">—</option>` : ""; for (let m = 48; m <= 84; m++) h += `<option value="${m}">${midiName(m)}</option>`; sel.innerHTML = h; };
-  opts($("pFrom")); opts($("pTo")); opts($("pM1"), true); opts($("pM2"), true);
-  $("pFrom").value = pcfg.from; $("pTo").value = pcfg.to; $("pM1").value = pcfg.m1; $("pM2").value = pcfg.m2;
-  for (const id of ["pFrom", "pTo", "pM1", "pM2"]) $(id).addEventListener("change", () => {
-    pcfg.from = +$("pFrom").value; pcfg.to = +$("pTo").value; pcfg.m1 = +$("pM1").value; pcfg.m2 = +$("pM2").value;
-    if (pcfg.to <= pcfg.from){ pcfg.to = pcfg.from + 2; $("pTo").value = pcfg.to; }
-    store.set("pcfg", pcfg); drawPas();
-  });
-  const setSnd = s => { pcfg.snd = s; store.set("pcfg", pcfg); document.querySelectorAll("#pSnd .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.s === s)); };
-  document.querySelectorAll("#pSnd .chip2").forEach(b => b.addEventListener("click", () => setSnd(b.dataset.s)));
-  setSnd(pcfg.snd);
-})();
-function h12bal(f0){
-  an.getFloatFrequencyData(fbuf);
-  const nb = fbuf.length, hz = sr/2/nb, pk = f => { const c = Math.round(f/hz), w = Math.max(1, Math.round(f*.08/hz)); let m = -300; for (let i = Math.max(1, c - w); i <= Math.min(nb - 1, c + w); i++) m = Math.max(m, fbuf[i]); return m; };
-  const h12 = pk(f0) - pk(2*f0);
-  let lo = 0, hi = 0; for (let i = 1; i < nb; i++){ const f = i*hz, p = Math.pow(10, fbuf[i]/10); if (f < 1000) lo += p; else if (f < 5000) hi += p; }
-  return [h12, 10*Math.log10((hi + 1e-20)/(lo + 1e-20))];
-}
-$("pRec").addEventListener("click", e => {
-  if (!startMeasure(e.currentTarget)) return;
-  const id = runId, fr = [];
-  let ph = "wait", t0 = 0, off = 0, last = 0;
-  $("pStatus").textContent = `Empezá el glissando con ${SND[pcfg.snd][0]}…`;
-  pTake = {snd: pcfg.snd, fr};
-  task = (rel, t) => {
-    const dt = last ? (t - last)/1000 : 0; last = t;
-    const on = rel >= cfg.sens;
-    if (ph === "wait"){ if (on){ ph = "rec"; t0 = t; rec = [new Float32Array(ringLast(.15))]; } else return; }
-    const f0 = on ? liveF0() : 0;
-    if (f0){ const [h12, bal] = h12bal(f0); fr.push({t: (t - t0)/1000, f0, m: 69 + 12*Math.log2(f0/440), rel, h12, bal}); }
-    off = on ? 0 : off + dt;
-    $("pStatus").textContent = `Grabando con ${SND[pTake.snd][0]}… ${((t - t0)/1000).toFixed(1).replace(".", ",")} s`;
-    drawPas(true);
-    if ((off > 1.0 && (t - t0) > 1500) || (t - t0) > 15000){
-      task = null; const x = joinRec(rec); rec = null;
-      if (id !== runId) return;
-      setBusy(false); finishTake(x);
-    }
-  };
-});
-function medFilt(a, k){ const o = []; for (let i = 0; i < a.length; i++){ const w = a.slice(Math.max(0, i - k), Math.min(a.length, i + k + 1)).sort((p, q) => p - q); o.push(w[w.length >> 1]); } return o; }
-function analyzeTake(tk){
-  const fr = tk.fr; if (fr.length < 15) return null;
-  const ms = medFilt(fr.map(f => f.m), 2);
-  fr.forEach((f, i) => f.ms = ms[i]);
-  // ignorar bordes (0,25 s al inicio y al final) y analizar sólo dentro del rango configurado ±1 st
-  const tA = fr[0].t + .25, tB = fr[fr.length - 1].t - .25, rLo = pcfg.from - 1, rHi = pcfg.to + 1;
-  const ok = f => f.t >= tA && f.t <= tB && f.ms >= rLo && f.ms <= rHi;
-  let jump = 0, jN = null;
-  for (let i = 1; i < fr.length; i++){ if (ok(fr[i]) && ok(fr[i-1]) && fr[i].t - fr[i-1].t < .08){ const d = Math.abs(fr[i].ms - fr[i-1].ms); if (d > jump && d < 10){ jump = d; jN = Math.min(fr[i].ms, fr[i-1].ms); } } }
-  let ss = 0, n = 0;
-  for (let i = 0; i < fr.length; i++){ let a = 0, c = 0; for (let j = 0; j < fr.length; j++) if (Math.abs(fr[j].t - fr[i].t) <= .075){ a += fr[j].ms; c++; } const r = fr[i].ms - a/c; if (Math.abs(r) < 3){ ss += r*r; n++; } }
-  const inst = Math.sqrt(ss/Math.max(1, n));
-  const bins = {}; for (const f of fr){ if (f.t < tA || f.t > tB) continue; const b = Math.round(f.ms*2)/2; (bins[b] = bins[b] || []).push(f); }
-  const curve = Object.keys(bins).map(Number).sort((a, b) => a - b).filter(b => bins[b].length >= 3).map(b => {
-    const med = k => { const v = bins[b].map(f => f[k]).sort((p, q) => p - q); return v[v.length >> 1]; };
-    return {m: b, h12: med("h12"), rel: med("rel"), bal: med("bal")};
-  });
-  // suavizar H1–H2 (media de 3 notas vecinas)
-  const hs = curve.map((c, i) => { let a = 0, n = 0; for (let j = i - 1; j <= i + 1; j++) if (curve[j] && Math.abs(curve[j].m - c.m) <= 1){ a += curve[j].h12; n++; } return a/n; });
-  curve.forEach((c, i) => c.h12s = hs[i]);
-  let rate = 0, rN = null;
-  for (let i = 1; i < curve.length; i++){ if (curve[i].m < rLo || curve[i].m > rHi || curve[i-1].m < rLo || curve[i-1].m > rHi) continue; const dm = curve[i].m - curve[i-1].m; if (dm > 0 && dm <= 2.5){ const r = Math.abs(curve[i].h12s - curve[i-1].h12s)/dm; if (r > rate){ rate = r; rN = (curve[i].m + curve[i-1].m)/2; } } }
-  const sorted = fr.map(f => f.ms).sort((a, b) => a - b), lo = sorted[Math.floor(sorted.length*.03)], hi = sorted[Math.floor(sorted.length*.97)];
-  const note = jump >= 1 ? jN : rN;
-  return {jump, jN, inst, rate, rN, curve, lo, hi, note};
-}
-const nm = m => m == null ? "—" : midiName(Math.round(m)) + " (" + Math.round(440*Math.pow(2, (m - 69)/12)) + " Hz)";
-function finishTake(x){
-  const r = analyzeTake(pTake);
-  if (!r){ $("pStatus").textContent = "No se detectó suficiente voz con altura definida. Probá de nuevo, más cerca del celular."; return; }
-  pTake.r = r; takes.push(pTake);
-  $("pStatus").textContent = "";
-  const hr = {type: "pasaje", snd: pTake.snd, from: midiName(pcfg.from), to: midiName(pcfg.to), jump: +r.jump.toFixed(2), inst: +r.inst.toFixed(2), rate: +r.rate.toFixed(1), note: r.note == null ? "" : midiName(Math.round(r.note)), lo: midiName(Math.round(r.lo)), hi: midiName(Math.round(r.hi))};
-  addHist(hr); pTake.h = hr;
-  $("pResP").hidden = false;
-  drawPas(); renderPasTable();
-  const N = sr > 30000 ? 2048 : 1024;
-  drawSpecgram($("pSg"), x, N, Math.round(sr*.01), 2000);
-  const c = $("pSg"), g = c.getContext("2d"), W = c.width, H = c.height, T = x.length/sr;
-  g.fillStyle = "#38d6ff"; for (const f of pTake.fr){ const px = (f.t + .15)/T*W, py = H*(1 - f.f0/2000); g.fillRect(px - 1, py - 1, 3, 3); }
-}
-function renderPasTable(){
-  $("pTab").innerHTML = takes.map(tk => { const r = tk.r; return `<tr><td><span class="dot" style="background:${SND[tk.snd][1]}"></span><select class="pSel" data-i="${takes.indexOf(tk)}" aria-label="Sonido de la toma">${Object.keys(SND).map(k => `<option value="${k}"${k === tk.snd ? " selected" : ""}>${SND[k][0]}</option>`).join("")}</select></td><td>${f1(r.jump)} st</td><td>${r.inst.toFixed(2).replace(".", ",")} st</td><td>${f1(r.rate)} dB/st</td><td>${r.note == null ? "—" : midiName(Math.round(r.note))}</td></tr>`; }).join("");
-  const last = takes[takes.length - 1].r, s = SND[takes[takes.length - 1].snd][0];
-  const parts = [];
-  if (last.jump >= 1) parts.push(`<b>quiebre</b> de ${f1(last.jump)} semitonos al pasar por <b>${nm(last.jN)}</b>`);
-  if (last.rate >= 4) parts.push(`<b>cambio brusco de H1–H2</b> (mecanismo o resonancia) cerca de <b>${nm(last.rN)}</b> (H1–H2 cambia ${f1(last.rate)} dB por semitono)`);
-  const verdict = parts.length ? "Hubo " + parts.join(" y ") + "." : `<b>Pasaje suave</b>: sin quiebres y con cambio gradual de H1–H2.`;
-  $("pSum").innerHTML = `<p style="color:var(--ink);margin:0 0 6px">Última toma (${s}, de ${nm(last.lo)} a ${nm(last.hi)}): ${verdict}</p>`;
-  $("pTab").querySelectorAll(".pSel").forEach(sel => sel.addEventListener("change", () => {
-    const tk = takes[+sel.dataset.i]; tk.snd = sel.value;
-    if (tk.h){ tk.h.snd = sel.value; store.set("hist", hist); try { renderHist(); } catch(e){} }
-    drawPas(); renderPasTable();
-  }));
-  $("pLeg").innerHTML = [...new Set(takes.map(t => t.snd))].map(k => `<span><i style="background:${SND[k][1]}"></i>${SND[k][0]}</span>`).join("");
-}
-function drawPas(live){
-  const all = live && pTake ? [...takes, pTake] : takes;
-  const [g, W, H] = fitCanvas($("pF0")), css = getComputedStyle(document.body), soft = cssColor("--soft"), line = cssColor("--line");
-  let lo = pcfg.from - 2, hi = pcfg.to + 2;
-  for (const tk of all) for (const f of tk.fr){ lo = Math.min(lo, Math.floor(f.m) - 1); hi = Math.max(hi, Math.ceil(f.m) + 1); }
-  lo = Math.max(lo, pcfg.from - 6); hi = Math.min(hi, pcfg.to + 6);
-  const L = 44, R = 8, T = 8, B = 20, Y = m => T + (hi - m)/(hi - lo)*(H - T - B);
-  let tmax = 4; for (const tk of all) for (const f of tk.fr) tmax = Math.max(tmax, f.t);
-  const X = t => L + t/tmax*(W - L - R);
-  g.fillStyle = "#e0115f14"; g.fillRect(L, Y(pcfg.to + .5), W - L - R, Y(pcfg.from - .5) - Y(pcfg.to + .5));
-  for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ g.fillStyle = "#d9822b33"; g.fillRect(L, Y(mk + .5), W - L - R, Y(mk - .5) - Y(mk + .5)); }
-  g.font = "11px 'Red Hat Text', sans-serif"; g.textAlign = "right";
-  const step = hi - lo > 18 ? 2 : 1;
-  for (let m = Math.ceil(lo); m <= hi; m++){
-    const nat = !NOTES[((m % 12) + 12) % 12].includes("#");
-    g.strokeStyle = line; g.lineWidth = nat ? 1 : .4; g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke();
-    if (nat && (m % step === 0 || m === pcfg.m1 || m === pcfg.m2)){ g.fillStyle = (m === pcfg.m1 || m === pcfg.m2) ? "#d9822b" : soft; g.fillText(midiName(m), L - 5, Y(m) + 4); }
-  }
-  g.textAlign = "left"; g.fillStyle = soft; g.fillText("0 s", L, H - 5); g.textAlign = "right"; g.fillText(tmax.toFixed(0) + " s", W - R, H - 5);
-  for (const tk of all){
-    g.strokeStyle = SND[tk.snd][1]; g.lineWidth = tk === pTake && live ? 2.5 : 2; g.beginPath(); let prev = null;
-    for (const f of tk.fr){ const m = f.ms != null ? f.ms : f.m; if (prev && f.t - prev.t < .1) g.lineTo(X(f.t), Y(m)); else g.moveTo(X(f.t), Y(m)); prev = f; }
-    g.stroke();
-  }
-  if (live) return;
-  const curveChart = (cid, key, unit) => {
-    const [c, w, h] = fitCanvas($(cid)); const vals = takes.flatMap(tk => tk.r.curve.map(p => p[key]));
-    if (!vals.length) return;
-    let vlo = Math.floor(Math.min(...vals) - 1), vhi = Math.ceil(Math.max(...vals) + 1);
-    const xl = Math.min(pcfg.from, ...takes.map(t => Math.floor(t.r.lo))) - 1, xh = Math.max(pcfg.to, ...takes.map(t => Math.ceil(t.r.hi))) + 1;
-    const XX = m => 40 + (m - xl)/(xh - xl)*(w - 48), YY = v => 8 + (vhi - v)/(vhi - vlo)*(h - 30);
-    for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ c.fillStyle = "#d9822b33"; c.fillRect(XX(mk - .5), 8, XX(mk + .5) - XX(mk - .5), h - 30); }
-    c.font = "11px 'Red Hat Text', sans-serif"; c.fillStyle = soft; c.strokeStyle = line; c.lineWidth = 1;
-    c.textAlign = "right"; for (const v of [vlo, Math.round((vlo + vhi)/2), vhi]){ c.beginPath(); c.moveTo(40, YY(v)); c.lineTo(w - 8, YY(v)); c.stroke(); c.fillText(v + unit, 36, YY(v) + 4); }
-    c.textAlign = "center"; for (let m = Math.ceil(xl); m <= xh; m++) if (!NOTES[((m % 12) + 12) % 12].includes("#") && (xh - xl < 16 || m % 2 === 0)) c.fillText(midiName(m), XX(m), h - 6);
-    for (const tk of takes){ c.strokeStyle = SND[tk.snd][1]; c.lineWidth = 2; c.beginPath(); tk.r.curve.forEach((p, i) => i ? c.lineTo(XX(p.m), YY(p[key])) : c.moveTo(XX(p.m), YY(p[key]))); c.stroke(); }
-  };
-  curveChart("pH12", "h12s", "");
-  curveChart("pInt", "rel", "");
-}
-$("pClear").addEventListener("click", () => { takes = []; $("pResP").hidden = true; $("pLeg").innerHTML = ""; drawPas(); });
-
-/* ---------- pestañas y ventanas ---------- */
-document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
-  if (busy) cancel();
-  tab = b.dataset.t;
-  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "t-" + tab);
-  if (tab === "espectro") sizeSpec();
-  if (tab === "historial") renderHist();
-  if (tab === "hoy") renderHoy();
-  if (tab === "pasajes") drawPas();
-}));
-function setFrozen(v){ frozen = v; $("freeze").textContent = frozen ? "Seguir" : "Pausar"; }
-$("freeze").addEventListener("click", () => setFrozen(!frozen));
-$("spec").addEventListener("click", () => setFrozen(!frozen));
-$("snap").addEventListener("click", () => {
-  setFrozen(true);
-  try {
-    const sc = $("spec"), W = sc.width, H = sc.height, top = Math.round(H*.09), lft = Math.round(W*.07);
-    const c = document.createElement("canvas"); c.width = W + lft; c.height = H + top;
-    const g = c.getContext("2d"); g.fillStyle = "#0b1f4b"; g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(sc, lft, top);
-    const d0 = new Date(), fs = Math.max(11, Math.round(top*.5));
-    g.fillStyle = "#fff"; g.font = `600 ${fs}px Red Hat Text, sans-serif`; g.textBaseline = "middle";
-    g.fillText(`Mirá tu Voz · ${cfg.code || "sin código"} · ${d0.toLocaleDateString("es-AR")} ${d0.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit"})} · ${$("rF0").textContent} Hz`, lft, top/2);
-    g.font = `${Math.round(fs*.8)}px Red Hat Text, sans-serif`; g.textAlign = "right";
-    const step = fmax > 5000 ? 2000 : 1000;
-    for (let f = 0; f <= fmax; f += step){ const y = top + H - f/fmax*H; g.fillText(f/1000 + "k", lft - 4, Math.min(c.height - 6, Math.max(top + 6, y))); }
-    const url = c.toDataURL("image/png");
-    const tag = d0.toLocaleDateString("en-CA").replace(/-/g, "") + "_" + String(d0.getHours()).padStart(2, "0") + String(d0.getMinutes()).padStart(2, "0") + String(d0.getSeconds()).padStart(2, "0");
-    const name = `${cfg.code || "SINCODIGO"}_espectro_${tag}.png`;
-    const dl = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-    const fig = document.createElement("figure"), im = new Image(); im.src = url; im.alt = "Captura " + tag; im.addEventListener("click", dl);
-    const cap = document.createElement("figcaption"); cap.textContent = d0.toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
-    fig.append(im, cap); $("snaps").prepend(fig);
-    dl();
-  } catch(e){}
-});
-$("range").addEventListener("click", () => { fmax = fmax === 5000 ? 8000 : 5000; $("range").textContent = fmax === 5000 ? "Hasta 8 kHz" : "Hasta 5 kHz"; sizeSpec(); });
-$("f0tog").addEventListener("click", () => { showF0 = !showF0; $("f0tog").textContent = showF0 ? "Ocultar F0" : "Mostrar F0"; });
-$("goBtn").addEventListener("click", async () => {
-  $("err").textContent = "";
-  if (!(await initMic())){ $("err").textContent = "No se pudo usar el micrófono. Revisá el permiso del navegador y que la página se abra con https."; return; }
-  if (actx.state === "suspended") await actx.resume();
-  $("goBtn").disabled = true; $("goBtn").textContent = "Midiendo el silencio…";
-  await calibrate();
-  $("startOv").hidden = true; renderHoy();
-  sizeSpec(); requestAnimationFrame(loop);
-});
-$("credBtn").addEventListener("click", () => { $("credOv").hidden = false; });
-$("credClose").addEventListener("click", () => { $("credOv").hidden = true; });
-$("setBtn").addEventListener("click", () => { $("setOv").hidden = false; });
-$("setClose").addEventListener("click", () => { $("phr").dispatchEvent(new Event("change")); $("setOv").hidden = true; });
-$("recal").addEventListener("click", async () => { if (!an) return; $("recal").textContent = "Silencio…"; await calibrate(); $("recal").textContent = "Medir silencio"; });
-for (const id of ["asp", "hard", "sens"]){
-  const el = $(id); el.value = cfg[id]; $(id + "V").textContent = cfg[id];
-  el.addEventListener("input", () => { cfg[id] = +el.value; $(id + "V").textContent = el.value; store.set("cfg", cfg); });
-}
-$("code").value = cfg.code;
-$("phr").value = cfg.phrases.join("\n");
-$("phr").addEventListener("change", e => { const a = e.target.value.split("\n").map(t => t.trim()).filter(Boolean).slice(0, 12); cfg.phrases = a.length ? a : DEF_PHR.slice(); cfg.ph = 0; store.set("cfg", cfg); renderPhrases(); });
-$("cpPh").addEventListener("change", e => { cfg.ph = +e.target.value; store.set("cfg", cfg); renderPhrases(); });
-renderPhrases();
-$("code").addEventListener("input", e => { cfg.code = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12); e.target.value = cfg.code; store.set("cfg", cfg); });
-$("floorV").textContent = floor.toFixed(0);
-renderHoy();
+$("starN").textContent = starsToday();
+drawMeter(-99);
 }
 </script>
 </body>
