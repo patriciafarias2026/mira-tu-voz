@@ -99,7 +99,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 .pos figcaption{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.4}
 .pcfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .pcfg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
-.pSel{font:inherit;font-size:14px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
+.pSel{max-width:96px;font:inherit;font-size:14px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
 .pcfg select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip2{font:700 15px "Red Hat Text",sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -1227,7 +1227,8 @@ function renderPasTable(){
   const last = takes[takes.length - 1].r, s = SND[takes[takes.length - 1].snd][0];
   const parts = [];
   if (last.jump >= 1) parts.push(`<b>quiebre</b> de ${f1(last.jump)} semitonos al pasar por <b>${nm(last.jN)}</b>`);
-  if (last.rate >= 4) parts.push(`<b>cambio brusco de H1–H2</b> (mecanismo o resonancia) cerca de <b>${nm(last.rN)}</b> (H1–H2 cambia ${f1(last.rate)} dB por semitono)`);
+  const lastSnd = takes[takes.length - 1].snd, f1zone = (lastSnd === "u" || lastSnd === "i") && last.rN != null && last.rN >= 55 && last.rN <= 66;
+  if (last.rate >= 4) parts.push(`<b>cambio brusco de H1–H2</b> (mecanismo o resonancia) cerca de <b>${nm(last.rN)}</b> (H1–H2 cambia ${f1(last.rate)} dB por semitono)` + (f1zone ? `. En ${s}, en esta zona, suele deberse a que la F0 se acerca al primer formante (~300 Hz), no necesariamente a un cambio de mecanismo` : ""));
   const verdict = parts.length ? "Hubo " + parts.join(" y ") + "." : `<b>Pasaje suave</b>: sin quiebres y con cambio gradual de H1–H2.`;
   $("pSum").innerHTML = `<p style="color:var(--ink);margin:0 0 6px">Última toma (${s}, de ${nm(last.lo)} a ${nm(last.hi)}): ${verdict}</p>`;
   $("pTab").querySelectorAll(".pSel").forEach(sel => sel.addEventListener("change", () => {
@@ -1258,7 +1259,7 @@ function drawPas(live){
   g.textAlign = "left"; g.fillStyle = soft; g.fillText("0 s", L, H - 5); g.textAlign = "right"; g.fillText(tmax.toFixed(0) + " s", W - R, H - 5);
   for (const tk of all){
     g.strokeStyle = SND[tk.snd][1]; g.lineWidth = tk === pTake && live ? 2.5 : 2; g.beginPath(); let prev = null;
-    for (const f of tk.fr){ const m = f.ms != null ? f.ms : f.m; if (prev && f.t - prev.t < .1) g.lineTo(X(f.t), Y(m)); else g.moveTo(X(f.t), Y(m)); prev = f; }
+    for (const f of tk.fr){ const m = f.ms != null ? f.ms : f.m; if (prev && f.t - prev.t < .1 && Math.abs(m - (prev.ms != null ? prev.ms : prev.m)) < 3) g.lineTo(X(f.t), Y(m)); else g.moveTo(X(f.t), Y(m)); prev = f; }
     g.stroke();
   }
   if (live) return;
@@ -1271,7 +1272,7 @@ function drawPas(live){
     for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ c.fillStyle = "#d9822b33"; c.fillRect(XX(mk - .5), 8, XX(mk + .5) - XX(mk - .5), h - 30); }
     c.font = "11px 'Red Hat Text', sans-serif"; c.fillStyle = soft; c.strokeStyle = line; c.lineWidth = 1;
     c.textAlign = "right"; for (const v of [vlo, Math.round((vlo + vhi)/2), vhi]){ c.beginPath(); c.moveTo(40, YY(v)); c.lineTo(w - 8, YY(v)); c.stroke(); c.fillText(v + unit, 36, YY(v) + 4); }
-    c.textAlign = "center"; for (let m = Math.ceil(xl); m <= xh; m++) if (!NOTES[((m % 12) + 12) % 12].includes("#") && (xh - xl < 16 || m % 2 === 0)) c.fillText(midiName(m), XX(m), h - 6);
+    c.textAlign = "center"; { let lx = -99; for (let m = Math.ceil(xl); m <= xh; m++){ if (NOTES[((m % 12) + 12) % 12].includes("#")) continue; const mk = m === pcfg.m1 || m === pcfg.m2; if (XX(m) - lx < 38 && !mk) continue; if (mk && XX(m) - lx < 38) continue; c.fillStyle = mk ? "#d9822b" : soft; c.fillText(midiName(m), XX(m), h - 6); lx = XX(m); } c.fillStyle = soft; }
     for (const tk of takes){ c.strokeStyle = SND[tk.snd][1]; c.lineWidth = 2; c.beginPath(); tk.r.curve.forEach((p, i) => i ? c.lineTo(XX(p.m), YY(p[key])) : c.moveTo(XX(p.m), YY(p[key]))); c.stroke(); }
   };
   curveChart("pH12", "h12s", "");
