@@ -67,6 +67,31 @@ td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--mag)}
 input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .timer{font:700 clamp(56px,16vw,96px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.pbar{height:12px;border-radius:6px;background:light-dark(#e6ebf4,#0c1532);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;width:0;background:var(--mag);border-radius:6px}
+.lvl{height:8px;border-radius:4px;background:light-dark(#eef2f8,#0c1532);overflow:hidden;margin-top:8px}
+.lvl i{display:block;height:100%;width:0;border-radius:4px}
+.items{display:grid;gap:8px;margin-top:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;background:light-dark(#f4f6fb,#0c1532);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.item .iname{font:700 16px "Red Hat Text",sans-serif}
+.item .idet{grid-column:1;font-size:14px;color:var(--soft)}
+.item .istate{grid-column:2;grid-row:1/3;align-self:center;font:700 14px "Red Hat Text",sans-serif;color:var(--mag);white-space:nowrap}
+.item .ibar{grid-column:1/3;height:6px;border-radius:3px;background:light-dark(#e1e7f1,#16224d);overflow:hidden;margin-top:6px}
+.item .ibar i{display:block;height:100%;background:var(--mag)}
+.item.ok .istate{color:var(--ok)}.item.ok .ibar i{background:var(--ok)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--soft)}
+.week div{display:grid;gap:4px;justify-items:center}
+.wbar{display:flex;align-items:flex-end;width:100%;max-width:34px;height:64px;border-radius:8px;background:light-dark(#eef2f8,#0c1532);overflow:hidden}
+.wbar i{display:block;width:100%;background:var(--mag)}
+.perow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chk{display:flex!important;align-items:center;gap:8px;font-weight:500!important;margin:0!important;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--mag)}
+.tg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);white-space:nowrap}
+.tg input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pecust{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+input[type=time]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+a.lnk{display:inline-flex;align-items:center;text-decoration:none}
+#rcList{margin:4px 0 8px;padding-left:20px}
 @media(max-width:520px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -77,7 +102,8 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
     <button class="icon" id="setBtn" aria-label="Ajustes">Ajustes</button>
   </div>
   <nav role="tablist">
-    <button role="tab" data-t="espectro" aria-selected="true">Espectrograma</button>
+    <button role="tab" data-t="hoy" aria-selected="true">Hoy</button>
+    <button role="tab" data-t="espectro" aria-selected="false">Espectrograma</button>
     <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
     <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
     <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/z</button>
@@ -86,7 +112,24 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 </header>
 
 <main>
-  <section id="t-espectro">
+  <section id="t-hoy">
+    <div class="panel">
+      <p class="note" id="hoyDate" style="margin:0"></p>
+      <h2>Mi plan de hoy</h2>
+      <div class="res"><span class="big" id="hoyCount">—</span><span>ejercicios cumplidos</span></div>
+      <div class="pbar"><i id="hoyBar"></i></div>
+      <p class="note" id="hoyStreak" style="margin-top:8px"></p>
+      <div id="hoyList" class="items"></div>
+    </div>
+    <div class="panel">
+      <h2>Últimos 7 días</h2>
+      <div class="week" id="hoyWeek"></div>
+      <div class="row" style="margin-top:14px"><button class="b" id="hoyEdit">Editar plan (fono)</button></div>
+      <p class="note" style="margin-top:8px">Los ejercicios medidos se tildan solos al hacerlos en su pestaña.</p>
+    </div>
+  </section>
+
+  <section id="t-espectro" hidden>
     <div class="panel">
       <div class="fig"><canvas id="spec"></canvas><div id="axes"></div></div>
       <div class="read">
@@ -213,6 +256,48 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
     <p class="note">Ruido ambiente medido: <b id="floorV">—</b> dBFS.</p>
     <div class="row" style="margin-top:12px"><button class="b" id="recal">Medir silencio</button><button class="b p" id="setClose">Listo</button></div>
     <p class="note" style="margin-top:12px">Los umbrales de ataque son orientativos y se ajustan según el criterio clínico.</p>
+  </div>
+</div>
+
+<div class="over" id="tmOv" hidden>
+  <div class="card">
+    <h2 id="tmName"></h2>
+    <p id="tmInfo"></p>
+    <div class="timer" id="tmClock">0:00</div>
+    <div class="pbar"><i id="tmBar"></i></div>
+    <div class="lvl"><i id="tmLvl"></i></div>
+    <p class="note" id="tmHint"></p>
+    <div class="row" style="margin-top:12px"><button class="b p" id="tmGo">Empezar</button><button class="b" id="tmClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="over" id="peOv" hidden>
+  <div class="card">
+    <h2>Plan de ejercicios</h2>
+    <p class="note">Elegí los ejercicios y la meta diaria de cada uno.</p>
+    <div id="peList"></div>
+    <h3>Ejercicios propios</h3>
+    <div id="peCustom"></div>
+    <div class="row"><button class="b" id="peAdd">Agregar ejercicio propio</button></div>
+    <h3>Recordatorio diario</h3>
+    <label for="peTime">Hora</label>
+    <input type="time" id="peTime" value="19:00">
+    <div class="row" style="margin-top:10px"><a class="b lnk" id="remGoogle" href="https://calendar.google.com" target="_blank" rel="noopener">Agregar a Google Calendar</a><button class="b" id="remIcs">Otro calendario (.ics)</button></div>
+    <h3>Pasar el plan al paciente</h3>
+    <p class="note">Copiá el link y mandalo por WhatsApp: al abrirlo, el plan se carga en el celular del paciente. El link lleva sólo el plan y el código, sin datos personales.</p>
+    <div class="row" style="margin-top:10px"><button class="b" id="peLink">Copiar link del plan</button></div>
+    <p class="note" id="peNote" aria-live="polite" style="margin-top:8px"></p>
+    <div class="row" style="margin-top:14px"><button class="b p" id="peSave">Guardar plan</button><button class="b" id="peCancel">Cancelar</button></div>
+  </div>
+</div>
+
+<div class="over" id="rcOv" hidden>
+  <div class="card">
+    <h2>Tu fono te envió un plan</h2>
+    <p>Ejercicios diarios:</p>
+    <ul id="rcList"></ul>
+    <p class="note" id="rcCode"></p>
+    <div class="row" style="margin-top:12px"><button class="b p" id="rcYes">Cargar el plan</button><button class="b" id="rcNo">Ahora no</button></div>
   </div>
 </div>
 
@@ -368,7 +453,7 @@ const cfg = Object.assign({asp: 40, hard: 20, sens: 10, code: ""}, store.get("cf
 let hist = store.get("hist", []);
 const f1 = n => (n == null || isNaN(n)) ? "—" : n.toFixed(1).replace(".", ",");
 const today = () => new Date().toLocaleDateString("en-CA");
-function addHist(r){ r.ts = Date.now(); r.date = today(); hist.push(r); if (hist.length > 600) hist = hist.slice(-600); store.set("hist", hist); }
+function addHist(r){ r.ts = Date.now(); r.date = today(); hist.push(r); if (hist.length > 600) hist = hist.slice(-600); store.set("hist", hist); try { renderHoy(); } catch(e){} }
 
 /* ---------- audio ---------- */
 let actx, an, sp, sr = 48000, tbuf, fbuf, ring, ringPos = 0, rec = null, floor = store.get("floor", -60), smooth = -90;
@@ -429,7 +514,7 @@ for (let i = 0; i < 256; i++){
 
 /* ---------- espectrograma en vivo ---------- */
 const spec = $("spec"), sg = spec.getContext("2d");
-let fmax = 5000, frozen = false, showF0 = true, tab = "espectro";
+let fmax = 5000, frozen = false, showF0 = true, tab = "hoy";
 function sizeSpec(){
   const d = devicePixelRatio || 1; spec.width = Math.round(spec.clientWidth*d); spec.height = Math.round(spec.clientHeight*d);
   sg.fillStyle = "#000"; sg.fillRect(0, 0, spec.width, spec.height);
@@ -667,6 +752,11 @@ function renderHist(){
 }
 function histText(){
   const lines = [`Mirá tu Voz – registros`, `Paciente: ${cfg.code || "sin código"}`, ""];
+  if (planItems().length){
+    lines.push("Plan de ejercicios – cumplimiento últimos 7 días:");
+    for (let k = 6; k >= 0; k--){ const dd = dateOff(k), s = dayStatus(dd); lines.push(`${fmtDate(dd)} · ${s.done}/${s.total} (${Math.round(s.pct*100)} %)`); }
+    lines.push(`Racha actual: ${streak()} días`, "");
+  }
   for (const h of hist.slice(-60)){ const [a, b] = describe(h); lines.push(`${fmtDate(h.date)} · ${a}: ${b}`); }
   return lines.join("\n");
 }
@@ -687,6 +777,186 @@ $("hClear").addEventListener("click", e => {
   hist = []; store.set("hist", hist); b.dataset.sure = ""; b.textContent = "Borrar todo"; renderHist();
 });
 
+/* ---------- plan diario ---------- */
+const CATALOG = [
+  {id: "atk", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
+  {id: "tmf", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/z, sostené «a» todo lo que puedas, sin forzar."},
+  {id: "cpps", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
+  {id: "sz", kind: "auto", tab: "tiempos", name: "Cociente s/z", unit: "medición", def: 1, info: "En TMF y s/z, medí /s/ y después /z/."},
+  {id: "sovt", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas. El reloj avanza mientras haya sonido."},
+  {id: "hum", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a». El reloj avanza mientras haya sonido."},
+  {id: "gliss", kind: "timer", voiced: true, name: "Glissandos (sirena)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
+  {id: "resp", kind: "timer", voiced: false, name: "Respiración y relajación", unit: "min", def: 3, info: "Respiración costodiafragmática lenta, con hombros y cuello relajados."}
+];
+const DEF_PLAN = {items: [{id: "atk", target: 10}, {id: "tmf", target: 3}, {id: "sovt", target: 3}, {id: "hum", target: 2}], custom: [], time: "19:00"};
+let plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN));
+let prog = store.get("prog", {});
+function savePlan(){ store.set("plan", plan); }
+function planItems(){
+  const out = [];
+  for (const it of plan.items){ const c = CATALOG.find(x => x.id === it.id); if (c) out.push(Object.assign({}, c, {target: it.target})); }
+  for (const c of plan.custom) if (c.name) out.push({id: c.id, kind: "timer", voiced: !!c.voiced, name: c.name, unit: "min", target: c.min, info: c.info || ""});
+  return out;
+}
+function itemValue(it, d){
+  const H = hist.filter(h => h.date === d);
+  if (it.id === "atk") return H.filter(h => h.type === "ataque" && /^Normal/.test(h.label)).length;
+  if (it.id === "tmf") return H.filter(h => h.type === "tmf").length;
+  if (it.id === "cpps") return H.filter(h => h.type === "cpps").length;
+  if (it.id === "sz") return H.filter(h => h.type === "sz").length;
+  return ((prog[d] || {})[it.id] || 0)/60;
+}
+function dayStatus(d){
+  const its = planItems(); if (!its.length) return {done: 0, total: 0, pct: 0};
+  const done = its.filter(it => itemValue(it, d) >= it.target - 1e-9).length;
+  return {done, total: its.length, pct: done/its.length};
+}
+function dateOff(n){ const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString("en-CA"); }
+function streak(){
+  let n = 0, i = dayStatus(today()).pct >= 1 ? 0 : 1;
+  while (i < 400 && dayStatus(dateOff(i)).pct >= 1){ n++; i++; }
+  return n;
+}
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s % 60).padStart(2, "0"); };
+const DIAS = ["D","L","M","M","J","V","S"];
+function renderHoy(){
+  const its = planItems(), d = today(), st = dayStatus(d);
+  const now = new Date();
+  const ds = now.toLocaleDateString("es-AR", {weekday: "long", day: "numeric", month: "long"}); $("hoyDate").textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
+  $("hoyCount").textContent = its.length ? `${st.done} de ${st.total}` : "—";
+  $("hoyBar").style.width = (st.pct*100) + "%";
+  const sk = streak(); $("hoyStreak").textContent = sk ? `Racha: ${sk} ${sk === 1 ? "día" : "días"} seguidos cumplidos` : "Completá el plan de hoy para empezar una racha.";
+  $("hoyList").innerHTML = its.length ? its.map(it => {
+    const v = itemValue(it, d), ok = v >= it.target - 1e-9, pct = Math.min(100, v/it.target*100);
+    const det = it.kind === "timer" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
+    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" ? "Empezar" : "Ir"}</span></button>`;
+  }).join("") : `<p class="note">Todavía no hay plan. Tu fono lo arma con «Editar plan».</p>`;
+  $("hoyList").querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openItem(b.dataset.id)));
+  $("hoyWeek").innerHTML = Array.from({length: 7}, (_, k) => {
+    const dd = dateOff(6 - k), s = dayStatus(dd), wd = new Date(dd + "T12:00:00").getDay();
+    return `<div title="${fmtDate(dd)}: ${Math.round(s.pct*100)} %"><span class="wbar"><i style="height:${Math.round(s.pct*100)}%"></i></span><span>${DIAS[wd]}</span></div>`;
+  }).join("");
+}
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function goTab(t){ const b = document.querySelector(`nav button[data-t="${t}"]`); if (b) b.click(); }
+
+/* temporizador de ejercicios */
+let tmr = null;
+function openItem(id){
+  const it = planItems().find(x => x.id === id); if (!it) return;
+  if (it.kind === "auto"){ goTab(it.tab); return; }
+  if (busy) cancel();
+  tmr = {it, run: false, last: 0};
+  $("tmName").textContent = it.name; $("tmInfo").textContent = it.info || "";
+  $("tmGo").textContent = "Empezar"; $("tmHint").textContent = it.voiced ? "El reloj avanza sólo mientras hay sonido." : "";
+  updTimer(0); $("tmOv").hidden = false;
+}
+function updTimer(rel){
+  const d = today(), v = ((prog[d] || {})[tmr.it.id] || 0), tgt = tmr.it.target*60;
+  $("tmClock").textContent = mmss(Math.max(0, tgt - v));
+  $("tmBar").style.width = Math.min(100, v/tgt*100) + "%";
+  $("tmLvl").style.width = Math.max(0, Math.min(100, rel/50*100)) + "%";
+  $("tmLvl").style.background = rel >= cfg.lim ? "#c0392b" : rel >= cfg.sens ? "var(--ok)" : "#8a94ad";
+  if (v >= tgt){ $("tmGo").textContent = "Hecho"; $("tmGo").disabled = true; $("tmHint").textContent = "¡Ejercicio cumplido por hoy!"; }
+  else $("tmGo").disabled = false;
+}
+cfg.lim = cfg.lim || 32;
+$("tmGo").addEventListener("click", () => {
+  if (!tmr) return;
+  tmr.run = !tmr.run; tmr.last = 0; $("tmGo").textContent = tmr.run ? "Pausa" : "Seguir";
+  if (tmr.run){
+    task = (rel, t) => {
+      const dt = tmr.last ? Math.min(.2, (t - tmr.last)/1000) : 0; tmr.last = t;
+      if (!tmr.it.voiced || rel >= cfg.sens){
+        const d = today(); prog[d] = prog[d] || {}; prog[d][tmr.it.id] = (prog[d][tmr.it.id] || 0) + dt;
+      }
+      updTimer(rel);
+      if (((prog[today()] || {})[tmr.it.id] || 0) >= tmr.it.target*60){ task = null; tmr.run = false; store.set("prog", prog); }
+    };
+  } else { task = null; store.set("prog", prog); }
+});
+$("tmClose").addEventListener("click", () => { if (tmr && tmr.run) task = null; tmr = null; store.set("prog", prog); $("tmOv").hidden = true; renderHoy(); });
+setInterval(() => { if (tmr && tmr.run) store.set("prog", prog); }, 3000);
+
+/* editor del plan (fono) */
+function renderEditor(){
+  $("peList").innerHTML = CATALOG.map(c => {
+    const it = plan.items.find(x => x.id === c.id);
+    return `<div class="perow"><label class="chk"><input type="checkbox" data-id="${c.id}"${it ? " checked" : ""}> ${esc(c.name)}</label><span class="tg"><input type="number" min="1" max="60" step="1" data-t="${c.id}" value="${it ? it.target : c.def}" aria-label="Meta para ${esc(c.name)}"> ${esc(c.unit)}</span></div>`;
+  }).join("");
+  $("peCustom").innerHTML = plan.custom.map((c, i) => `<div class="pecust"><input type="text" data-cn="${i}" maxlength="50" placeholder="Nombre del ejercicio" value="${esc(c.name || "")}"><div class="row"><span class="tg"><input type="number" min="1" max="60" data-cm="${i}" value="${c.min || 2}" aria-label="Minutos"> min</span><label class="chk"><input type="checkbox" data-cv="${i}"${c.voiced ? " checked" : ""}> cuenta sólo con sonido</label><button class="b" data-cx="${i}">Quitar</button></div><input type="text" data-ci="${i}" maxlength="240" placeholder="Indicación para el paciente" value="${esc(c.info || "")}"></div>`).join("");
+  $("peCustom").querySelectorAll("[data-cx]").forEach(b => b.addEventListener("click", () => { readEditor(); plan.custom.splice(+b.dataset.cx, 1); renderEditor(); }));
+  $("peAdd").disabled = plan.custom.length >= 4;
+  $("peTime").value = plan.time || "19:00";
+}
+function readEditor(){
+  const items = [];
+  for (const c of CATALOG){
+    const on = document.querySelector(`#peList input[data-id="${c.id}"]`).checked;
+    const v = Math.max(1, Math.min(60, parseInt(document.querySelector(`#peList input[data-t="${c.id}"]`).value) || c.def));
+    if (on) items.push({id: c.id, target: v});
+  }
+  plan.items = items;
+  plan.custom = plan.custom.map((c, i) => ({
+    id: c.id, name: (document.querySelector(`[data-cn="${i}"]`) || {}).value || "",
+    min: Math.max(1, Math.min(60, parseInt((document.querySelector(`[data-cm="${i}"]`) || {}).value) || 2)),
+    voiced: !!(document.querySelector(`[data-cv="${i}"]`) || {}).checked,
+    info: (document.querySelector(`[data-ci="${i}"]`) || {}).value || ""
+  }));
+  plan.time = $("peTime").value || "19:00";
+}
+$("hoyEdit").addEventListener("click", () => { renderEditor(); $("peNote").textContent = ""; $("peOv").hidden = false; });
+$("peAdd").addEventListener("click", () => { readEditor(); plan.custom.push({id: "c" + Date.now().toString(36), name: "", min: 2, voiced: true, info: ""}); renderEditor(); });
+$("peSave").addEventListener("click", () => { readEditor(); savePlan(); $("peOv").hidden = true; renderHoy(); });
+$("peCancel").addEventListener("click", () => { plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN)); $("peOv").hidden = true; });
+function b64e(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64d(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+$("peLink").addEventListener("click", async () => {
+  readEditor(); savePlan();
+  const url = location.origin + location.pathname + "?plan=" + b64e(JSON.stringify({v: 1, p: plan, c: cfg.code || ""}));
+  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan" + (cfg.code ? " con el código " + cfg.code : "") + "."; }
+  catch(e){ $("peNote").textContent = "No se pudo copiar. Link: " + url; }
+});
+
+/* recordatorio diario */
+function nextAt(hhmm){ const [h, m] = (hhmm || "19:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); return d; }
+const stamp = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + "00";
+const APPURL = () => location.origin + location.pathname;
+$("remGoogle").addEventListener("click", () => {
+  readEditor(); savePlan();
+  const s = nextAt(plan.time), e = new Date(s.getTime() + 15*60000);
+  const u = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Ejercicios de voz – Mirá tu Voz") + "&details=" + encodeURIComponent("Abrí la app: " + APPURL()) + "&dates=" + stamp(s) + "/" + stamp(e) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY");
+  $("remGoogle").href = u;
+});
+$("remIcs").addEventListener("click", () => {
+  readEditor(); savePlan();
+  const s = nextAt(plan.time), e = new Date(s.getTime() + 15*60000);
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mira tu Voz//ES","BEGIN:VEVENT","UID:" + Date.now() + "@miratuvoz","DTSTAMP:" + stamp(new Date()),"DTSTART:" + stamp(s),"DTEND:" + stamp(e),"RRULE:FREQ=DAILY","SUMMARY:Ejercicios de voz – Mirá tu Voz","DESCRIPTION:Abrí la app: " + APPURL(),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Ejercicios de voz","TRIGGER:-PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  try { const b = new Blob([ics], {type: "text/calendar"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "recordatorio-mira-tu-voz.ics"; document.body.appendChild(a); a.click(); a.remove(); $("peNote").textContent = "Archivo descargado: abrilo para agregarlo al calendario."; }
+  catch(e){ $("peNote").textContent = "No se pudo descargar el archivo."; }
+});
+
+/* plan recibido por link */
+(function(){
+  const q = new URLSearchParams(location.search).get("plan");
+  if (!q) return;
+  try {
+    const o = JSON.parse(b64d(q));
+    if (!o || !o.p || !Array.isArray(o.p.items)) throw 0;
+    const items = o.p.items.filter(x => CATALOG.some(c => c.id === x.id)).map(x => ({id: x.id, target: Math.max(1, Math.min(60, +x.target || 1))}));
+    const custom = (o.p.custom || []).slice(0, 4).map(c => ({id: String(c.id || "c").slice(0, 20), name: String(c.name || "").slice(0, 50), min: Math.max(1, Math.min(60, +c.min || 2)), voiced: !!c.voiced, info: String(c.info || "").slice(0, 240)}));
+    const incoming = {items, custom, time: /^\d\d:\d\d$/.test(o.p.time || "") ? o.p.time : "19:00"};
+    const code = String(o.c || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
+    const names = [...items.map(x => { const c = CATALOG.find(k => k.id === x.id); return `${c.name}: ${x.target} ${c.unit}`; }), ...custom.filter(c => c.name).map(c => `${c.name}: ${c.min} min`)];
+    $("rcList").innerHTML = names.map(n => `<li>${esc(n)}</li>`).join("");
+    $("rcCode").textContent = code ? `Código de paciente: ${code}` : "";
+    $("rcOv").hidden = false;
+    $("rcYes").addEventListener("click", () => { plan = incoming; savePlan(); if (code){ cfg.code = code; store.set("cfg", cfg); $("code").value = code; } $("rcOv").hidden = true; renderHoy(); });
+    $("rcNo").addEventListener("click", () => { $("rcOv").hidden = true; });
+  } catch(e){}
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+})();
+
 /* ---------- pestañas y ventanas ---------- */
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
   if (busy) cancel();
@@ -695,6 +965,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "t-" + tab);
   if (tab === "espectro") sizeSpec();
   if (tab === "historial") renderHist();
+  if (tab === "hoy") renderHoy();
 }));
 $("freeze").addEventListener("click", () => { frozen = !frozen; $("freeze").textContent = frozen ? "Seguir" : "Pausar"; });
 $("range").addEventListener("click", () => { fmax = fmax === 5000 ? 8000 : 5000; $("range").textContent = fmax === 5000 ? "Hasta 8 kHz" : "Hasta 5 kHz"; sizeSpec(); });
@@ -705,7 +976,7 @@ $("goBtn").addEventListener("click", async () => {
   if (actx.state === "suspended") await actx.resume();
   $("goBtn").disabled = true; $("goBtn").textContent = "Midiendo el silencio…";
   await calibrate();
-  $("startOv").hidden = true;
+  $("startOv").hidden = true; renderHoy();
   sizeSpec(); requestAnimationFrame(loop);
 });
 $("credBtn").addEventListener("click", () => { $("credOv").hidden = false; });
@@ -720,6 +991,7 @@ for (const id of ["asp", "hard", "sens"]){
 $("code").value = cfg.code;
 $("code").addEventListener("input", e => { cfg.code = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12); e.target.value = cfg.code; store.set("cfg", cfg); });
 $("floorV").textContent = floor.toFixed(0);
+renderHoy();
 }
 </script>
 </body>
