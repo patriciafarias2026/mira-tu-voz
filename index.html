@@ -92,6 +92,9 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 input[type=time]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 #rcList{margin:4px 0 8px;padding-left:20px}
+.pos{margin:10px 0 0;text-align:center}.pos svg{width:100%;max-width:340px;height:auto;background:#f4f6fb;border-radius:12px}
+.pos figcaption{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.4}
+.posd{margin-top:10px}.posd summary{cursor:pointer;font-weight:700;min-height:32px}
 @media(max-width:520px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -176,6 +179,22 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
         <button class="b p" id="cpVowel">Vocal /a/ sostenida · 3 s</button>
         <button class="b" id="cpSpeech">Frase · 5 s</button>
       </div>
+      <details class="posd"><summary>¿Cómo ubico el celular?</summary><figure class="pos"><svg viewBox="0 0 300 170" role="img" aria-label="Vista desde arriba: el celular a 10 cm de la boca, en diagonal, al costado; el aire sale hacia adelante sin pegarle al micrófono">
+<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94ad"/></marker></defs>
+<ellipse cx="80" cy="96" rx="52" ry="44" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<path d="M70 53 A52 44 0 0 0 70 139 Q48 96 70 53 Z" fill="#5a3b2e" opacity=".85"/>
+<ellipse cx="84" cy="51" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<ellipse cx="84" cy="141" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<path d="M130 89 L142 96 L130 103" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M146 96 L255 96" stroke="#8a94ad" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah2)"/>
+<text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
+<path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
+<text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
+<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
+<path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
+<text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
+<text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
+</svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure></details>
       <p class="note" style="margin-top:8px">Frase sugerida: «Ayer al mediodía vimos a mamá y a la abuela.» Leela con tu voz habitual.</p>
       <div class="status" id="cpStatus" aria-live="polite"></div>
       <div id="cpRes" hidden>
@@ -227,7 +246,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
         <button class="b" id="hCsv">Descargar CSV</button>
         <button class="b" id="hClear">Borrar todo</button>
       </div>
-      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. No se graba ni se envía audio.</p>
+      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. El audio no se envía a ningún lado; sólo se guarda una grabación si la descargás vos en la pestaña Calidad.</p>
     </div>
   </section>
 </main>
@@ -236,7 +255,23 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
   <div class="card">
     <h2>Mirá tu Voz</h2>
     <p>Tu voz, a la vista. Análisis acústico en el celular: espectrograma, ataques, CPPS y tiempos. Para usar con la indicación de tu fonoaudiólogo/a.</p>
-    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 20 cm de la boca. Al empezar se mide el silencio: quedate callado/a un momento.</p>
+    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 10 cm de la boca y apenas al costado (no de frente, para que el aire no golpee el micrófono). Mantené siempre la misma distancia. Al empezar se mide el silencio: quedate callado/a un momento.</p>
+    <figure class="pos"><svg viewBox="0 0 300 170" role="img" aria-label="Vista desde arriba: el celular a 10 cm de la boca, en diagonal, al costado; el aire sale hacia adelante sin pegarle al micrófono">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94ad"/></marker></defs>
+<ellipse cx="80" cy="96" rx="52" ry="44" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<path d="M70 53 A52 44 0 0 0 70 139 Q48 96 70 53 Z" fill="#5a3b2e" opacity=".85"/>
+<ellipse cx="84" cy="51" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<ellipse cx="84" cy="141" rx="11" ry="6" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
+<path d="M130 89 L142 96 L130 103" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M146 96 L255 96" stroke="#8a94ad" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ah)"/>
+<text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
+<path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
+<text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
+<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
+<path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
+<text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
+<text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
+</svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure>
     <div class="row" style="margin-top:14px"><button class="b p" id="goBtn">Activar micrófono</button><button class="b" id="credBtn">Créditos</button></div>
     <p class="note" id="err"></p>
   </div>
@@ -310,7 +345,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
     <p><b>Creado por:</b> Dra. Patricia G. Farias<br>Especialista en Vocología</p>
     <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
     <p class="note">© 2026 Dra. Patricia G. Farias. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: se puede usar y compartir gratis citando a la autora; no se permite venderla ni modificarla.</p>
-    <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y no se graba ni se envía.</p>
+    <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y nunca se envía a un servidor. Sólo se guarda una grabación cuando el usuario toca «Descargar grabación», y queda en su propio dispositivo.</p>
     <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button></div>
   </div>
 </div>
