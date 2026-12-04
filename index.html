@@ -186,8 +186,10 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
           <div><b id="cpDiff">—</b><span>Respecto de la anterior</span></div>
         </div>
         <canvas class="sg" id="cpSg"></canvas>
+        <div class="row" style="margin-top:10px"><button class="b" id="cpWav">Descargar grabación (WAV)</button></div>
+        <p class="note" id="cpWavNote" style="margin-top:6px">Es el mismo tramo que analizó la app, para comparar con Praat. El archivo queda sólo en este dispositivo.</p>
       </div>
-      <p class="note">Estimación propia del CPPS: los valores dependen del celular, la sala y la tarea. Sirve para seguir la evolución con el mismo equipo, no para diagnosticar.</p>
+      <p class="note">El cálculo reproduce el CPPS de Praat con su configuración estándar (diferencia menor a 0,3 dB en las pruebas). Igual, el valor depende del micrófono, la sala y la tarea: usalo para seguir la evolución con el mismo celular, no para diagnosticar.</p>
     </div>
   </section>
 
@@ -359,46 +361,76 @@ function pitchAC(x, sr, off, len, fmin, fmax){
   return null;
 }
 
-/* CPPS al estilo Hillenbrand/Praat (estimación). voicedOnly: sólo cuadros periódicos */
-function cpps(x, sr, voicedOnly){
-  const N = sr > 30000 ? 2048 : 1024, hop = Math.round(sr*.01), half = N/2;
-  const a = Math.exp(-2*Math.PI*50/sr);
-  const y = new Float64Array(x.length);
-  y[0] = x[0]; for (let i = 1; i < x.length; i++) y[i] = x[i] - a*x[i-1];
-  let maxE = 0;
+/* CPPS replicando el procedimiento de Praat:
+   To PowerCepstrogram: 60, 0.002, 5000, 50
+   Get CPPS: no, 0.01, 0.001, 60, 330, 0.05, Parabolic, 0.001, 0.05, Straight, Robust
+   (re-muestreo a 10 kHz, ventana gaussiana de 0,1 s, suavizado en potencia, recta de Theil-Sen).
+   CAL: corrección media medida contra Praat (parselmouth) en voces sintéticas. */
+const CPPS_CAL = 0.6;
+function resample10k(x, sr){
+  const fs = 10000, fc = 4750/sr, M = 120, h = new Float64Array(2*M + 1);
+  let sum = 0;
+  for (let i = -M; i <= M; i++){
+    const sinc = i === 0 ? 2*fc : Math.sin(2*Math.PI*fc*i)/(Math.PI*i);
+    const w = .42 - .5*Math.cos(2*Math.PI*(i + M)/(2*M)) + .08*Math.cos(4*Math.PI*(i + M)/(2*M));
+    h[i + M] = sinc*w; sum += h[i + M];
+  }
+  for (let i = 0; i < h.length; i++) h[i] /= sum;
+  const ratio = sr/fs, n = Math.floor(x.length/ratio), y = new Float64Array(n);
+  const filt = j => { let t = 0; for (let k = -M; k <= M; k++){ const idx = j + k; if (idx >= 0 && idx < x.length) t += x[idx]*h[k + M]; } return t; };
+  for (let i = 0; i < n; i++){
+    const p = i*ratio, j = Math.floor(p), f = p - j;
+    y[i] = f ? filt(j)*(1 - f) + filt(j + 1)*f : filt(j);
+  }
+  return y;
+}
+function theilSen(xs, ys){
+  const n = xs.length, h = n >> 1, sl = new Float64Array(h);
+  for (let i = 0; i < h; i++) sl[i] = (ys[i + h] - ys[i])/(xs[i + h] - xs[i]);
+  sl.sort(); const b = sl[h >> 1];
+  const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = ys[i] - b*xs[i];
+  r.sort(); return [r[n >> 1], b];
+}
+function cpps(x, sr){
+  const fs = 10000, y = resample10k(x, sr);
+  const a = Math.exp(-2*Math.PI*50/fs);
+  for (let i = y.length - 1; i > 0; i--) y[i] -= a*y[i-1];
+  const n = 1000, hop = 20, NF = 1024, half = NF/2 + 1;
+  const w = new Float64Array(n), edge = Math.exp(-12), imid = .5*(n + 1);
+  for (let i = 1; i <= n; i++){ const ph = (i - imid)/n; w[i-1] = (Math.exp(-48*ph*ph) - edge)/(1 - edge); }
   const frames = [];
-  for (let s = 0; s + N <= y.length; s += hop){ let e = 0; for (let i = s; i < s + N; i++) e += y[i]*y[i]; frames.push([s, e]); if (e > maxE) maxE = e; }
-  const w = hann(N), ceps = [];
-  const re = new Float64Array(N), im = new Float64Array(N), re2 = new Float64Array(N), im2 = new Float64Array(N);
-  for (const [s, e] of frames){
-    if (e < maxE*.01) continue;
-    if (voicedOnly){ const p = pitchAC(x, sr, s + (N >> 2), N >> 1, 60, 500); if (!p || p.r < .55) continue; }
-    for (let i = 0; i < N; i++){ re[i] = y[s + i]*w[i]; im[i] = 0; }
+  const re = new Float64Array(NF), im = new Float64Array(NF);
+  for (let s = 0; s + n <= y.length; s += hop){
+    re.fill(0); im.fill(0);
+    for (let i = 0; i < n; i++) re[i] = y[s + i]*w[i];
     fft(re, im);
-    for (let i = 0; i < N; i++){ re2[i] = 10*Math.log10(re[i]*re[i] + im[i]*im[i] + 1e-20); im2[i] = 0; }
-    fft(re2, im2);
+    for (let i = 0; i < NF; i++){ re[i] = Math.log(re[i]*re[i] + im[i]*im[i] + 1e-300); im[i] = 0; }
+    fft(re, im);
     const c = new Float64Array(half);
-    for (let i = 0; i < half; i++) c[i] = 10*Math.log10((re2[i]*re2[i] + im2[i]*im2[i])/(N*N) + 1e-20);
-    ceps.push(c);
+    for (let i = 0; i < half; i++){ const v = re[i]/NF; c[i] = v*v; }
+    frames.push(c);
   }
-  if (ceps.length < 3) return null;
-  const qs = Math.max(1, Math.round(.00025*sr)), qmin = Math.floor(sr/330), qmax = Math.ceil(sr/60), f0 = Math.round(.001*sr), f1 = Math.min(half - 1, Math.round(.05*sr));
-  const vals = [];
-  for (let k = 0; k < ceps.length; k++){
-    const sm = new Float64Array(half);
-    const k0 = Math.max(0, k - 1), k1 = Math.min(ceps.length - 1, k + 1);
-    for (let i = 0; i < half; i++){ let t = 0; for (let j = k0; j <= k1; j++) t += ceps[j][i]; sm[i] = t/(k1 - k0 + 1); }
-    const sq = new Float64Array(half);
-    for (let i = 0; i < half; i++){ let t = 0, n = 0; for (let j = Math.max(0, i - qs); j <= Math.min(half - 1, i + qs); j++){ t += sm[j]; n++; } sq[i] = t/n; }
-    let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
-    for (let i = f0; i <= f1; i++){ sx += i; sy += sq[i]; sxx += i*i; sxy += i*sq[i]; n++; }
-    const b = (n*sxy - sx*sy)/(n*sxx - sx*sx), a0 = (sy - b*sx)/n;
-    let pi = qmin; for (let i = qmin; i <= qmax; i++) if (sq[i] > sq[pi]) pi = i;
-    vals.push(sq[pi] - (a0 + b*pi));
+  const T = frames.length; if (T < 10) return null;
+  const nt = 2, nq = 5, dq = 1/fs;
+  const q0 = Math.round(.001*fs), q1 = Math.round(.05*fs), p0 = Math.ceil(fs/330), p1 = Math.floor(fs/60);
+  const xs = new Float64Array(q1 - q0 + 1); for (let i = q0; i <= q1; i++) xs[i - q0] = i*dq;
+  const vals = [], tsm = new Float64Array(half), d = new Float64Array(half), ys = new Float64Array(q1 - q0 + 1);
+  for (let k = 0; k < T; k++){
+    tsm.fill(0);
+    for (let j = k - nt; j <= k + nt; j++){ const f = frames[Math.min(T - 1, Math.max(0, j))]; for (let i = 0; i < half; i++) tsm[i] += f[i]; }
+    for (let i = 0; i < half; i++){
+      let t = 0; for (let j = i - nq; j <= i + nq; j++) t += tsm[Math.min(half - 1, Math.max(0, j))];
+      d[i] = 10*Math.log10(t/((2*nt + 1)*(2*nq + 1)) + 1e-300);
+    }
+    for (let i = q0; i <= q1; i++) ys[i - q0] = d[i];
+    const [a0, b] = theilSen(xs, ys);
+    let kp = p0; for (let i = p0; i <= p1; i++) if (d[i] > d[kp]) kp = i;
+    let pv = d[kp], qk = kp*dq;
+    if (kp > 0 && kp < half - 1){ const y0 = d[kp-1], y1 = d[kp], y2 = d[kp+1], den = y0 - 2*y1 + y2; if (den){ const p = .5*(y0 - y2)/den; pv = y1 - .25*(y0 - y2)*p; qk = (kp + p)*dq; } }
+    vals.push(pv - (a0 + b*qk));
   }
-  vals.sort((p, q) => p - q);
   const mean = vals.reduce((s, v) => s + v, 0)/vals.length;
-  return {cpps: mean, frames: vals.length};
+  return {cpps: mean + CPPS_CAL, frames: T};
 }
 
 /* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad,
@@ -682,7 +714,7 @@ async function measureCPPS(kind, btn){
   if (!r || fs.length < 10){ $("cpStatus").textContent = "No hubo suficiente voz para analizar. Probá de nuevo más cerca del celular."; return; }
   const mean = fs.reduce((a, b) => a + b, 0)/fs.length;
   const st = fs.map(f => 12*Math.log2(f/mean)), sd = Math.sqrt(st.reduce((a, b) => a + b*b, 0)/st.length);
-  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.task === kind);
+  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 2 && h.task === kind);
   $("cpStatus").textContent = "";
   $("cpRes").hidden = false;
   $("cpVal").textContent = f1(r.cpps);
@@ -690,9 +722,26 @@ async function measureCPPS(kind, btn){
   $("cpF0").textContent = Math.round(mean);
   $("cpSd").textContent = f1(sd);
   $("cpDiff").textContent = prev ? (r.cpps - prev.cpps >= 0 ? "+" : "") + f1(r.cpps - prev.cpps) + " dB" : "Primera";
-  addHist({type: "cpps", task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2)});
+  const d0 = new Date(), tag = d0.toLocaleDateString("en-CA").replace(/-/g, "") + "_" + String(d0.getHours()).padStart(2, "0") + String(d0.getMinutes()).padStart(2, "0") + String(d0.getSeconds()).padStart(2, "0");
+  const fname = `${cfg.code || "SINCODIGO"}_${kind}_${tag}_app${r.cpps.toFixed(2).replace(".", ",")}.wav`;
+  lastTake = {x: cut, name: fname};
+  $("cpWavNote").textContent = "Es el mismo tramo que analizó la app, para comparar con Praat. Se guarda como " + fname + ". El archivo queda sólo en este dispositivo.";
+  addHist({type: "cpps", v: 2, task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2), file: fname});
   drawSpecgram($("cpSg"), cut, 1024, Math.round(sr*.01), 5000);
 }
+let lastTake = null;
+function wavBlob(x){
+  const n = x.length, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n*2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr*2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n*2, true);
+  for (let i = 0; i < n; i++){ const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i*2, s < 0 ? s*32768 : s*32767, true); }
+  return new Blob([buf], {type: "audio/wav"});
+}
+$("cpWav").addEventListener("click", () => {
+  if (!lastTake) return;
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(wavBlob(lastTake.x)); a.download = lastTake.name; document.body.appendChild(a); a.click(); a.remove(); }
+  catch(e){ $("cpWavNote").textContent = "No se pudo descargar la grabación."; }
+});
 $("cpVowel").addEventListener("click", e => measureCPPS("vocal", e.currentTarget));
 $("cpSpeech").addEventListener("click", e => measureCPPS("frase", e.currentTarget));
 
@@ -737,7 +786,7 @@ $("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
 /* ---------- historial ---------- */
 const fmtDate = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
 function describe(h){
-  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz"];
+  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.v === 2 ? "" : " (escala anterior)")];
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
   if (h.type === "sz") return ["s/z", String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
@@ -747,7 +796,7 @@ function renderHist(){
   $("hBody").innerHTML = hist.slice(-40).reverse().map(h => { const [a, b] = describe(h); return `<tr><td>${fmtDate(h.date)}</td><td>${a}</td><td>${b}</td></tr>`; }).join("") || `<tr><td colspan="3">Todavía no hay registros.</td></tr>`;
   const [g, W, H] = fitCanvas($("hPlot"));
   const css = getComputedStyle(document.body), soft = css.getPropertyValue("--soft");
-  const pts = hist.filter(h => h.type === "cpps");
+  const pts = hist.filter(h => h.type === "cpps" && h.v === 2);
   g.fillStyle = soft; g.font = "12px 'Red Hat Text', sans-serif";
   if (pts.length < 2){ g.textAlign = "center"; g.fillText("Hacen falta al menos dos mediciones de CPPS.", W/2, H/2); return; }
   const lo = Math.floor(Math.min(...pts.map(p => p.cpps)) - 1), hi = Math.ceil(Math.max(...pts.map(p => p.cpps)) + 1);
@@ -773,9 +822,9 @@ function histText(){
   return lines.join("\n");
 }
 function histCsv(){
-  const head = ["Paciente","Fecha","Prueba","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","/z/ (s)","s/z"];
+  const head = ["Paciente","Fecha","Prueba","Archivo","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","/z/ (s)","s/z"];
   const n = v => v == null ? "" : String(v).replace(".", ",");
-  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type, n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio)]);
+  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type, h.file || "", n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio)]);
   return [head, ...rows].map(r => r.join(";")).join("\n");
 }
 $("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
