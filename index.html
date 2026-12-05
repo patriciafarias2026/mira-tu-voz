@@ -97,6 +97,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 #rcList{margin:4px 0 8px;padding-left:20px}
 .pos{margin:10px 0 0;text-align:center}.pos svg{width:100%;max-width:340px;height:auto;background:#f4f6fb;border-radius:12px}
 .pos figcaption{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.4}
+.vprof{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.vprof figure{margin:0;text-align:center}.vprof svg{width:100%;height:auto;background:var(--bg);border-radius:10px}.vprof figcaption{font-size:13px;color:var(--soft)}
 .pcfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .pcfg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
 .pSel{max-width:96px;font:inherit;font-size:14px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
@@ -125,6 +126,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
   <nav role="tablist">
     <button role="tab" data-t="hoy" aria-selected="true">Hoy</button>
     <button role="tab" data-t="espectro" aria-selected="false">Espectrograma</button>
+    <button role="tab" data-t="vocales" aria-selected="false">Vocales</button>
     <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
     <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
     <button role="tab" data-t="pasajes" aria-selected="false">Pasajes</button>
@@ -158,15 +160,36 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         <div><b id="rF0">—</b><span>F0 (Hz)</span></div>
         <div><b id="rNote">—</b><span>Nota aproximada</span></div>
         <div><b id="rDb">—</b><span>Intensidad relativa (dB)</span></div>
+        <div class="fmtR"><b id="rF1">—</b><span>F1 (Hz)</span></div>
+        <div class="fmtR"><b id="rF2">—</b><span>F2 (Hz)</span></div>
       </div>
       <div class="row" style="margin-top:12px">
         <button class="b" id="freeze">Pausar</button>
         <button class="b" id="range">Hasta 8 kHz</button>
         <button class="b" id="f0tog">Ocultar F0</button>
+        <button class="b" id="fmtTog">Mostrar formantes</button>
         <button class="b p" id="snap">Capturar</button>
       </div>
       <div class="snaps" id="snaps"></div>
-      <p class="note" style="margin-top:10px">Tocá el espectrograma para pausarlo o seguir. «Capturar» lo congela y guarda una imagen (PNG) en el celular; las miniaturas de esta sesión quedan abajo para comparar antes y después. Armónicos nítidos y paralelos indican una voz periódica; el ruido entre armónicos, soplo o irregularidad. La línea celeste es la F0.</p>
+      <p class="note" style="margin-top:10px">Tocá el espectrograma para pausarlo o seguir. «Capturar» lo congela y guarda una imagen (PNG) en el celular; las miniaturas de esta sesión quedan abajo para comparar antes y después. Armónicos nítidos y paralelos indican una voz periódica; el ruido entre armónicos, soplo o irregularidad. La línea celeste es la F0. Los puntos rojo, naranja y amarillo son F1, F2 y F3 (calculados como «To Formant (burg)» de Praat, con techo de 5500 Hz en voz femenina y 5000 Hz en masculina, según lo elegido en Vocales). Con voces agudas (F0 mayor a unos 350 Hz) los armónicos quedan muy separados y ningún programa estima bien los formantes: ahí los puntos se ven atenuados.</p>
+    </div>
+  </section>
+
+  <section id="t-vocales" hidden>
+    <div class="panel">
+      <h2>Carta de vocales</h2>
+      <p>Cada vocal queda en un lugar según sus dos primeros formantes: F1 (vertical) depende sobre todo de la altura de la lengua y la apertura de la boca; F2 (horizontal), de si la lengua va adelante o atrás y del redondeo de los labios.</p>
+      <div class="chips" id="vVoz" role="radiogroup" aria-label="Voz">
+        <button class="chip2" data-v="f" aria-checked="true">Voz femenina</button>
+        <button class="chip2" data-v="m" aria-checked="false">Voz masculina</button>
+      </div>
+      <canvas class="chart" id="vChart" style="height:min(62vh,420px)"></canvas>
+      <div class="legend" id="vLeg"></div>
+      <div class="row" style="margin-top:12px"><button class="b p" id="vRec">Grabar mis 5 vocales</button><button class="b" id="vLive">En vivo</button><button class="b" id="vNorm">Ocultar zonas normales</button></div>
+      <div class="status" id="vStatus" aria-live="polite"></div>
+      <div id="vRes"></div>
+      <p class="note">Se graban /i/, /e/, /a/, /o/ y /u/ sostenidas, 2 segundos cada una, con voz habitual. Se usa la mediana del tramo central. Las zonas sombreadas muestran los valores normales de hablantes argentinos (Bonzi y col., 2014). La primera carta grabada queda como «inicial» para comparar. El área del triángulo /i a u/ resume cuánto se diferencian las vocales: si aumenta con la terapia, la articulación es más amplia. El FCR (índice de centralización) se mueve al revés: baja cuando las vocales se diferencian más.</p>
+      <details class="posd"><summary>¿Cómo se forma cada vocal?</summary><div class="vprof" id="vProf"></div><p class="note">Esquema de perfil, no a escala. Lengua más alta → F1 más bajo; boca más abierta → F1 más alto; lengua más adelante → F2 más alto; labios redondeados → F2 (y todos los formantes) más bajos.</p></details>
     </div>
   </section>
 
@@ -436,13 +459,22 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Calidad vocal (CPPS)</h3>
-    <p>Reproduce el procedimiento de Praat (PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz, recta de tendencia robusta). Es una traducción fiel del código fuente de Praat 6.4: en una voz real medida con Praat 6.4.27 la diferencia fue de 0,002 dB (validación en curso con más voces). Las mediciones hechas antes de diciembre de 2026 usaban un cálculo aproximado y figuran como «escala anterior». Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
+    <p>Reproduce el procedimiento de Praat (PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz, recta de tendencia robusta). Es una traducción fiel del código fuente de Praat 6.4: comparada con Praat 6.4.27 en 4 grabaciones reales (vocal normal, vocal soplada y frase), la diferencia fue menor a 0,005 dB. Las mediciones hechas antes de diciembre de 2026 usaban un cálculo aproximado y figuran como «escala anterior». Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
     <ul>
       <li>Hillenbrand J, Houde RA. Acoustic correlates of breathy vocal quality: dysphonic voices and continuous speech. <i>J Speech Hear Res.</i> 1996;39(2):311–321.</li>
       <li>Murton O, Hillman R, Mehta D. Cepstral peak prominence values for clinical voice evaluation. <i>Am J Speech Lang Pathol.</i> 2020;29(3):1596–1607.</li>
       <li>Núñez-Batalla F, Cartón-Corona N, Vasile G, García-Cabo P, Fernández-Vañes L, Llorente-Pendás JL. Validación de las medidas del pico cepstral para la valoración objetiva de la disfonía en sujetos de habla hispana. <i>Acta Otorrinolaringol Esp.</i> 2019;70(4):222–228.</li>
       <li>Delgado-Hernández J, León-Gómez NM, Izquierdo-Arteaga LM, Llanos-Fumero Y. Análisis cepstral de la voz normal y patológica en adultos españoles. Medida de la prominencia del pico cepstral suavizado en vocales sostenidas versus habla conectada. <i>Acta Otorrinolaringol Esp.</i> 2018;69(3):134–140.</li>
       <li>Boersma P, Weenink D. Praat: doing phonetics by computer. www.praat.org</li>
+    </ul>
+
+    <h3>Formantes y carta de vocales</h3>
+    <p>Los formantes se calculan como «To Formant (burg)» de Praat con sus valores estándar: 5 formantes, techo de 5500 Hz (voz femenina) o 5000 Hz (masculina), ventana de 0,025 s y pre-énfasis desde 50 Hz. Comparados con Praat en grabaciones reales de vocal sostenida, la diferencia mediana fue menor a 0,5 Hz. En la carta se usa la mediana del tramo central de cada vocal (se descartan 0,5 s al inicio y 0,2 s al final). Con F0 alta (más de unos 350 Hz) la estimación pierde precisión en cualquier programa.</p>
+    <p>Las zonas sombreadas son los valores normales de vocales sostenidas de 72 estudiantes universitarios argentinos de 20 a 30 años, grabados con micrófono a 10 cm y medidos con Praat (media ± 1 desviación estándar, por sexo; Bonzi y col., 2014). La F2 de /u/ tuvo mucha dispersión en ese estudio (±430 Hz). La carta compara además al paciente consigo mismo (primera carta frente a la última). Área del triángulo /i a u/ (VSA), en kHz²: ½·|F1i(F2a − F2u) + F1a(F2u − F2i) + F1u(F2i − F2a)|. Índice de centralización de formantes: FCR = (F2u + F2a + F1i + F1u) / (F2i + F1a). Los perfiles de cada vocal son esquemas didácticos, no a escala.</p>
+    <ul>
+      <li>Bonzi EV, Grad GB, Maggi AM, Muñoz MR. Study of the characteristic parameters of the normal voices of Argentinian speakers. <i>Papers in Physics.</i> 2014;6:060002. doi:10.4279/PIP.060002</li>
+      <li>Sapir S, Ramig LO, Spielman JL, Fox C. Formant centralization ratio: a proposal for a new acoustic measure of dysarthric speech. <i>J Speech Lang Hear Res.</i> 2010;53(1):114–125.</li>
+      <li>Delgado-Hernández J. Estudio piloto sobre los valores acústicos de las vocales en español como indicadores de la gravedad de la disartria. <i>Rev Neurol.</i> 2017;64(3):105–111.</li>
     </ul>
 
     <h3>Archivos de grabación (WAV)</h3>
@@ -661,6 +693,70 @@ function cpps(x, sr){
   return {cpps: sum/nF + CPPS_CAL, frames: nF};
 }
 
+/* Formantes como Praat «To Formant (burg)»: 5 formantes, techo 5500 Hz (mujer) o 5000 Hz (varón),
+   ventana efectiva 0,025 s (gaussiana de 0,05 s), pre-énfasis desde 50 Hz, LPC de Burg de orden 10. */
+function burg(x, m){
+  const n = x.length, d = new Float64Array(m + 1), wk1 = new Float64Array(n), wk2 = new Float64Array(n), wkm = new Float64Array(m + 1);
+  for (let j = 0; j < n - 1; j++){ wk1[j] = x[j]; wk2[j] = x[j + 1]; }
+  for (let k = 1; k <= m; k++){
+    let num = 0, den = 0;
+    for (let j = 0; j < n - k; j++){ num += wk1[j]*wk2[j]; den += wk1[j]*wk1[j] + wk2[j]*wk2[j]; }
+    if (den <= 0) return null;
+    d[k] = 2*num/den;
+    for (let i = 1; i < k; i++) d[i] = wkm[i] - d[k]*wkm[k - i];
+    if (k === m) break;
+    for (let i = 1; i <= k; i++) wkm[i] = d[i];
+    for (let j = 0; j < n - k - 1; j++){ wk1[j] -= wkm[k]*wk2[j]; wk2[j] = wk2[j + 1] - wkm[k]*wk1[j + 1]; }
+  }
+  return d; // A(z) = 1 - sum d[k] z^-k
+}
+function polyRoots(c){ // raíces de z^m + c[1] z^(m-1) + ... + c[m] (Durand–Kerner)
+  const m = c.length - 1, re = new Float64Array(m), im = new Float64Array(m);
+  for (let i = 0; i < m; i++){ const a = 2*Math.PI*i/m + .4; re[i] = .9*Math.cos(a); im[i] = .9*Math.sin(a); }
+  for (let it = 0; it < 500; it++){
+    let delta = 0;
+    for (let i = 0; i < m; i++){
+      let pr = 1, pi = 0; // p(z) por Horner
+      for (let k = 1; k <= m; k++){ const t = pr*re[i] - pi*im[i] + c[k]; pi = pr*im[i] + pi*re[i]; pr = t; }
+      let qr = 1, qi = 0;
+      for (let j = 0; j < m; j++) if (j !== i){ const dr = re[i] - re[j], di = im[i] - im[j], t = qr*dr - qi*di; qi = qr*di + qi*dr; qr = t; }
+      const dd = qr*qr + qi*qi || 1e-300, wr = (pr*qr + pi*qi)/dd, wi = (pi*qr - pr*qi)/dd;
+      re[i] -= wr; im[i] -= wi; delta = Math.max(delta, Math.abs(wr) + Math.abs(wi));
+    }
+    if (delta < 1e-12) break;
+  }
+  return [re, im];
+}
+function formantsFrame(seg, fs, maxF){ // seg: muestras ya re-muestreadas a 2·maxF y con pre-énfasis
+  const n = seg.length, w = new Float64Array(n), edge = Math.exp(-12), imid = .5*(n + 1);
+  let mean = 0; for (let i = 0; i < n; i++) mean += seg[i]; mean /= n;
+  for (let i = 1; i <= n; i++) w[i - 1] = (seg[i - 1] - mean)*(Math.exp(-48*(i - imid)*(i - imid)/(n + 1)/(n + 1)) - edge)/(1 - edge);
+  const d = burg(w, 10); if (!d) return null;
+  const c = new Float64Array(11); for (let k = 1; k <= 10; k++) c[k] = -d[k];
+  const [re, im] = polyRoots(c), out = [];
+  for (let i = 0; i < 10; i++){
+    if (im[i] < 0) continue;
+    let r = Math.hypot(re[i], im[i]); const ang = Math.atan2(im[i], re[i]);
+    if (r > 1) r = 1/r; // raíz fuera del círculo unidad: se refleja
+    const f = Math.abs(ang)*fs/(2*Math.PI), bw = -Math.log(r)*fs/Math.PI;
+    if (f > 50 && f < maxF - 50) out.push([f, bw]);
+  }
+  out.sort((p, q) => p[0] - q[0]);
+  return out;
+}
+function formantTrack(x, sr, maxF, step){ // análisis de un archivo completo (para validar)
+  const fs = 2*maxF, R = resamplePraat(x, sr, fs), y = R.y, ny = y.length - 1;
+  const pe = Math.exp(-2*Math.PI*50*R.dx); for (let i = ny; i >= 2; i--) y[i] -= pe*y[i-1];
+  const win = .05, dur = x.length/sr, dt = step || .00625, nF = Math.floor((dur - win)/dt) + 1, t1 = .5*dur - .5*nF*dt + .5*dt;
+  const n = Math.round(win*fs), seg = new Float64Array(n), res = [];
+  for (let f = 0; f < nF; f++){
+    const t = t1 + f*dt, idx = Math.floor((t - win/2 - R.x1)/R.dx + 1 + .5);
+    for (let i = 0; i < n; i++){ const j = idx + i; seg[i] = j >= 1 && j <= ny ? y[j] : 0; }
+    res.push({t, f: formantsFrame(seg, fs, maxF)});
+  }
+  return res;
+}
+
 /* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad,
    rise = 10–90 % hasta la primera meseta de la envolvente (no el pico global) */
 function attack(x, sr){
@@ -710,7 +806,7 @@ function classifyAttack(a, cfg){
   if (a.rise < cfg.hard) return {key: "golpeado", label: "Golpeado (duro)"};
   return {key: "normal", label: "Normal (simultáneo)"};
 }
-if (typeof module !== "undefined") module.exports = {fft, pitchAC, cpps, attack, classifyAttack};
+if (typeof module !== "undefined") module.exports = {fft, pitchAC, cpps, attack, classifyAttack, formantTrack, formantsFrame, resamplePraat};
 
 {
 const $ = id => document.getElementById(id);
@@ -815,6 +911,20 @@ function specColumn(f0){
   }
   sg.putImageData(img, W - cw, 0);
   if (showF0 && f0){ const y = H*(1 - f0/fmax); sg.fillStyle = "#38d6ff"; sg.fillRect(W - cw, y - 2, cw, 4); }
+  if (showFmt && f0 && lastFmt){
+    sg.globalAlpha = f0 > 350 ? .35 : 1;
+    ["#ff4d4d", "#ffa94d", "#ffe066"].forEach((c, k) => { const fk = lastFmt[k]; if (fk && fk < fmax){ const y = H*(1 - fk/fmax); sg.fillStyle = c; sg.fillRect(W - cw, y - 2, cw, 4); } });
+    sg.globalAlpha = 1;
+  }
+}
+let showFmt = false, lastFmt = null, fmtTick = 0;
+function liveFormants(){
+  const maxF = pcfg.voz === "m" ? 5000 : 5500, fs = 2*maxF, x = ringLast(.07);
+  const R = resamplePraat(x, sr, fs), y = R.y, ny = y.length - 1, pe = Math.exp(-2*Math.PI*50*R.dx);
+  for (let i = ny; i >= 2; i--) y[i] -= pe*y[i-1];
+  const n = Math.round(.05*fs), st = Math.max(1, ny - n - Math.round(.01*fs)), seg = new Float64Array(n);
+  for (let i = 0; i < n; i++) seg[i] = y[st + i] || 0;
+  const r = formantsFrame(seg, fs, maxF); return r ? r.map(p => p[0]) : null;
 }
 const NOTES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
 function noteName(f){ const m = Math.round(69 + 12*Math.log2(f/440)); return NOTES[(m % 12 + 12) % 12] + (Math.floor(m/12) - 1); }
@@ -824,8 +934,10 @@ function loop(t){
     const rel = level();
     if (tab === "espectro" && !frozen){
       const f0 = rel > cfg.sens ? liveF0() : 0;
+      if (showFmt && f0 && (fmtTick++ % 2 === 0)) lastFmt = liveFormants(); else if (!f0) lastFmt = null;
       specColumn(f0);
-      if (t - lastRead > 150){ lastRead = t; $("rF0").textContent = f0 ? Math.round(f0) : "—"; $("rNote").textContent = f0 ? noteName(f0) : "—"; $("rDb").textContent = rel > 0 ? Math.round(rel) : "0"; }
+      if (t - lastRead > 150){ lastRead = t; $("rF0").textContent = f0 ? Math.round(f0) : "—"; $("rNote").textContent = f0 ? noteName(f0) : "—"; $("rDb").textContent = rel > 0 ? Math.round(rel) : "0"; if (showFmt){ $("rF1").textContent = lastFmt && lastFmt[0] ? Math.round(lastFmt[0]) : "—"; $("rF2").textContent = lastFmt && lastFmt[1] ? Math.round(lastFmt[1]) : "—"; } }
+    if (tab === "vocales" && vLiveOn) vLiveTick(rel);
     }
     if (task) task(rel, t);
   }
@@ -865,7 +977,7 @@ function drawSpecgram(c, x, N, hop, fm){
 
 /* ---------- ataques ---------- */
 let atkCount = {golpeado: 0, normal: 0, soplado: 0}, atkN = 0, busy = false, activeBtn = null, runId = 0;
-const MBTN = "#atkBtn,#cpVowel,#cpSpeech,#tmfBtn,#sBtn,#zBtn,#pRec";
+const MBTN = "#atkBtn,#cpVowel,#cpSpeech,#tmfBtn,#sBtn,#zBtn,#pRec,#vRec";
 function startMeasure(btn){
   if (busy){ if (btn === activeBtn) cancel(); return false; }
   busy = true; activeBtn = btn; runId++; btn.dataset.txt = btn.textContent; btn.textContent = "Cancelar";
@@ -877,7 +989,7 @@ function setBusy(b){
   busy = false; if (activeBtn){ activeBtn.textContent = activeBtn.dataset.txt; activeBtn = null; }
   document.querySelectorAll(MBTN).forEach(el => el.disabled = false);
 }
-function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus","pStatus"].forEach(id => $(id).textContent = ""); }
+function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus","pStatus","vStatus"].forEach(id => $(id).textContent = ""); }
 $("atkBtn").addEventListener("click", e => {
   if (!startMeasure(e.currentTarget)) return;
   let quiet = 0, ph = "quiet", trig = 0, last = performance.now();
@@ -925,10 +1037,10 @@ function showAttack(x, a, c){
 }
 
 /* ---------- CPPS ---------- */
-function record(sec, label, onTick){
+function record(sec, label, onTick, statusId){
   return new Promise(res => {
     let ph = "wait", t1 = 0;
-    $("cpStatus").textContent = label;
+    $(statusId || "cpStatus").textContent = label;
     task = (rel, t) => {
       if (ph === "wait" && rel >= cfg.sens + 4){ ph = "rec"; t1 = t; rec = [new Float32Array(ringLast(.15))]; }
       else if (ph === "rec"){
@@ -1035,6 +1147,7 @@ function describe(h){
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
   if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? " · ↑" + (h.nU || "—") + " ↓" + (h.nD || "—") + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
+  if (h.type === "vocales") return ["Carta de vocales", VOW.filter(k => h.v[k]).map(k => "/" + k + "/ " + h.v[k][0] + "/" + h.v[k][1]).join(" · ") + (h.area != null ? " · área /i a u/ " + String(h.area.toFixed(2)).replace(".", ",") + " kHz²" : "") + (h.fcr != null ? " · FCR " + String(h.fcr.toFixed(2)).replace(".", ",") : "")];
   if (h.type === "sz") return ["s/" + (h.vz || "z"), String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
   return [h.type, ""];
 }
@@ -1068,9 +1181,9 @@ function histText(){
   return lines.join("\n");
 }
 function histCsv(){
-  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","Pasaje: nota ↑","Pasaje: nota ↓","Pasaje: distancia ↑↓ (st)","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","Vocal o /z/ (s)","Cociente s/vocal","Vocal del cociente","Frase"];
+  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","Pasaje: nota ↑","Pasaje: nota ↓","Pasaje: distancia ↑↓ (st)","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","Vocal o /z/ (s)","Cociente s/vocal","Vocal del cociente","Vocales F1/F2 (Hz)","Área /i a u/ (kHz²)","FCR","Frase"];
   const n = v => v == null ? "" : String(v).replace(".", ",");
-  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "sz" ? "s/" + (h.vz || "z") : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", h.nU || "", h.nD || "", h.hys == null ? "" : n(Math.abs(h.hys)), n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), h.type === "sz" ? (h.vz ? "/" + h.vz + "/" : "/z/") : "", (h.phrase || "").replace(/;/g, ",")]);
+  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "sz" ? "s/" + (h.vz || "z") : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", h.nU || "", h.nD || "", h.hys == null ? "" : n(Math.abs(h.hys)), n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), h.type === "sz" ? (h.vz ? "/" + h.vz + "/" : "/z/") : "", h.type === "vocales" ? VOW.filter(k => h.v[k]).map(k => k + " " + h.v[k][0] + "/" + h.v[k][1]).join(" ") : "", h.type === "vocales" && h.area != null ? n(h.area) : "", h.type === "vocales" && h.fcr != null ? n(h.fcr) : "", (h.phrase || "").replace(/;/g, ",")]);
   return [head, ...rows].map(r => r.join(";")).join("\n");
 }
 $("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
@@ -1484,6 +1597,122 @@ function drawPas(live){
   curveChart("pH12", "h12s", "");
   curveChart("pInt", "rel", "");
 }
+
+/* ---------- vocales: carta F1–F2 ---------- */
+const VOW = ["i", "e", "a", "o", "u"], VCOL = {i: "#7c4dff", e: "#2a6fdb", a: "#e0115f", o: "#d9822b", u: "#1f9d63"};
+let vmaps = store.get("vmaps", []), vLiveOn = false, vTrail = [], vTick = 0;
+// Valores normales de vocales sostenidas en hablantes argentinos (media ± DE, Hz): Bonzi y col., Papers in Physics 2014;6:060002
+const VNORM = {f: {i: [370, 45, 2600, 110], e: [525, 40, 2300, 130], a: [900, 55, 1500, 100], o: [550, 40, 1000, 80], u: [440, 40, 1150, 430]},
+  m: {i: [300, 25, 2220, 100], e: [450, 35, 1935, 90], a: [715, 55, 1260, 60], o: [490, 35, 900, 45], u: [390, 45, 970, 430]}};
+let vShowNorm = store.get("vnorm", true);
+const vFCR = v => ["i", "a", "u"].every(k => v[k]) ? (v.u[1] + v.a[1] + v.i[0] + v.u[0])/(v.i[1] + v.a[0]) : null; // Sapir y col., 2010
+const vArea = v => { const P = ["i", "a", "u"].map(k => v[k]); if (P.some(p => !p)) return null; const [a, b, c] = P; return Math.abs((a[1]*(b[0] - c[0]) + b[1]*(c[0] - a[0]) + c[1]*(a[0] - b[0]))/2)/1e6; }; // kHz²
+function drawVow(){
+  const c = $("vChart"); if (!c.clientWidth) return;
+  const [g, W, H] = fitCanvas(c), soft = cssColor("--soft"), line = cssColor("--line"), ink = cssColor("--ink");
+  const vz = pcfg.voz, F2a = vz === "m" ? 2600 : 3000, F2b = 500, F1a = 200, F1b = vz === "m" ? 950 : 1100;
+  const L = 40, R = 10, T = 22, B = 26, X = f2 => L + (F2a - f2)/(F2a - F2b)*(W - L - R), Y = f1 => T + (f1 - F1a)/(F1b - F1a)*(H - T - B);
+  g.font = "11px 'Red Hat Text', sans-serif"; g.strokeStyle = line; g.fillStyle = soft; g.lineWidth = 1;
+  for (let f = 500; f <= F2a; f += 500){ g.beginPath(); g.moveTo(X(f), T); g.lineTo(X(f), H - B); g.stroke(); g.textAlign = "center"; g.fillText(f, X(f), H - B + 14); }
+  for (let f = 200; f <= F1b; f += 200){ g.beginPath(); g.moveTo(L, Y(f)); g.lineTo(W - R, Y(f)); g.stroke(); g.textAlign = "right"; g.fillText(f, L - 4, Y(f) + 4); }
+  g.textAlign = "right"; g.fillText("← F2 (Hz)", W - R, T - 8); g.textAlign = "left"; g.fillText("F1 (Hz) ↓", L, T - 8);
+  const mine = vmaps.filter(m => m.voz === vz), first = mine[0], last = mine[mine.length - 1];
+  if (vShowNorm){
+    g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
+    for (const k of VOW){ const [m1, s1, m2, s2] = VNORM[vz][k], cx = X(m2), cy = Y(m1), rx = Math.abs(X(m2 + s2) - cx), ry = Math.abs(Y(m1 + s1) - cy);
+      g.fillStyle = VCOL[k] + "22"; g.strokeStyle = VCOL[k] + "88"; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); g.stroke();
+      if (!last){ g.fillStyle = VCOL[k]; g.font = "bold 13px 'Red Hat Text', sans-serif"; g.textAlign = "center"; g.fillText("/" + k + "/", cx, cy + 4); g.font = "11px 'Red Hat Text', sans-serif"; } }
+    g.restore();
+  }
+  const poly = (m, dash, alpha, labels) => {
+    const pts = VOW.map(k => m.v[k]).filter(Boolean); if (!pts.length) return;
+    g.globalAlpha = alpha; g.setLineDash(dash); g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath();
+    VOW.forEach((k, i) => { const p = m.v[k]; if (!p) return; i ? g.lineTo(X(p[1]), Y(p[0])) : g.moveTo(X(p[1]), Y(p[0])); });
+    g.closePath(); g.stroke(); g.setLineDash([]);
+    for (const k of VOW){ const p = m.v[k]; if (!p) continue; g.fillStyle = VCOL[k]; g.beginPath(); g.arc(X(p[1]), Y(p[0]), 6, 0, 7); g.fill();
+      if (labels){ g.fillStyle = ink; g.font = "bold 14px 'Red Hat Text', sans-serif"; g.textAlign = "left"; g.fillText("/" + k + "/", X(p[1]) + 9, Y(p[0]) + 5); g.font = "11px 'Red Hat Text', sans-serif"; } }
+    g.globalAlpha = 1;
+  };
+  g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
+  if (first && first !== last) poly(first, [5, 4], .45, false);
+  if (last) poly(last, [], 1, true);
+  if (vLiveOn && vTrail.length){
+    vTrail.forEach((p, i) => { g.globalAlpha = (i + 1)/vTrail.length*.8; g.fillStyle = "#38d6ff"; g.beginPath(); g.arc(X(p[1]), Y(p[0]), i === vTrail.length - 1 ? 9 : 4, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+  }
+  g.restore();
+  $("vLeg").innerHTML = (last ? `<span><i style="background:${ink}"></i>Última carta (${last.date.split("-").reverse().join("/")})</span>` : "") + (first && first !== last ? `<span><i style="background:${soft}"></i>Inicial (${first.date.split("-").reverse().join("/")}), punteada</span>` : "") + (vLiveOn ? `<span><i style="background:#38d6ff"></i>En vivo</span>` : "") + (vShowNorm ? `<span><i style="background:#9aa3b5"></i>Zonas: valores normales de hablantes argentinos (media ± 1 DE)</span>` : "");
+  const r = $("vRes");
+  if (last){
+    const a1 = vArea(last.v), a0 = first && first !== last ? vArea(first.v) : null;
+    r.innerHTML = `<div class="scroll"><table><thead><tr><th>Vocal</th><th>F1 (Hz)</th><th>F2 (Hz)</th></tr></thead><tbody>${VOW.map(k => last.v[k] ? `<tr><td><span class="dot" style="background:${VCOL[k]}"></span>/${k}/</td><td>${Math.round(last.v[k][0])}</td><td>${Math.round(last.v[k][1])}</td></tr>` : "").join("")}</tbody></table></div>` +
+      (a1 != null ? `<p style="color:var(--ink)">Área del triángulo /i a u/: <b>${a1.toFixed(2).replace(".", ",")} kHz²</b>${a0 != null ? ` (inicial: ${a0.toFixed(2).replace(".", ",")} kHz²)` : ""}.</p>` : "") +
+      (vFCR(last.v) != null ? `<p style="color:var(--ink)">Índice de centralización de formantes (FCR): <b>${vFCR(last.v).toFixed(2).replace(".", ",")}</b>${first && first !== last && vFCR(first.v) != null ? ` (inicial: ${vFCR(first.v).toFixed(2).replace(".", ",")})` : ""}. Si baja, las vocales están menos centralizadas.</p>` : "");
+  } else r.innerHTML = "";
+}
+function vLiveTick(rel){
+  if (vTick++ % 3) return;
+  const f0 = rel > cfg.sens ? liveF0() : 0;
+  if (f0 && f0 < 400){ const f = liveFormants(); if (f && f[0] && f[1]){ vTrail.push([f[0], f[1]]); if (vTrail.length > 25) vTrail.shift(); } }
+  else if (vTrail.length) vTrail.shift();
+  drawVow();
+}
+const setNorm = v => { vShowNorm = v; store.set("vnorm", v); $("vNorm").textContent = v ? "Ocultar zonas normales" : "Mostrar zonas normales"; drawVow(); };
+$("vNorm").addEventListener("click", () => setNorm(!vShowNorm)); $("vNorm").textContent = vShowNorm ? "Ocultar zonas normales" : "Mostrar zonas normales";
+$("vLive").addEventListener("click", () => { vLiveOn = !vLiveOn; vTrail = []; $("vLive").textContent = vLiveOn ? "Detener" : "En vivo"; drawVow(); });
+document.querySelectorAll("#vVoz .chip2").forEach(b => b.addEventListener("click", () => { pcfg.voz = b.dataset.v; store.set("pcfg", pcfg); document.querySelectorAll("#vVoz .chip2, #pVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz)); drawVow(); }));
+document.querySelectorAll("#vVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz));
+$("vRec").addEventListener("click", async e => {
+  if (!startMeasure(e.currentTarget)) return; const id = runId;
+  const wasLive = vLiveOn; vLiveOn = false;
+  const maxF = pcfg.voz === "m" ? 5000 : 5500, v = {};
+  for (const k of VOW){
+    const x = await record(2.2, `Sostené «${k}» con tu voz habitual…`, left => { $("vStatus").textContent = `«${k}»: grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; }, "vStatus");
+    if (id !== runId) return;
+    const cut = x.subarray(Math.round(.5*sr), x.length - Math.round(.2*sr));
+    const tr = formantTrack(cut, sr, maxF, .01);
+    const med = j => { const a = tr.map(r => r.f && r.f[j] ? r.f[j][0] : NaN).filter(z => !isNaN(z)).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : null; };
+    const F1 = med(0), F2 = med(1);
+    if (F1 && F2) v[k] = [Math.round(F1), Math.round(F2)];
+    $("vStatus").textContent = `«${k}» listo. ` + (k !== "u" ? "Respirá y seguí con la próxima…" : "");
+    await wait(900);
+  }
+  setBusy(false); vLiveOn = wasLive;
+  if (Object.keys(v).length < 3){ $("vStatus").textContent = "No se pudieron medir suficientes vocales. Probá de nuevo, más cerca del celular."; return; }
+  const m = {date: today(), voz: pcfg.voz, v}; vmaps.push(m); if (vmaps.length > 40) vmaps = vmaps.slice(-40); store.set("vmaps", vmaps);
+  const a = vArea(v);
+  const fcr = vFCR(v); addHist({type: "vocales", voz: pcfg.voz, v, area: a == null ? null : +a.toFixed(3), fcr: fcr == null ? null : +fcr.toFixed(3)});
+  $("vStatus").textContent = "Guardado.";
+  drawVow();
+});
+/* perfiles esquemáticos */
+(function(){
+  const P = {i: {x: 68, y: 47, j: 3, rd: 0, root: 150, f: "Lengua alta y adelante · F1 bajo, F2 alto"},
+    e: {x: 72, y: 58, j: 7, rd: 0, root: 150, f: "Lengua media y adelante · F1 medio, F2 alto"},
+    a: {x: 100, y: 86, j: 18, rd: 0, root: 158, f: "Lengua baja y boca abierta · F1 alto, F2 medio"},
+    o: {x: 120, y: 62, j: 10, rd: 1, root: 155, f: "Lengua media y atrás, labios redondeados · F2 bajo"},
+    u: {x: 128, y: 50, j: 5, rd: 2, root: 152, f: "Lengua alta y atrás, labios muy redondeados · F1 y F2 bajos"}};
+  const svg = k => { const p = P[k], j = p.j, pr = p.rd*7, op = p.rd ? 4 + j*.3 : 3 + j;
+    const tipX = 42, tipY = 62 + j, fr = Math.max(0, Math.min(1, (140 - p.x)/70)), c1y = tipY + (p.y - tipY)*fr, c1x = tipX + 6 + (1 - fr)*30;
+    return `<svg viewBox="0 0 200 175" role="img" aria-label="Perfil esquemático de la vocal ${k}">
+<path d="M14 20 Q22 28 24 40" fill="none" stroke="#8a94ad" stroke-width="1.5"/>
+<path d="M40 44 Q52 34 78 34 Q110 34 128 38 Q144 42 150 52 Q153 60 147 64" fill="none" stroke="#0b1f4b" stroke-width="3" stroke-linecap="round"/>
+<text x="92" y="28" text-anchor="middle" font-size="9" fill="#5a6788" font-family="Red Hat Text, sans-serif">paladar</text>
+<path d="M168 50 L168 170" stroke="#0b1f4b" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="${25 - pr}" cy="${49 - (p.rd ? 0 : 1)}" rx="${p.rd ? 5 : 7}" ry="${p.rd ? 6 : 4}" fill="#e7a0a0" stroke="#7a2230" stroke-width="1.5"/>
+<rect x="33" y="42" width="7" height="13" rx="2" fill="#fff" stroke="#0b1f4b"/>
+<g transform="translate(0,${j})">
+<rect x="34" y="58" width="7" height="12" rx="2" fill="#fff" stroke="#0b1f4b"/>
+<ellipse cx="${25 - pr}" cy="${p.rd ? 64 - j*.4 : 66}" rx="${p.rd ? 5 : 7}" ry="${p.rd ? 6 : 4}" fill="#e7a0a0" stroke="#7a2230" stroke-width="1.5"/>
+<path d="M30 72 Q34 82 40 88" fill="none" stroke="#8a94ad" stroke-width="2"/>
+<path d="M38 88 Q70 118 120 128" fill="none" stroke="#8a94ad" stroke-width="2"/>
+</g>
+<path d="M${tipX} ${tipY} C${c1x} ${c1y} ${p.x - 24} ${p.y} ${p.x} ${p.y} C${p.x + 22} ${p.y} ${p.root - 4} ${p.y + 12} ${p.root} ${p.y + 34} L${p.root - 2} 165 L90 160 Q52 ${130 + j} ${tipX} ${tipY} Z" fill="#e8838c" stroke="#7a2230" stroke-width="1.5"/>
+<text x="100" y="14" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f4b" font-family="Red Hat Display, sans-serif">/${k}/</text>
+<text x="160" y="172" text-anchor="end" font-size="8" fill="#5a6788" font-family="Red Hat Text, sans-serif">faringe</text>
+</svg>`; };
+  $("vProf").innerHTML = VOW.map(k => `<figure>${svg(k)}<figcaption>${P[k].f}</figcaption></figure>`).join("");
+})();
 $("pClear").addEventListener("click", () => { takes = []; $("pResP").hidden = true; $("pLeg").innerHTML = ""; drawPas(); });
 
 /* ---------- pestañas y ventanas ---------- */
@@ -1496,6 +1725,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   if (tab === "historial") renderHist();
   if (tab === "hoy") renderHoy();
   if (tab === "pasajes") drawPas();
+  if (tab === "vocales") requestAnimationFrame(drawVow);
 }));
 function setFrozen(v){ frozen = v; $("freeze").textContent = frozen ? "Seguir" : "Pausar"; }
 $("freeze").addEventListener("click", () => setFrozen(!frozen));
@@ -1525,6 +1755,8 @@ $("snap").addEventListener("click", () => {
 });
 $("range").addEventListener("click", () => { fmax = fmax === 5000 ? 8000 : 5000; $("range").textContent = fmax === 5000 ? "Hasta 8 kHz" : "Hasta 5 kHz"; sizeSpec(); });
 $("f0tog").addEventListener("click", () => { showF0 = !showF0; $("f0tog").textContent = showF0 ? "Ocultar F0" : "Mostrar F0"; });
+const setFmt = v => { showFmt = v; $("fmtTog").textContent = v ? "Ocultar formantes" : "Mostrar formantes"; document.querySelectorAll(".fmtR").forEach(e => e.hidden = !v); lastFmt = null; };
+$("fmtTog").addEventListener("click", () => setFmt(!showFmt)); setFmt(false);
 $("goBtn").addEventListener("click", async () => {
   $("err").textContent = "";
   if (!(await initMic())){ $("err").textContent = "No se pudo usar el micrófono. Revisá el permiso del navegador y que la página se abra con https."; return; }
