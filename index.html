@@ -230,7 +230,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         <div class="row" style="margin-top:10px"><button class="b" id="cpWav">Descargar grabación (WAV)</button></div>
         <p class="note" id="cpWavNote" style="margin-top:6px">Es el mismo tramo que analizó la app, para comparar con Praat. El archivo queda sólo en este dispositivo.</p>
       </div>
-      <p class="note">El cálculo reproduce el CPPS de Praat con su configuración estándar (diferencia menor a 0,3 dB en las pruebas). Igual, el valor depende del micrófono, la sala y la tarea: usalo para seguir la evolución con el mismo celular, no para diagnosticar.</p>
+      <p class="note">El cálculo reproduce el CPPS de Praat 6.4 con su configuración estándar. Igual, el valor depende del micrófono, la sala y la tarea: usalo para seguir la evolución con el mismo celular, no para diagnosticar.</p>
     </div>
   </section>
 
@@ -436,7 +436,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Calidad vocal (CPPS)</h3>
-    <p>Reproduce el procedimiento de Praat (PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz, recta de tendencia robusta). En las pruebas con voces sintéticas la diferencia con Praat 6.1.38 fue menor a 0,3 dB. Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
+    <p>Reproduce el procedimiento de Praat (PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz, recta de tendencia robusta). Es una traducción fiel del código fuente de Praat 6.4: en una voz real medida con Praat 6.4.27 la diferencia fue de 0,002 dB (validación en curso con más voces). Las mediciones hechas antes de diciembre de 2026 usaban un cálculo aproximado y figuran como «escala anterior». Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
     <ul>
       <li>Hillenbrand J, Houde RA. Acoustic correlates of breathy vocal quality: dysphonic voices and continuous speech. <i>J Speech Hear Res.</i> 1996;39(2):311–321.</li>
       <li>Murton O, Hillman R, Mehta D. Cepstral peak prominence values for clinical voice evaluation. <i>Am J Speech Lang Pathol.</i> 2020;29(3):1596–1607.</li>
@@ -444,6 +444,17 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <li>Delgado-Hernández J, León-Gómez NM, Izquierdo-Arteaga LM, Llanos-Fumero Y. Análisis cepstral de la voz normal y patológica en adultos españoles. Medida de la prominencia del pico cepstral suavizado en vocales sostenidas versus habla conectada. <i>Acta Otorrinolaringol Esp.</i> 2018;69(3):134–140.</li>
       <li>Boersma P, Weenink D. Praat: doing phonetics by computer. www.praat.org</li>
     </ul>
+
+    <h3>Archivos de grabación (WAV)</h3>
+    <p>En Calidad, «Descargar grabación» guarda el mismo tramo que analizó la app. El nombre del archivo se arma así:</p>
+    <p style="font-family:ui-monospace,monospace;font-size:14px;background:var(--bg);padding:8px;border-radius:8px">FAR-012_vocal_20261204_214109_app17,07.wav</p>
+    <ul>
+      <li><b>FAR-012</b>: código del paciente cargado en Ajustes (SINCODIGO si no se cargó). Nunca el nombre.</li>
+      <li><b>vocal</b> o <b>frase</b>: la tarea.</li>
+      <li><b>20261204_214109</b>: fecha (año, mes, día) y hora (horas, minutos, segundos) de la grabación.</li>
+      <li><b>app17,07</b>: el CPPS que calculó la app, en dB.</li>
+    </ul>
+    <p>Para comparar con Praat: abrí el WAV, «To PowerCepstrogram» (60; 0,002; 5000; 50) y «Get CPPS» (sin restar tendencia antes de suavizar; 0,01; 0,001; 60–330 Hz; 0,05; parabólica; 0,001–0,05; recta; robusta). El archivo queda sólo en el dispositivo; si se comparte, usá siempre el código y nunca el nombre del paciente.</p>
 
     <h3>Ataque vocal</h3>
     <p>Medida acústica aproximada, no el VAT con electroglotógrafo: inicio de energía, comienzo de la periodicidad (soplo previo) y tiempo de subida (10–90 %) hasta el fin de la subida inicial. Soplado si el soplo previo supera el umbral; golpeado si la subida es más corta que el umbral. Los umbrales son ajustables y orientativos.</p>
@@ -526,76 +537,128 @@ function pitchAC(x, sr, off, len, fmin, fmax){
   return null;
 }
 
-/* CPPS replicando el procedimiento de Praat:
+/* CPPS: port fiel del procedimiento de Praat 6.4 (validado contra 6.1.38 y 6.4.27; fuente: LPC/PowerCepstrogram.cpp, PowerCepstrum.cpp,
+   fon/Sound.cpp, fon/Sampled.cpp, dwsys/NUM2.cpp):
    To PowerCepstrogram: 60, 0.002, 5000, 50
    Get CPPS: no, 0.01, 0.001, 60, 330, 0.05, Parabolic, 0.001, 0.05, Straight, Robust
-   (re-muestreo a 10 kHz, ventana gaussiana de 0,1 s, suavizado en potencia, recta de Theil-Sen).
-   CAL: corrección media medida contra Praat (parselmouth) en voces sintéticas. */
-const CPPS_CAL = 0.6;
-function resample10k(x, sr){
-  const fs = 10000, fc = 4750/sr, M = 120, h = new Float64Array(2*M + 1);
-  let sum = 0;
-  for (let i = -M; i <= M; i++){
-    const sinc = i === 0 ? 2*fc : Math.sin(2*Math.PI*fc*i)/(Math.PI*i);
-    const w = .42 - .5*Math.cos(2*Math.PI*(i + M)/(2*M)) + .08*Math.cos(4*Math.PI*(i + M)/(2*M));
-    h[i + M] = sinc*w; sum += h[i + M];
-  }
-  for (let i = 0; i < h.length; i++) h[i] /= sum;
-  const ratio = sr/fs, n = Math.floor(x.length/ratio), y = new Float64Array(n);
-  const filt = j => { let t = 0; for (let k = -M; k <= M; k++){ const idx = j + k; if (idx >= 0 && idx < x.length) t += x[idx]*h[k + M]; } return t; };
-  for (let i = 0; i < n; i++){
-    const p = i*ratio, j = Math.floor(p), f = p - j;
-    y[i] = f ? filt(j)*(1 - f) + filt(j + 1)*f : filt(j);
-  }
-  return y;
+   Re-muestreo a 10 kHz como Sound_resample (filtro por FFT + sinc de profundidad 50), tramas como
+   Sampled_shortTermAnalysis, ventana gaussiana de Praat, suavizado con promedio de la curva interpolada
+   (Sampled_getMean) y recta de Theil incompleta. Sin corrección empírica. */
+const CPPS_CAL = 0;
+function sincInterp(y, x, depth){ // NUM_interpolate_sinc, y indexado desde 1 (y[0] sin uso)
+  const n = y.length - 1, ml = Math.floor(x), mr = ml + 1;
+  if (x < 1) return y[1]; if (x > n) return y[n]; if (x === ml) return y[ml];
+  depth = Math.min(depth, mr - 1, n - ml);
+  if (depth <= 0) return y[Math.floor(x + .5)];
+  if (depth === 1) return y[ml] + (x - ml)*(y[mr] - y[ml]);
+  if (depth === 2){ const yl = y[ml], yr = y[mr], dyl = .5*(yr - y[ml-1]), dyr = .5*(y[mr+1] - yl), fil = x - ml, fir = mr - x; return yl*fir + yr*fil - fil*fir*(.5*(dyr - dyl) + (fil - .5)*(dyl + dyr - 2*(yr - yl))); }
+  const left = mr - depth, right = ml + depth; let r = 0;
+  let a = Math.PI*(x - ml), hs = .5*Math.sin(a), aa = a/(x - left + 1), daa = Math.PI/(x - left + 1);
+  for (let ix = ml; ix >= left; ix--){ r += y[ix]*hs/a*(1 + Math.cos(aa)); a += Math.PI; aa += daa; hs = -hs; }
+  a = Math.PI*(mr - x); hs = .5*Math.sin(a); aa = a/(right - x + 1); daa = Math.PI/(right - x + 1);
+  for (let ix = mr; ix <= right; ix++){ r += y[ix]*hs/a*(1 + Math.cos(aa)); a += Math.PI; aa += daa; hs = -hs; }
+  return r;
 }
-function theilSen(xs, ys){
-  const n = xs.length, h = n >> 1, sl = new Float64Array(h);
-  for (let i = 0; i < h; i++) sl[i] = (ys[i + h] - ys[i])/(xs[i + h] - xs[i]);
-  sl.sort(); const b = sl[h >> 1];
+function resamplePraat(x, sr, fsNew){ // Sound_resample(me, fsNew, 50); devuelve {y (desde 1), x1, dx}
+  const nx = x.length, dx = 1/sr, x1 = .5*dx, xmax = nx*dx, up = fsNew*dx;
+  let src = new Float64Array(nx + 1); for (let i = 0; i < nx; i++) src[i + 1] = x[i];
+  if (up < 1){
+    const pad = 1000; let nfft = 1; while (nfft < nx + 2*pad) nfft *= 2;
+    const re = new Float64Array(nfft), im = new Float64Array(nfft);
+    for (let i = 0; i < nx; i++) re[pad + i] = x[i];
+    fft(re, im);
+    const L = Math.floor(up*nfft); // índices empaquetados (1-based) >= L se anulan; [2] = Nyquist
+    for (let k = 1; k < nfft/2; k++){
+      const zr = 2*k + 1 >= L, zi = 2*k + 2 >= L;
+      if (zr){ re[k] = 0; re[nfft - k] = 0; }
+      if (zi){ im[k] = 0; im[nfft - k] = 0; }
+    }
+    re[nfft/2] = 0; im[nfft/2] = 0;
+    for (let i = 0; i < nfft; i++) im[i] = -im[i];
+    fft(re, im);
+    for (let i = 0; i < nx; i++) src[i + 1] = re[pad + i]/nfft;
+  }
+  const N = Math.round(xmax*fsNew), dxn = 1/fsNew, x1n = .5*(xmax - (N - 1)/fsNew), y = new Float64Array(N + 1);
+  for (let i = 1; i <= N; i++){ const t = x1n + (i - 1)*dxn; y[i] = sincInterp(src, (t - x1)/dx + 1, 50); }
+  return {y, x1: x1n, dx: dxn, xmax};
+}
+function sampledMean(get, n, x1, dx, dmin, dmax, xmin, xmax){ // Sampled_getMean(..., interpolate = true); get(i) 1-based
+  if (xmin < dmin) xmin = dmin; if (xmax > dmax) xmax = dmax; if (xmax <= xmin) return NaN;
+  const imr = 1 + Math.ceil((xmin - x1)/dx), iMr = 1 + Math.floor((xmax - x1)/dx);
+  const imin = imr < 1 ? 1 : imr, imax = iMr > n ? n : iMr; if (imin > imax) return NaN;
+  let sum = 0, rng = 0;
+  for (let i = imin; i <= imax; i++){ sum += get(i); rng += 1; }
+  const leftEdge = x1 - .5*dx, rightEdge = leftEdge + n*dx;
+  if (xmin > leftEdge){
+    let ph = (x1 + (imin - 1)*dx - xmin)/dx; const rv = get(imin), lv = imin - 1 >= 1 ? get(imin - 1) : NaN;
+    rng -= .5; sum -= .5*rv;
+    if (!isNaN(lv)){ rng += ph; sum += ph*(rv + .5*ph*(lv - rv)); } else { if (ph > .5) ph = .5; rng += ph; sum += ph*rv; }
+  }
+  if (xmax < rightEdge){
+    let ph = (xmax - (x1 + (imax - 1)*dx))/dx; const lv = get(imax), rv = imax + 1 <= n ? get(imax + 1) : NaN;
+    rng -= .5; sum -= .5*lv;
+    if (!isNaN(rv)){ rng += ph; sum += ph*(lv + .5*ph*(rv - lv)); } else { if (ph > .5) ph = .5; rng += ph; sum += ph*lv; }
+  }
+  return rng <= 0 ? NaN : sum/rng;
+}
+function quantile(v, q){ const n = v.length, place = q*n + .5, left = Math.floor(place); if (left < 1) return v[0]; if (left >= n) return v[n - 1]; return v[left - 1] + (place - left)*(v[left] - v[left - 1]); }
+function theilSen(xs, ys){ // NUMlineFit_theil, método incompleto
+  const n = xs.length, nc = n >> 1, n2 = n % 2 ? nc + 1 : nc, m = new Float64Array(nc);
+  for (let i = 0; i < nc; i++) m[i] = (ys[n2 + i] - ys[i])/(xs[n2 + i] - xs[i]);
+  m.sort(); const b = quantile(m, .5);
   const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = ys[i] - b*xs[i];
-  r.sort(); return [r[n >> 1], b];
+  r.sort(); return [quantile(r, .5), b];
 }
 function cpps(x, sr){
-  const fs = 10000, y = resample10k(x, sr);
-  const a = Math.exp(-2*Math.PI*50/fs);
-  for (let i = y.length - 1; i > 0; i--) y[i] -= a*y[i-1];
-  const n = 1000, hop = 20, NF = 1024, half = NF/2 + 1;
+  const fs = 10000, pitchFloor = 60, dt = .002;
+  const winDur0 = 2*3/pitchFloor, dur = x.length/sr;
+  if (dur < winDur0 + 10*dt) return null;
+  const R = resamplePraat(x, sr, fs), y = R.y, ny = y.length - 1;
+  const pe = Math.exp(-2*Math.PI*50*R.dx);
+  for (let i = ny; i >= 2; i--) y[i] -= pe*y[i-1];
+  const winDur = winDur0, nF = Math.floor((dur - winDur)/dt) + 1, t1 = .5*dur - .5*nF*dt + .5*dt;
+  const n = Math.round(winDur*fs); let NF = 2; while (NF < n) NF *= 2;
+  const nq = NF/2 + 1, qmax = .5*NF/fs, dq = 1/fs; // como Praat 6.4
   const w = new Float64Array(n), edge = Math.exp(-12), imid = .5*(n + 1);
-  for (let i = 1; i <= n; i++){ const ph = (i - imid)/n; w[i-1] = (Math.exp(-48*ph*ph) - edge)/(1 - edge); }
-  const frames = [];
-  const re = new Float64Array(NF), im = new Float64Array(NF);
-  for (let s = 0; s + n <= y.length; s += hop){
+  for (let i = 1; i <= n; i++) w[i-1] = (Math.exp(-48*(i - imid)*(i - imid)/(n + 1)/(n + 1)) - edge)/(1 - edge);
+  const Z = []; for (let q = 0; q < nq; q++) Z.push(new Float64Array(nF));
+  const re = new Float64Array(NF), im = new Float64Array(NF), fr = new Float64Array(n);
+  for (let f = 0; f < nF; f++){
+    const t = t1 + f*dt, idx = Math.floor((t - winDur/2 - R.x1)/R.dx + 1 + .5);
+    let mean = 0; for (let i = 0; i < n; i++){ const j = idx + i; fr[i] = j >= 1 && j <= ny ? y[j] : 0; mean += fr[i]; }
+    mean /= n;
     re.fill(0); im.fill(0);
-    for (let i = 0; i < n; i++) re[i] = y[s + i]*w[i];
+    for (let i = 0; i < n; i++) re[i] = (fr[i] - mean)*w[i];
     fft(re, im);
-    for (let i = 0; i < NF; i++){ re[i] = Math.log(re[i]*re[i] + im[i]*im[i] + 1e-300); im[i] = 0; }
+    for (let k = 0; k < NF; k++){ re[k] = Math.log(re[k]*re[k] + im[k]*im[k] + 1e-300); im[k] = 0; }
     fft(re, im);
-    const c = new Float64Array(half);
-    for (let i = 0; i < half; i++){ const v = re[i]/NF; c[i] = v*v; }
-    frames.push(c);
+    for (let q = 0; q < nq; q++){ const v = re[q]/NF; Z[q][f] = v*v; }
   }
-  const T = frames.length; if (T < 10) return null;
-  const nt = 2, nq = 5, dq = 1/fs;
-  const q0 = Math.round(.001*fs), q1 = Math.round(.05*fs), p0 = Math.ceil(fs/330), p1 = Math.floor(fs/60);
-  const xs = new Float64Array(q1 - q0 + 1); for (let i = q0; i <= q1; i++) xs[i - q0] = i*dq;
-  const vals = [], tsm = new Float64Array(half), d = new Float64Array(half), ys = new Float64Array(q1 - q0 + 1);
-  for (let k = 0; k < T; k++){
-    tsm.fill(0);
-    for (let j = k - nt; j <= k + nt; j++){ const f = frames[Math.min(T - 1, Math.max(0, j))]; for (let i = 0; i < half; i++) tsm[i] += f[i]; }
-    for (let i = 0; i < half; i++){
-      let t = 0; for (let j = i - nq; j <= i + nq; j++) t += tsm[Math.min(half - 1, Math.max(0, j))];
-      d[i] = 10*Math.log10(t/((2*nt + 1)*(2*nq + 1)) + 1e-300);
-    }
-    for (let i = q0; i <= q1; i++) ys[i - q0] = d[i];
+  // suavizado: tiempo (0,01 s) y quefrencia (0,001 s), promediando la curva interpolada
+  const ht = .005, hq = .0005, tmp = new Float64Array(nF), col = new Float64Array(nq);
+  if (Math.floor(.01/dt) > 1) for (let q = 0; q < nq; q++){
+    const row = Z[q], get = i => row[i - 1];
+    for (let f = 0; f < nF; f++){ const xm = t1 + f*dt; tmp[f] = sampledMean(get, nF, t1, dt, 0, dur, xm - ht, xm + ht); }
+    row.set(tmp);
+  }
+  const iq0 = 1 + Math.ceil((.001 - 0)/dq), iq1 = 1 + Math.floor((.05 - 0)/dq);
+  const ip0 = 1 + Math.ceil((1/330)/dq), ip1 = 1 + Math.floor((1/60)/dq);
+  const xs = new Float64Array(iq1 - iq0 + 1); for (let i = iq0; i <= iq1; i++) xs[i - iq0] = (i - 1)*dq;
+  const ys = new Float64Array(xs.length), d = new Float64Array(nq + 1), getc = i => col[i - 1];
+  let sum = 0;
+  for (let f = 0; f < nF; f++){
+    for (let q = 0; q < nq; q++) col[q] = Z[q][f];
+    for (let i = 1; i <= nq; i++){ const xm = (i - 1)*dq; d[i] = 10*Math.log10(sampledMean(getc, nq, 0, dq, 0, qmax, xm - hq, xm + hq) + 1e-30); }
+    for (let i = iq0; i <= iq1; i++) ys[i - iq0] = d[i];
     const [a0, b] = theilSen(xs, ys);
-    let kp = p0; for (let i = p0; i <= p1; i++) if (d[i] > d[kp]) kp = i;
-    let pv = d[kp], qk = kp*dq;
-    if (kp > 0 && kp < half - 1){ const y0 = d[kp-1], y1 = d[kp], y2 = d[kp+1], den = y0 - 2*y1 + y2; if (den){ const p = .5*(y0 - y2)/den; pv = y1 - .25*(y0 - y2)*p; qk = (kp + p)*dq; } }
-    vals.push(pv - (a0 + b*qk));
+    // Praat 6.4: se resta la recta (recortando en 0 dB) y se busca el pico de la curva ya sin tendencia
+    for (let i = 1; i <= nq; i++){ const q = i === 1 ? .5*dq : (i - 1)*dq, df = d[i] - (b*q + a0); d[i] = df < 0 ? 0 : df; }
+    let kp = ip0; for (let i = ip0; i <= ip1; i++) if (d[i] > d[kp]) kp = i;
+    let pv = d[kp];
+    if (kp > 1 && kp < nq){ const dy = .5*(d[kp+1] - d[kp-1]), d2 = 2*d[kp] - d[kp-1] - d[kp+1]; if (d2 !== 0) pv = d[kp] + .5*dy*dy/d2; }
+    sum += pv;
   }
-  const mean = vals.reduce((s, v) => s + v, 0)/vals.length;
-  return {cpps: mean + CPPS_CAL, frames: T};
+  return {cpps: sum/nF + CPPS_CAL, frames: nF};
 }
 
 /* Ataque vocal: t0 = inicio de energía, tv = inicio de periodicidad,
@@ -892,7 +955,7 @@ async function measureCPPS(kind, btn){
   const mean = fs.reduce((a, b) => a + b, 0)/fs.length;
   const st = fs.map(f => 12*Math.log2(f/mean)), sd = Math.sqrt(st.reduce((a, b) => a + b*b, 0)/st.length);
   const phrase = kind === "vocal" ? "" : curPhrase();
-  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 2 && h.task === kind && (kind === "vocal" || (h.phrase || DEF_PHR[0]) === phrase));
+  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 3 && h.task === kind && (kind === "vocal" || (h.phrase || DEF_PHR[0]) === phrase));
   $("cpStatus").textContent = "";
   $("cpRes").hidden = false;
   $("cpVal").textContent = f1(r.cpps);
@@ -903,8 +966,8 @@ async function measureCPPS(kind, btn){
   const d0 = new Date(), tag = d0.toLocaleDateString("en-CA").replace(/-/g, "") + "_" + String(d0.getHours()).padStart(2, "0") + String(d0.getMinutes()).padStart(2, "0") + String(d0.getSeconds()).padStart(2, "0");
   const fname = `${cfg.code || "SINCODIGO"}_${kind}_${tag}_app${r.cpps.toFixed(2).replace(".", ",")}.wav`;
   lastTake = {x: cut, name: fname};
-  $("cpWavNote").textContent = "Es el mismo tramo que analizó la app, para comparar con Praat. Se guarda como " + fname + ". El archivo queda sólo en este dispositivo.";
-  addHist({type: "cpps", v: 2, task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2), file: fname, phrase});
+  $("cpWavNote").textContent = "Es el mismo tramo que analizó la app, para comparar con Praat. Se guarda como " + fname + " (código del paciente, tarea, fecha y hora, y el CPPS de la app). El archivo queda sólo en este dispositivo. Más detalles en «Para el terapeuta».";
+  addHist({type: "cpps", v: 3, task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2), file: fname, phrase});
   drawSpecgram($("cpSg"), cut, 1024, Math.round(sr*.01), 5000);
 }
 let lastTake = null;
@@ -968,7 +1031,7 @@ $("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
 /* ---------- historial ---------- */
 const fmtDate = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
 function describe(h){
-  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.task !== "vocal" && h.phrase ? " · «" + h.phrase.slice(0, 30) + (h.phrase.length > 30 ? "…" : "") + "»" : "") + (h.v === 2 ? "" : " (escala anterior)")];
+  if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.task !== "vocal" && h.phrase ? " · «" + h.phrase.slice(0, 30) + (h.phrase.length > 30 ? "…" : "") + "»" : "") + (h.v === 3 ? "" : " (escala anterior)")];
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
   if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? " · ↑" + (h.nU || "—") + " ↓" + (h.nD || "—") + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
@@ -979,7 +1042,7 @@ function renderHist(){
   $("hBody").innerHTML = hist.slice(-40).reverse().map(h => { const [a, b] = describe(h); return `<tr><td>${fmtDate(h.date)}</td><td>${a}</td><td>${b}</td></tr>`; }).join("") || `<tr><td colspan="3">Todavía no hay registros.</td></tr>`;
   const [g, W, H] = fitCanvas($("hPlot"));
   const css = getComputedStyle(document.body), soft = cssColor("--soft");
-  const pts = hist.filter(h => h.type === "cpps" && h.v === 2);
+  const pts = hist.filter(h => h.type === "cpps" && h.v === 3);
   g.fillStyle = soft; g.font = "12px 'Red Hat Text', sans-serif";
   if (pts.length < 2){ g.textAlign = "center"; g.fillText("Hacen falta al menos dos mediciones de CPPS.", W/2, H/2); return; }
   const lo = Math.floor(Math.min(...pts.map(p => p.cpps)) - 1), hi = Math.ceil(Math.max(...pts.map(p => p.cpps)) + 1);
