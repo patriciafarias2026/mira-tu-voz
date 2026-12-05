@@ -86,7 +86,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 .week div{display:grid;gap:4px;justify-items:center}
 .wbar{display:flex;align-items:flex-end;width:100%;max-width:34px;height:64px;border-radius:8px;background:light-dark(#eef2f8,#0c1532);overflow:hidden}
 .wbar i{display:block;width:100%;background:var(--mag)}
-.perow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.perow .chk{flex:1 1 0;min-width:0}.chk input[type=checkbox]{flex:0 0 auto}.perow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .chk{display:flex!important;align-items:center;gap:8px;font-weight:500!important;margin:0!important;min-height:36px}
 .chk input{width:20px;height:20px;accent-color:var(--mag)}
 .tg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);white-space:nowrap}
@@ -144,16 +144,15 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <p class="note" id="hoyDate" style="margin:0"></p>
       <h2>Mi plan de hoy</h2>
       <div class="foco" hidden></div>
-      <div class="res"><span class="big" id="hoyCount">—</span><span>ejercicios cumplidos</span></div>
-      <div class="pbar"><i id="hoyBar"></i></div>
-      <p class="note" id="hoyStreak" style="margin-top:8px"></p>
+      <div class="res" id="hoyRes"><span class="big" id="hoyCount">—</span><span>ejercicios cumplidos</span></div>
+      <div class="pbar" id="hoyPbar"><i id="hoyBar"></i></div>
       <div id="hoyList" class="items"></div>
     </div>
     <div class="panel">
       <h2>Últimos 7 días</h2>
       <div class="week" id="hoyWeek"></div>
       <div class="row" style="margin-top:14px"><button class="b" id="hoyEdit">Editar plan (fono)</button></div>
-      <p class="note" style="margin-top:8px">Los ejercicios medidos se tildan solos al hacerlos en su pestaña.</p>
+      <p class="note" style="margin-top:8px">Los ejercicios con medición se marcan como hechos solos cuando los hacés en su pestaña.</p>
     </div>
   </section>
 
@@ -357,8 +356,8 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <div class="over" id="startOv">
   <div class="card">
     <h2>Mirá tu Voz</h2>
-    <p>Tu voz, a la vista. Análisis acústico en el celular: espectrograma, ataques, CPPS y tiempos. Para usar con la indicación de tu fonoaudiólogo/a.</p>
-    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 10 cm de la boca y apenas al costado (no de frente, para que el aire no golpee el micrófono). Mantené siempre la misma distancia. Al empezar se mide el silencio: quedate callado/a un momento.</p>
+    <p>Tu voz, a la vista: los ejercicios de tu plan y mediciones acústicas en el celular. Para usar con la indicación de tu fonoaudiólogo/a.</p>
+    <p class="note">Usá siempre el mismo celular, en un lugar silencioso, a unos 10 cm, en diagonal y al costado de la boca (no de frente, para que el aire no golpee el micrófono). Mantené siempre la misma distancia. Al empezar se mide el silencio: quedate callado/a un momento.</p>
     <figure class="pos"><svg viewBox="0 0 300 170" role="img" aria-label="Vista desde arriba: el celular a 10 cm de la boca, en diagonal, al costado; el aire sale hacia adelante sin pegarle al micrófono">
 <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94ad"/></marker></defs>
 <ellipse cx="80" cy="96" rx="52" ry="44" fill="#f2d9c7" stroke="#0b1f4b" stroke-width="2"/>
@@ -535,13 +534,29 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <tr style="box-shadow:inset 4px 0 0 #0c8599"><td style="padding-left:10px">Foco transversal</td><td><b style="color:#0c8599">Respiratorio</b> · apoyo o coordinación respiratoria; también postura o mínimo esfuerzo<br><i>Segundo foco simultáneo</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #c2255c"><td style="padding-left:10px">Habla espontánea</td><td><b style="color:#c2255c">Participación</b> · la técnica trabajada, de cualquier subsistema, en el habla espontánea<br><i>Autoevaluación (esfuerzo 0–10) y retroalimentación aumentada (CPPS)</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #868e96"><td style="padding-left:10px">CPPS, s/e</td><td><b style="color:#868e96">Mediciones de resultado (no son herramientas de la taxonomía)<br><i>Autoevaluación</i></b></td></tr>
-      <tr style="box-shadow:inset 4px 0 0 #adb5bd"><td style="padding-left:10px">Plan, metas y racha</td><td><b style="color:#adb5bd">—<br><i>Programa domiciliario y práctica deliberada (dosis)</i></b></td></tr>
+      <tr style="box-shadow:inset 4px 0 0 #adb5bd"><td style="padding-left:10px">Plan, metas y registro de la práctica</td><td><b style="color:#adb5bd">—<br><i>Programa domiciliario y práctica deliberada (dosis)</i></b></td></tr>
     </table>
     <p><b>Foco transversal.</b> Pedirle al paciente que atienda a dos grados de libertad a la vez (por ejemplo, el apoyo respiratorio mientras hace fonación con sorbete) vuelve la tarea más exigente (Van Stan et al., 2015). Por eso la respiración no figura como ejercicio aislado: el fono elige un foco transversal y la app lo recuerda en todas las tareas fonatorias.</p>
     <p>Casi todas las tareas son de actividad (ejecución aislada). La primera tarea de participación es el habla espontánea (ver más abajo). La taxonomía clasifica la terapia directa de la fonación; no abarca las intervenciones indirectas (pedagogía y asesoramiento), que quedan a cargo del fono.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Van Stan, J. H., Roy, N., Awan, S., Stemple, J., y Hillman, R. E. (2015). A taxonomy of voice therapy. <i>American Journal of Speech-Language Pathology, 24</i>(2), 101–125. <a href="https://doi.org/10.1044/2015_AJSLP-14-0030" target="_blank" rel="noopener">https://doi.org/10.1044/2015_AJSLP-14-0030</a> (texto completo libre: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6195037/" target="_blank" rel="noopener">PMC6195037</a>)</li>
+    </ul>
+
+    <h3>Ejercicios del plan</h3>
+    <p><b>Fonación con sorbete en agua.</b> Es un ejercicio de tracto vocal semiocluido. En un modelo computacional, la semioclusión en los labios eleva la presión supraglótica e intraglótica, reduce la amplitud de vibración y el choque entre los pliegues, y da al paciente la sensación de contrapresión y de vibración en la cara (Titze, 2006); es una simulación, no un estudio con pacientes. En un ensayo aleatorizado con grupo control simulado (35 pacientes con disfonía, 3 semanas), la terapia de resistencia en agua (tubo de 10 mm en 2 cm de agua) redujo el índice de discapacidad vocal (VHI) y los pacientes refirieron más comodidad y mejor calidad vocal percibida, sin cambios en las medidas objetivas; la vibración de labios y el sorbete en el aire mejoraron el índice de severidad de la disfonía (DSI). Además de las sesiones, se pidió practicar en casa al menos 5 minutos por día (Meerschman et al., 2019).</p>
+    <p><b>Voz resonante con /m/.</b> El tarareo es una de las formas de terapia de voz resonante: buscar un tono cómodo, sentir la vibración en el puente nasal, pasar de /m/ a /m…a/ y luego a palabras, frases y habla. Una revisión sistemática de 9 estudios (2 ensayos aleatorizados) calificó la evidencia de la terapia de voz resonante como moderada; la mayoría de los estudios fueron pequeños y sin grupo control (Yiu et al., 2017). Las consonantes nasales también son semioclusiones del tracto vocal (Titze, 2006).</p>
+    <p><b>Sirena (glissandos).</b> Titze (2006) propone glissandos repetidos a través de la semioclusión, ampliando el rango de a poco (al principio puede no pasar de una quinta). En el programa de Meerschman et al. (2019), los glissandos ascendentes y descendentes con vibración de labios, sorbete o tubo en agua formaban parte de la práctica. Los glissandos son además dos de los cuatro ejercicios de función vocal de Stemple: subir de la nota más grave a la más aguda y bajar de la más aguda a la más grave, con /o/, suave y con foco frontal. En el ensayo original, 35 mujeres jóvenes con voz normal fueron asignadas al azar a ejercicios, a un programa simulado o a un grupo control; tras 4 semanas, sólo el grupo que hizo los ejercicios aumentó el tiempo máximo de fonación y el volumen de fonación, bajó el flujo en el tono agudo y amplió el rango hacia los graves (Stemple et al., 1994). La app propone los glissandos con «u» o con vibración de labios, como semioclusión.</p>
+    <p><b>Tiempo máximo de fonación como ejercicio.</b> Los ejercicios de función vocal de Stemple son un programa domiciliario: sostener /i/ el mayor tiempo posible en una nota cómoda, los dos glissandos y sostener cinco notas con /o/, dos veces por día, mientras el paciente anota sus tiempos de fonación (Stemple et al., 1994). Una revisión sistemática de 21 estudios encontró evidencia moderada a fuerte a su favor; el TMF fue la medida de resultado más usada, con un efecto global moderado. Los autores atribuyen parte del éxito al monitoreo de la práctica: en uno de los estudios, el grupo con práctica supervisada mejoró más que el grupo sin supervisión (Angadi et al., 2019).</p>
+    <p><b>Plan y registro de la práctica.</b> En un ensayo cruzado con 13 pacientes, el apoyo con videos de los ejercicios en un reproductor portátil duplicó la frecuencia de práctica en casa y aumentó la confianza, el compromiso y la importancia que los pacientes daban a practicar. Los participantes contaban sus prácticas con un contador manual, y dos dijeron que les servía de recordatorio (van Leer y Connor, 2012). La app registra la práctica de cada día y muestra el cumplimiento de la última semana, que el fono puede revisar en la consulta.</p>
+    <h4>Referencias</h4>
+    <ul class="ref">
+      <li>Angadi, V., Croake, D., y Stemple, J. (2019). Effects of vocal function exercises: A systematic review. <i>Journal of Voice, 33</i>(1), 124.e13–124.e34. <a href="https://doi.org/10.1016/j.jvoice.2017.08.031" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2017.08.031</a></li>
+      <li>Meerschman, I., Van Lierde, K., Ketels, J., Coppieters, C., Claeys, S., y D’haeseleer, E. (2019). Effect of three semi-occluded vocal tract therapy programmes on the phonation of patients with dysphonia: Lip trill, water-resistance therapy and straw phonation. <i>International Journal of Language &amp; Communication Disorders, 54</i>(1), 50–61. <a href="https://doi.org/10.1111/1460-6984.12431" target="_blank" rel="noopener">https://doi.org/10.1111/1460-6984.12431</a></li>
+      <li>Stemple, J. C., Lee, L., D’Amico, B., y Pickup, B. (1994). Efficacy of vocal function exercises as a method of improving voice production. <i>Journal of Voice, 8</i>(3), 271–278. <a href="https://doi.org/10.1016/S0892-1997(05)80299-1" target="_blank" rel="noopener">https://doi.org/10.1016/S0892-1997(05)80299-1</a></li>
+      <li>Titze, I. R. (2006). Voice training and therapy with a semi-occluded vocal tract: Rationale and scientific underpinnings. <i>Journal of Speech, Language, and Hearing Research, 49</i>(2), 448–459. <a href="https://doi.org/10.1044/1092-4388(2006/035)" target="_blank" rel="noopener">https://doi.org/10.1044/1092-4388(2006/035)</a></li>
+      <li>van Leer, E., y Connor, N. P. (2012). Use of portable digital media players increases patient motivation and practice in voice therapy. <i>Journal of Voice, 26</i>(4), 447–453. <a href="https://doi.org/10.1016/j.jvoice.2011.05.006" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2011.05.006</a></li>
+      <li>Yiu, E. M.-L., Lo, M. C. M., y Barrett, E. A. (2017). A systematic review of resonant voice therapy. <i>International Journal of Speech-Language Pathology, 19</i>(1), 17–29. <a href="https://doi.org/10.1080/17549507.2016.1226953" target="_blank" rel="noopener">https://doi.org/10.1080/17549507.2016.1226953</a></li>
     </ul>
 
     <h3>Grabación</h3>
@@ -613,9 +628,11 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 
     <h3>Tiempos (TMF y s/e)</h3>
     <p>El cociente s/z se propuso como indicador de patología laríngea: cerca de 1,0 en voces normales y mayor de 1,4 en la mayoría de los casos con nódulos o pólipos (Eckel y Boone, 1981). En español el cociente se toma con /s/ frente a una vocal sostenida (/e/ o /a/), porque la /z/ sonora del inglés no existe en nuestro idioma.</p>
+    <p>El TMF es una medida muy confiable: un solo intento ya es una buena aproximación y el promedio de varios la mejora; la variación entre días es mayor que entre intentos, por eso conviene mirar la tendencia de varios días. Los pacientes con disfonía tuvieron en promedio 6,6 s menos que los controles, pero todavía no se demostró que el TMF cambie de manera consistente después de la terapia (Speyer et al., 2010). Por eso la app muestra el mejor intento del día y compara al paciente consigo mismo.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Eckel, F. C., y Boone, D. R. (1981). The s/z ratio as an indicator of laryngeal pathology. <i>Journal of Speech and Hearing Disorders, 46</i>(2), 147–149. <a href="https://doi.org/10.1044/jshd.4602.147" target="_blank" rel="noopener">https://doi.org/10.1044/jshd.4602.147</a></li>
+      <li>Speyer, R., Bogaardt, H. C. A., Passos, V. L., Roodenburg, N. P. H. D., Zumach, A., Heijnen, M. A. M., Baijens, L. W. J., Fleskens, S. J. H. M., y Brunings, J. W. (2010). Maximum phonation time: Variability and reliability. <i>Journal of Voice, 24</i>(3), 281–284. <a href="https://doi.org/10.1016/j.jvoice.2008.10.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2008.10.004</a></li>
     </ul>
 
     <h3>Pasajes</h3>
@@ -640,7 +657,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <p>Es una tarea de participación: el paciente habla 20, 30, 45 o 60 segundos (lo elige el fono) a partir de una consigna breve, usando la voz que se trabajó en sesión. Se inspira en la terapia de entrenamiento conversacional (<i>conversation training therapy</i>, CTT), que deja de lado la jerarquía tradicional (sonidos aislados, palabras, frases y recién al final conversación) y usa la conversación guiada por el paciente como único estímulo desde la primera sesión (Gartner-Schmidt et al., 2016). En un estudio con controles históricos apareados, el índice de discapacidad vocal (VHI-10) mejoró desde la primera sesión, con mejoras acústicas, aerodinámicas y perceptuales sobre todo en el habla conectada (Gillespie et al., 2019). La app no reemplaza la CTT, que se hace con el terapeuta: ofrece un espacio para practicar y registrar el habla espontánea en casa.</p>
     <ul>
       <li><b>Consigna</b>: el objetivo es un párrafo corto sobre algo sencillo, no un relato largo. El fono elige entre las consignas de la app, que cambian cada día («Contá qué desayunaste hoy», «Describí tu cocina»); el tema libre, limitado a algo sencillo del día; o una consigna propia. En la CTT se busca que el tema lo proponga el paciente, y el fono sugiere temas sólo si hace falta (Gartner-Schmidt et al., 2016).</li>
-      <li><b>Contraste con la voz de antes</b> (opcional): antes de la toma con la voz nueva, el paciente graba 15 s con la voz de antes, suave y corta, y ve los dos CPPS y los dos esfuerzos. Es la práctica negativa de la CTT: producir a propósito la voz habitual y la nueva en la conversación para diferenciarlas por cómo suenan y cómo se sienten (Gartner-Schmidt et al., 2016). El paso se puede saltear.</li>
+      <li><b>Contraste con la voz de antes</b> (opcional): antes de la toma con la voz nueva, el paciente graba 15 s con la voz de antes, suave y corta, y ve los dos CPPS y los dos esfuerzos. Es la práctica negativa de la CTT: producir a propósito la voz habitual y la nueva en la conversación para diferenciarlas por cómo suenan y cómo se sienten (Gartner-Schmidt et al., 2016). El paso se puede saltear. Van Leer y Connor (2012) también sugieren que, si la voz nueva le suena poco natural al paciente, puede servirle verse produciendo la voz habitual y la nueva.</li>
       <li><b>Atención y seguridad</b>: antes de grabar con la voz nueva, la app le recuerda que no se corten las vocales, que la voz no salga aireada ni raspada y que no sienta tensión. Si aparece alguno, frena y vuelve a la voz nueva; si siente picazón, raspado o dolor, para. Gartner-Schmidt et al. (2016) también desaconsejan producir una voz acompañada de cosquilleo, raspado, constricción o dolor. Después de cada toma, el paciente marca cuáles notó; quedan en el historial y en el CSV.</li>
       <li><b>CPPS</b>: el mismo cálculo que en Calidad, aplicado a toda la toma en tramos de 6 s y promediado según la cantidad de cuadros de cada tramo, para que el celular no se trabe. Difiere en décimas de dB del CPPS de la toma entera en Praat. Como la toma incluye pausas, el valor no se compara con el de la vocal ni con el de la frase: sólo con otras tomas de habla espontánea del mismo paciente.</li>
       <li><b>Esfuerzo</b>: el paciente marca de 0 a 10 cuánto esfuerzo le costó hablar. Gillespie et al. (2019) también registraron el esfuerzo vocal entre sus medidas de resultado.</li>
@@ -1314,7 +1331,7 @@ function histText(){
   if (planItems().length){
     lines.push("Plan de ejercicios – cumplimiento últimos 7 días:");
     for (let k = 6; k >= 0; k--){ const dd = dateOff(k), s = dayStatus(dd); lines.push(`${fmtDate(dd)} · ${s.done}/${s.total} (${Math.round(s.pct*100)} %)`); }
-    lines.push(`Racha actual: ${streak()} días`, "");
+    lines.push(`Días con el plan completo: ${[0,1,2,3,4,5,6].filter(k => dayStatus(dateOff(k)).pct >= 1).length} de 7`, "");
   }
   for (const h of hist.slice(-60)){ const [a, b] = describe(h); lines.push(`${fmtDate(h.date)} · ${a}: ${b}`); }
   return lines.join("\n");
@@ -1341,11 +1358,11 @@ const CATALOG = [
   {id: "atk", sub: "fv", tool: "Contacto glótico", tool2: "Coordinación respiratoria", est: "Retroalimentación aumentada", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
   {id: "tmf", sub: "fv", tool: "Contacto glótico", tool2: "Apoyo respiratorio", est: "Práctica deliberada", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/e, sostené «a» todo lo que puedas, sin forzar."},
   {id: "cpps", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
-  {id: "pas", sub: "fv", tool: "Modificación del tono", est: "Retroalimentación aumentada", kind: "auto", tab: "pasajes", name: "Glissandos en el pasaje", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
+  {id: "pas", sub: "fv", tool: "Modificación del tono", est: "Retroalimentación aumentada", kind: "auto", tab: "pasajes", name: "Pasajes (glissandos medidos)", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
   {id: "sz", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "tiempos", name: "Cociente s/e", unit: "medición", def: 1, info: "En TMF y s/e, medí /s/ y después la vocal."},
   {id: "sovt", sub: "so", tool: "Discriminación", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas. El reloj avanza mientras haya sonido."},
   {id: "hum", sub: "so", tool: "Discriminación", tool2: "Función vocal", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a». El reloj avanza mientras haya sonido."},
-  {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Glissandos (sirena)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
+  {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Sirena (glissandos)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
   {id: "hab", sub: "par", tool: "Habla espontánea con la técnica trabajada", est: "Autoevaluación (esfuerzo 0–10)", kind: "hab", name: "Habla espontánea", unit: "tomas", def: 1, info: "Respondé una consigna hablando con tu voz trabajada; la app mide el CPPS y vos anotás el esfuerzo."},
   {id: "mas", sub: "me", tool: "Modificación del cuello", tool2: "Nocicepción", est: "Autoevaluación", kind: "timer", voiced: false, name: "Automasaje laríngeo", unit: "min", def: 8, info: "Las maniobras que te enseñó tu fono, con medición antes y después."}
 ];
@@ -1372,8 +1389,8 @@ const FOCOS = [
   {id: "esf", name: "Mínimo esfuerzo", txt: "Recordá producir la voz con el mínimo esfuerzo, sin apretar la garganta."},
   {id: "propio", name: "Texto propio", txt: ""}
 ];
-const DEF_FOCO = {on: true, id: "apoyo", txt: FOCOS[0].txt};
-const DEF_PLAN = {items: [{id: "atk", target: 10}, {id: "tmf", target: 3}, {id: "sovt", target: 3}, {id: "hum", target: 2}], custom: [], time: "19:00"};
+const DEF_FOCO = {on: false, id: "apoyo", txt: FOCOS[0].txt};
+const DEF_PLAN = {items: [], custom: [], time: "19:00"};
 let plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN));
 function fixPlan(pl){ pl.items = (pl.items || []).filter(x => CATALOG.some(c => c.id === x.id)); pl.custom = pl.custom || []; if (!pl.foco || typeof pl.foco !== "object") pl.foco = Object.assign({}, DEF_FOCO); if (!pl.hab || typeof pl.hab !== "object") pl.hab = Object.assign({}, DEF_HAB); return pl; }
 fixPlan(plan);
@@ -1403,21 +1420,15 @@ function dayStatus(d){
   return {done, total: its.length, pct: done/its.length};
 }
 function dateOff(n){ const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString("en-CA"); }
-function streak(){
-  let n = 0, i = dayStatus(today()).pct >= 1 ? 0 : 1;
-  while (i < 400 && dayStatus(dateOff(i)).pct >= 1){ n++; i++; }
-  return n;
-}
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s % 60).padStart(2, "0"); };
-const DIAS = ["D","L","M","M","J","V","S"];
+const DIAS = ["D","L","M","Mi","J","V","S"];
 function renderHoy(){
   renderFoco();
   const its = planItems(), d = today(), st = dayStatus(d);
   const now = new Date();
   const ds = now.toLocaleDateString("es-AR", {weekday: "long", day: "numeric", month: "long"}); $("hoyDate").textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
   $("hoyCount").textContent = its.length ? `${st.done} de ${st.total}` : "—";
-  $("hoyBar").style.width = (st.pct*100) + "%";
-  const sk = streak(); $("hoyStreak").textContent = sk ? `Racha: ${sk} ${sk === 1 ? "día" : "días"} seguidos cumplidos` : "Completá el plan de hoy para empezar una racha.";
+  $("hoyBar").style.width = (st.pct*100) + "%"; $("hoyRes").hidden = $("hoyPbar").hidden = !its.length;
   $("hoyList").innerHTML = its.length ? its.map(it => {
     const v = itemValue(it, d), ok = v >= it.target - 1e-9, pct = Math.min(100, v/it.target*100);
     const det = it.kind === "timer" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
@@ -1645,7 +1656,8 @@ $("habClose").addEventListener("click", () => { if (busy) cancel(); $("habOv").h
 function renderEditor(){
   const row = c => {
     const it = plan.items.find(x => x.id === c.id);
-    const tag = `${esc(c.tool)}${c.tool2 ? " · también: " + esc(c.tool2) : ""} · ${esc(c.est)}`;
+    const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
+    const tag = c.sub === "med" ? esc(c.est) : `${esc(c.tool)}${c.tool2 ? " · también: " + esc(lc(c.tool2)) : ""} · ${esc(c.est)}`;
     return `<div class="perow"><label class="chk"><input type="checkbox" data-id="${c.id}"${it ? " checked" : ""}> ${esc(c.name)}</label><span class="tg"><input type="number" min="1" max="60" step="1" data-t="${c.id}" value="${it ? it.target : c.def}" aria-label="Meta para ${esc(c.name)}"> ${esc(c.unit)}</span><span class="taxtag">${tag}</span></div>`;
   };
   $("peList").innerHTML = SUBS.map(g => {
