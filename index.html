@@ -116,6 +116,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 </head>
 <body>
 <style>.foot{text-align:center;margin:18px 0 8px}.lnk{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px}</style>
+<style>.th ul{padding-left:18px;margin:6px 0 10px}.th li{font-size:14px;line-height:1.4;margin:4px 0}.th h3{margin:16px 0 4px}.th p{font-size:15px}</style>
 <header>
   <div class="top">
     <h1>Mirá tu Voz</h1>
@@ -127,7 +128,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
     <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
     <button role="tab" data-t="pasajes" aria-selected="false">Pasajes</button>
-    <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/z</button>
+    <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/e</button>
     <button role="tab" data-t="historial" aria-selected="false">Historial</button>
   </nav>
 </header>
@@ -210,7 +211,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
 <path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
 <text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
-<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
+<g transform="translate(200,30) rotate(41)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
 <path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
 <text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
 <text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
@@ -236,12 +237,16 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
   <section id="t-pasajes" hidden>
     <div class="panel">
       <h2>Pasajes</h2>
-      <p>Grabá un glissando o una escala, ida y vuelta, y compará cómo pasa la voz con distintos sonidos.</p>
+      <p>Grabá un glissando o una escala, ida y vuelta, y compará cómo pasa la voz con distintos sonidos. Si no alcanza el aire, hacé la subida, respirá y grabá la bajada en otra toma: la app las une.</p>
       <div class="pcfg">
-        <label>Desde <select id="pFrom"></select></label>
-        <label>Hasta <select id="pTo"></select></label>
-        <label>Pasaje <select id="pM1"></select></label>
+        <label>Mostrar desde <select id="pFrom"></select></label>
+        <label>Mostrar hasta <select id="pTo"></select></label>
+        <label>Tu marca de pasaje <select id="pM1"></select></label>
         <label>2.º pasaje <select id="pM2"></select></label>
+      </div>
+      <div class="chips" id="pVoz" role="radiogroup" aria-label="Voz">
+        <button class="chip2" data-v="f" aria-checked="true">Voz femenina</button>
+        <button class="chip2" data-v="m" aria-checked="false">Voz masculina</button>
       </div>
       <div class="chips" id="pSnd" role="radiogroup" aria-label="Sonido">
         <button class="chip2" data-s="labios" aria-checked="true">Vibración de labios</button>
@@ -255,17 +260,18 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <h3 class="ch">Altura (F0) en notas</h3>
       <canvas class="chart" id="pF0"></canvas>
       <div class="legend" id="pLeg"></div>
+      <p class="note">Naranja: <b>zona clave Mi4–Fa4</b>, donde la mayoría tiene que acomodar la voz. Gris: zona promedio de transición M1/M2 en glissandos según la voz, entre el cambio al bajar y al subir (Roubeau y col., 2009). Franja del color de cada vocal: zona estimada donde el 2.º armónico cruza el primer formante (cruce H2/F1, Bozeman), según la vocal y si la voz es femenina o masculina. La app analiza todo el glissando; «Mostrar desde/hasta» sólo cambia lo que se ve.</p>
     </div>
     <div class="panel" id="pResP" hidden>
       <h2>Qué pasó en el pasaje</h2>
       <div id="pSum"></div>
-      <h3 class="ch">H1–H2 por nota <span class="note">(sube cuando la voz se aliviana)</span></h3>
+      <h3 class="ch">H1–H2 por nota <span class="note">(línea llena: subida · punteada: bajada)</span></h3>
       <canvas class="chart sm" id="pH12"></canvas>
-      <p class="note">Ojo: en /u/ e /i/ el primer formante (~300 Hz) refuerza H1 cerca de Re4–Mi4, y en /a/ el 2.º armónico cruza F1 en la zona de pasaje. Un salto de H1–H2 puede deberse a la resonancia y no sólo a un cambio de mecanismo; interpretalo junto con la curva de F0 y tu escucha. Se ignoran los primeros y últimos 0,25 s de cada toma y se analiza sólo el rango elegido.</p>
+      <p class="note">Ojo: en /u/ e /i/ el primer formante (~300 Hz) refuerza H1 cerca de Re4–Mi4, y en /a/ el 2.º armónico cruza F1 en la zona de pasaje. Un salto de H1–H2 puede deberse a la resonancia y no sólo a un cambio de mecanismo; interpretalo junto con la curva de F0 y tu escucha. Por encima de la línea H1 = H2 domina el 1.er armónico, más típico de M2; por debajo domina el 2.º, más típico de M1 (Lamesch y col., 2012). Un pasaje sin salto no descarta un cambio de mecanismo: puede ocurrir sin salto si la intensidad baja (Roubeau y col., 2009). Se ignoran los primeros y últimos 0,25 s de cada toma.</p>
       <h3 class="ch">Intensidad relativa por nota</h3>
       <canvas class="chart sm" id="pInt"></canvas>
-      <div class="scroll"><table><thead><tr><th>Sonido</th><th>Salto máx.</th><th>Inestab.</th><th>Cambio H1–H2</th><th>Nota del cambio</th></tr></thead><tbody id="pTab"></tbody></table></div>
-      <p class="note" style="margin-top:8px">Salto: mayor quiebre de altura (semitonos). Inestabilidad: cuánto tiembla la curva (semitonos). Cambio H1–H2: el cambio más brusco de H1–H2 (dB por semitono), por mecanismo o resonancia. Si te equivocaste de sonido, cambialo en la tabla. Compará siempre con la misma vocal, el mismo celular y la misma distancia.</p>
+      <div class="scroll"><table><thead><tr><th>Sonido</th><th>Subida ↑</th><th>Bajada ↓</th><th>Distancia ↑↓</th><th>Cambio H1–H2</th><th>Inestab.</th></tr></thead><tbody id="pTab"></tbody></table></div>
+      <p class="note" style="margin-top:8px">Subida y bajada: salto de altura y nota donde cambia la voz en cada dirección. Distancia ↑↓: semitonos entre el cambio al subir y al bajar. Inestabilidad: cuánto tiembla la curva (semitonos). Cambio H1–H2: el cambio más brusco de H1–H2 (dB por semitono), por mecanismo o resonancia. Si te equivocaste de sonido, cambialo en la tabla. Compará siempre con la misma vocal, el mismo celular y la misma distancia.</p>
       <canvas class="sg" id="pSg"></canvas>
       <p class="legend">Espectrograma de la última toma, con la F0 en celeste.</p>
     </div>
@@ -279,14 +285,18 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <div class="row"><button class="b p" id="tmfBtn">Medir TMF</button><span class="note" id="tmfBest"></span></div>
     </div>
     <div class="panel">
-      <h2>Cociente s/z</h2>
-      <p>Sostené «sss» todo lo que puedas; después, «zzz» (sonora). Un cociente cercano a 1 es lo esperable.</p>
+      <h2>Cociente s/<span class="szv">e</span></h2>
+      <p>Sostené «sss» todo lo que puedas; después, la vocal «<span class="szv">e</span>», también todo lo que puedas. Un cociente cercano a 1 es lo esperable. En español se usa una vocal en lugar de la /z/ sonora del inglés.</p>
+      <div class="chips" id="szVow" role="radiogroup" aria-label="Vocal del cociente">
+        <button class="chip2" data-v="e" aria-checked="true">s/e</button>
+        <button class="chip2" data-v="a" aria-checked="false">s/a</button>
+      </div>
       <div class="read">
         <div><b id="sT">—</b><span>/s/ (s)</span></div>
-        <div><b id="zT">—</b><span>/z/ (s)</span></div>
-        <div><b id="szR">—</b><span>Cociente s/z</span></div>
+        <div><b id="zT">—</b><span>/<span class="szv">e</span>/ (s)</span></div>
+        <div><b id="szR">—</b><span>Cociente s/<span class="szv">e</span></span></div>
       </div>
-      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /z/</button></div>
+      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /<span class="szv">e</span>/</button></div>
       <div class="status" id="tStatus" aria-live="polite"></div>
     </div>
   </section>
@@ -308,7 +318,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. El audio no se envía a ningún lado; sólo se guarda una grabación si la descargás vos en la pestaña Calidad.</p>
     </div>
   </section>
-  <p class="foot"><button class="lnk" id="credBtn2">Créditos y licencia</button></p>
+  <p class="foot"><button class="lnk" id="thBtn">Para el terapeuta: fundamentos y bibliografía</button><br><button class="lnk" id="credBtn2">Créditos y licencia</button></p>
 </main>
 
 <div class="over" id="startOv">
@@ -327,7 +337,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <text x="232" y="114" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">aire</text>
 <path d="M142 90 L188 46" stroke="#e0115f" stroke-width="2"/>
 <text x="122" y="62" font-size="13" font-weight="700" fill="#e0115f" font-family="Red Hat Text, sans-serif">10 cm</text>
-<g transform="translate(200,30) rotate(-42)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
+<g transform="translate(200,30) rotate(41)"><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0b1f4b"/><rect x="-10" y="-17" width="20" height="32" rx="2" fill="#38d6ff"/><circle cx="0" cy="18" r="1.8" fill="#fff"/></g>
 <path d="M174 96 A30 30 0 0 0 166 76" fill="none" stroke="#0b1f4b" stroke-width="1.5"/>
 <text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
 <text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
@@ -410,7 +420,63 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
     <p class="note">© 2026 Dra. Patricia G. Farias. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: se puede usar y compartir gratis citando a la autora; no se permite venderla ni modificarla.</p>
     <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y nunca se envía a un servidor. Sólo se guarda una grabación cuando el usuario toca «Descargar grabación», y queda en su propio dispositivo.</p>
-    <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button></div>
+    <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button><button class="b" id="thBtn2">Para el terapeuta</button></div>
+  </div>
+</div>
+
+<div class="over" id="thOv" hidden>
+  <div class="card th">
+    <h2>Para el terapeuta</h2>
+    <p class="note" style="margin-top:0">Qué mide cada parte, cómo lo calcula la app y en qué trabajos se basa. Los valores dependen del celular, la distancia y la sala: sirven para seguir a un mismo paciente con el mismo equipo, no para diagnosticar.</p>
+
+    <h3>Grabación</h3>
+    <p>Micrófono a unos 10 cm, en diagonal (45°) y al costado de la boca, en una sala silenciosa, siguiendo las recomendaciones del panel de ASHA. La app desactiva la cancelación de eco, la supresión de ruido y el control automático de ganancia del navegador.</p>
+    <ul>
+      <li>Patel RR, Awan SN, Barkmeier-Kraemer J, et al. Recommended protocols for instrumental assessment of voice: American Speech-Language-Hearing Association expert panel to develop a protocol for instrumental assessment of vocal function. <i>Am J Speech Lang Pathol.</i> 2018;27(3):887–905.</li>
+    </ul>
+
+    <h3>Calidad vocal (CPPS)</h3>
+    <p>Reproduce el procedimiento de Praat (PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz, recta de tendencia robusta). En las pruebas con voces sintéticas la diferencia con Praat 6.1.38 fue menor a 0,3 dB. Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
+    <ul>
+      <li>Hillenbrand J, Houde RA. Acoustic correlates of breathy vocal quality: dysphonic voices and continuous speech. <i>J Speech Hear Res.</i> 1996;39(2):311–321.</li>
+      <li>Murton O, Hillman R, Mehta D. Cepstral peak prominence values for clinical voice evaluation. <i>Am J Speech Lang Pathol.</i> 2020;29(3):1596–1607.</li>
+      <li>Núñez-Batalla F, Cartón-Corona N, Vasile G, García-Cabo P, Fernández-Vañes L, Llorente-Pendás JL. Validación de las medidas del pico cepstral para la valoración objetiva de la disfonía en sujetos de habla hispana. <i>Acta Otorrinolaringol Esp.</i> 2019;70(4):222–228.</li>
+      <li>Delgado-Hernández J, León-Gómez NM, Izquierdo-Arteaga LM, Llanos-Fumero Y. Análisis cepstral de la voz normal y patológica en adultos españoles. Medida de la prominencia del pico cepstral suavizado en vocales sostenidas versus habla conectada. <i>Acta Otorrinolaringol Esp.</i> 2018;69(3):134–140.</li>
+      <li>Boersma P, Weenink D. Praat: doing phonetics by computer. www.praat.org</li>
+    </ul>
+
+    <h3>Ataque vocal</h3>
+    <p>Medida acústica aproximada, no el VAT con electroglotógrafo: inicio de energía, comienzo de la periodicidad (soplo previo) y tiempo de subida (10–90 %) hasta el fin de la subida inicial. Soplado si el soplo previo supera el umbral; golpeado si la subida es más corta que el umbral. Los umbrales son ajustables y orientativos.</p>
+    <ul>
+      <li>Orlikoff RF, Deliyski DD, Baken RJ, Watson BC. Validation of a glottographic measure of vocal attack. <i>J Voice.</i> 2009;23(2):164–168.</li>
+      <li>Roark RM, Watson BC, Baken RJ, Brown DJ, Thomas JM. Measures of vocal attack time for healthy young adults. <i>J Voice.</i> 2012;26(1):12–17.</li>
+    </ul>
+
+    <h3>Tiempos (TMF y s/e)</h3>
+    <p>En español el cociente se toma con /s/ frente a una vocal sostenida (/e/ o /a/), porque la /z/ sonora del inglés no existe en nuestro idioma.</p>
+    <ul>
+      <li>Eckel FC, Boone DR. The s/z ratio as an indicator of laryngeal pathology. <i>J Speech Hear Disord.</i> 1981;46(2):147–149.</li>
+    </ul>
+
+    <h3>Pasajes</h3>
+    <p>Se analiza todo el glissando, separando subida y bajada en la nota más aguda. Si el paciente no llega con el aire, puede grabarlas en dos tomas y la app las une. Para cada dirección: salto de F0 (quiebre) y cambio de H1–H2 por semitono, y la nota donde ocurren. La distancia ↑↓ es la diferencia entre la nota de cambio al subir y al bajar.</p>
+    <ul>
+      <li><b>Zona clave Mi4–Fa4 (naranja)</b>: criterio clínico. La primera transición en sopranos se ubica típicamente alrededor de Mi4–Fa4, ~340 Hz (Garnier y col., 2012).</li>
+      <li><b>Transición M1/M2 promedio (gris)</b>: en glissandos, M1→M2 a 312 Hz (Mi♭4) en mujeres y 238 Hz (Si♭3) en varones; M2→M1 a 279 Hz (Do#4) y 195 Hz (Sol3). Salto promedio: 1,5 y 2 st en mujeres; 5,5 y 4 st en varones (Roubeau y col., 2009). Un cambio de mecanismo puede ocurrir sin salto si baja la intensidad.</li>
+      <li><b>H1–H2</b>: en general domina H1 en M2 y H2 en M1, por el mayor cociente de apertura en M2 (Lamesch y col., 2012). Está influido por los formantes: en /u/ e /i/ el F1 refuerza H1 cerca de Re4–Mi4.</li>
+      <li><b>Cruce H2/F1 (franja del color de la vocal)</b>: el cambio de timbre ocurre cuando el 2.º armónico supera al primer formante, una octava por debajo del F1 de cada vocal (Bozeman). La app usa valores típicos de F1 por vocal y sexo; es una estimación, no una medición del paciente.</li>
+    </ul>
+    <ul>
+      <li>Roubeau B, Henrich N, Castellengo M. Laryngeal vibratory mechanisms: the notion of vocal register revisited. <i>J Voice.</i> 2009;23(4):425–438.</li>
+      <li>Lamesch S, Doval B, Castellengo M. Toward a more informative voice range profile: the role of laryngeal vibratory mechanisms on vowels dynamic range. <i>J Voice.</i> 2012;26(5):672.e9–672.e18.</li>
+      <li>Garnier M, Henrich N, Crevier-Buchman L, Vincent C, Smith J, Wolfe J. Glottal behavior in the high soprano range and the transition to the whistle register. <i>J Acoust Soc Am.</i> 2012;131(1):951–962.</li>
+      <li>Bozeman KW. The role of the first formant in training the male singing voice. <i>J Singing.</i> 2010;66(3):291–297.</li>
+      <li>Bozeman KW. <i>Practical Vocal Acoustics: Pedagogic Applications for Teachers and Singers.</i> 2.ª ed. Nueva York: Bloomsbury Academic; 2025.</li>
+      <li>Henrich N. Mirroring the voice from Garcia to the present day: some insights into singing voice registers. <i>Logoped Phoniatr Vocol.</i> 2006;31(1):3–14.</li>
+    </ul>
+
+    <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico.</p>
+    <div class="row" style="margin-top:12px"><button class="b p" id="thClose">Cerrar</button></div>
   </div>
 </div>
 
@@ -881,16 +947,20 @@ $("tmfBtn").addEventListener("click", async e => {
   if (s > .8){ addHist({type: "tmf", secs: +s.toFixed(1)}); const best = Math.max(...hist.filter(h => h.type === "tmf" && h.date === today()).map(h => h.secs)); $("tmfBest").textContent = `Mejor de hoy: ${fmtS(best)}`; }
 });
 let sDur = null, zDur = null;
+cfg.szv = cfg.szv === "a" ? "a" : "e";
+function setSzv(v){ cfg.szv = v; store.set("cfg", cfg); document.querySelectorAll(".szv").forEach(el => el.textContent = v); document.querySelectorAll("#szVow .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v)); zDur = null; updSZ(); }
+document.querySelectorAll("#szVow .chip2").forEach(b => b.addEventListener("click", () => setSzv(b.dataset.v)));
+setSzv(cfg.szv);
 function updSZ(){ $("sT").textContent = sDur == null ? "—" : f1(sDur); $("zT").textContent = zDur == null ? "—" : f1(zDur); $("szR").textContent = sDur && zDur ? (sDur/zDur).toFixed(2).replace(".", ",") : "—"; }
 async function measureSZ(which, btn){
   if (!startMeasure(btn)) return; const id = runId;
-  $("tStatus").textContent = which === "s" ? "Sostené «sss»…" : "Sostené «zzz»…";
+  $("tStatus").textContent = which === "s" ? "Sostené «sss»…" : `Sostené «${cfg.szv}»…`;
   const s = await sustain(which, v => { $(which + "T").textContent = f1(v); });
   if (id !== runId) return;
   setBusy(false); $("tStatus").textContent = "";
   if (which === "s") sDur = s; else zDur = s;
   updSZ();
-  if (sDur && zDur){ addHist({type: "sz", s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("tStatus").textContent = "Guardado en el historial."; }
+  if (sDur && zDur){ addHist({type: "sz", vz: cfg.szv, s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("tStatus").textContent = "Guardado en el historial."; }
 }
 $("sBtn").addEventListener("click", e => measureSZ("s", e.currentTarget));
 $("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
@@ -901,8 +971,8 @@ function describe(h){
   if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.task !== "vocal" && h.phrase ? " · «" + h.phrase.slice(0, 30) + (h.phrase.length > 30 ? "…" : "") + "»" : "") + (h.v === 2 ? "" : " (escala anterior)")];
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
-  if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + " · salto " + f1(h.jump) + " st · H1–H2 " + f1(h.rate) + " dB/st" + (h.note ? " · cerca de " + h.note : "")];
-  if (h.type === "sz") return ["s/z", String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
+  if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? " · ↑" + (h.nU || "—") + " ↓" + (h.nD || "—") + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
+  if (h.type === "sz") return ["s/" + (h.vz || "z"), String(h.ratio).replace(".", ",") + " (" + f1(h.s) + " / " + f1(h.z) + ")"];
   return [h.type, ""];
 }
 function renderHist(){
@@ -935,9 +1005,9 @@ function histText(){
   return lines.join("\n");
 }
 function histCsv(){
-  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","/z/ (s)","s/z","Frase"];
+  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","Pasaje: nota ↑","Pasaje: nota ↓","Pasaje: distancia ↑↓ (st)","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","Vocal o /z/ (s)","Cociente s/vocal","Vocal del cociente","Frase"];
   const n = v => v == null ? "" : String(v).replace(".", ",");
-  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), (h.phrase || "").replace(/;/g, ",")]);
+  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "sz" ? "s/" + (h.vz || "z") : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", h.nU || "", h.nD || "", h.hys == null ? "" : n(Math.abs(h.hys)), n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), h.type === "sz" ? (h.vz ? "/" + h.vz + "/" : "/z/") : "", (h.phrase || "").replace(/;/g, ",")]);
   return [head, ...rows].map(r => r.join(";")).join("\n");
 }
 $("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
@@ -954,10 +1024,10 @@ $("hClear").addEventListener("click", e => {
 /* ---------- plan diario ---------- */
 const CATALOG = [
   {id: "atk", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
-  {id: "tmf", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/z, sostené «a» todo lo que puedas, sin forzar."},
+  {id: "tmf", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/e, sostené «a» todo lo que puedas, sin forzar."},
   {id: "cpps", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
   {id: "pas", kind: "auto", tab: "pasajes", name: "Glissandos en el pasaje", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
-  {id: "sz", kind: "auto", tab: "tiempos", name: "Cociente s/z", unit: "medición", def: 1, info: "En TMF y s/z, medí /s/ y después /z/."},
+  {id: "sz", kind: "auto", tab: "tiempos", name: "Cociente s/e", unit: "medición", def: 1, info: "En TMF y s/e, medí /s/ y después la vocal."},
   {id: "sovt", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas. El reloj avanza mientras haya sonido."},
   {id: "hum", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a». El reloj avanza mientras haya sonido."},
   {id: "gliss", kind: "timer", voiced: true, name: "Glissandos (sirena)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
@@ -1134,9 +1204,23 @@ $("remIcs").addEventListener("click", () => {
 })();
 
 /* ---------- pasajes ---------- */
-const SND = {labios: ["Vibración de labios", "#2a6fdb"], u: ["/u/", "#1f9d63"], i: ["/i/", "#d9822b"], a: ["/a/", "#e0115f"], otro: ["Otro", "#6b7280"]};
+const SND = {labios: ["Vibración de labios", "#2a6fdb"], u: ["/u/", "#1f9d63"], i: ["/i/", "#7c4dff"], a: ["/a/", "#e0115f"], otro: ["Otro", "#6b7280"]};
 const midiName = m => NOTES[((m % 12) + 12) % 12] + (Math.floor(m/12) - 1);
-const pcfg = Object.assign({from: 62, to: 71, m1: 64, m2: 0, snd: "labios"}, store.get("pcfg", {}));
+const pcfg = Object.assign({from: 52, to: 76, m1: 0, m2: 0, snd: "labios", voz: "f", v: 2}, store.get("pcfg", {}));
+if (pcfg.v !== 2){ pcfg.from = 52; pcfg.to = 76; pcfg.m1 = 0; pcfg.voz = pcfg.voz || "f"; pcfg.v = 2; store.set("pcfg", pcfg); }
+const KEYLO = 64, KEYHI = 65; // zona clave Mi4–Fa4
+const F1TYP = {a: {f: 839, m: 657}, u: {f: 428, m: 374}, i: {f: 407, m: 343}};
+const crossM = (snd, voz) => F1TYP[snd] ? 69 + 12*Math.log2(F1TYP[snd][voz || "f"]/2/440) : null;
+function zoneTxt(m, snd, voz, dir){
+  if (m == null) return "";
+  const z = [], c = crossM(snd, voz), sn = SND[snd] ? SND[snd][0] : snd;
+  const tr = TRANS[voz || "f"], tm = dir < 0 ? tr.down : tr.up;
+  if (Math.abs(m - tm) <= 1.5) z.push(`cerca de la transición M${dir < 0 ? "2→M1" : "1→M2"} promedio (${midiName(tm)})`);
+  if (c != null && Math.abs(m - c) <= 2) z.push(`cerca del cruce H2/F1 de la ${sn} (cambio acústico esperable)`);
+  if (m >= KEYLO - 1 && m <= KEYHI + 1) z.push("en la zona clave Mi4–Fa4");
+  else if ((snd === "u" || snd === "i") && m >= 59 && m <= 66 && !(c != null && Math.abs(m - c) <= 2)) z.push(`con la F0 cerca del primer formante de la ${sn}, que refuerza H1`);
+  return z.length ? ", " + z.join(", ") : "";
+}
 let takes = [], pTake = null;
 (function initPas(){
   const opts = (sel, withNone) => { let h = withNone ? `<option value="0">—</option>` : ""; for (let m = 48; m <= 84; m++) h += `<option value="${m}">${midiName(m)}</option>`; sel.innerHTML = h; };
@@ -1150,6 +1234,9 @@ let takes = [], pTake = null;
   const setSnd = s => { pcfg.snd = s; store.set("pcfg", pcfg); document.querySelectorAll("#pSnd .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.s === s)); };
   document.querySelectorAll("#pSnd .chip2").forEach(b => b.addEventListener("click", () => setSnd(b.dataset.s)));
   setSnd(pcfg.snd);
+  const setVoz = v => { pcfg.voz = v; store.set("pcfg", pcfg); document.querySelectorAll("#pVoz .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v)); try { if (takes.length){ drawPas(); renderPasTable(); } else drawPas(); } catch(e){} };
+  document.querySelectorAll("#pVoz .chip2").forEach(b => b.addEventListener("click", () => setVoz(b.dataset.v)));
+  setVoz(pcfg.voz);
 })();
 function h12bal(f0){
   an.getFloatFrequencyData(fbuf);
@@ -1163,7 +1250,7 @@ $("pRec").addEventListener("click", e => {
   const id = runId, fr = [];
   let ph = "wait", t0 = 0, off = 0, last = 0;
   $("pStatus").textContent = `Empezá el glissando con ${SND[pcfg.snd][0]}…`;
-  pTake = {snd: pcfg.snd, fr};
+  pTake = {snd: pcfg.snd, voz: pcfg.voz, fr};
   task = (rel, t) => {
     const dt = last ? (t - last)/1000 : 0; last = t;
     const on = rel >= cfg.sens;
@@ -1185,35 +1272,69 @@ function analyzeTake(tk){
   const fr = tk.fr; if (fr.length < 15) return null;
   const ms = medFilt(fr.map(f => f.m), 2);
   fr.forEach((f, i) => f.ms = ms[i]);
-  // ignorar bordes (0,25 s al inicio y al final) y analizar sólo dentro del rango configurado ±1 st
-  const tA = fr[0].t + .25, tB = fr[fr.length - 1].t - .25, rLo = pcfg.from - 1, rHi = pcfg.to + 1;
-  const ok = f => f.t >= tA && f.t <= tB && f.ms >= rLo && f.ms <= rHi;
-  let jump = 0, jN = null;
-  for (let i = 1; i < fr.length; i++){ if (ok(fr[i]) && ok(fr[i-1]) && fr[i].t - fr[i-1].t < .08){ const d = Math.abs(fr[i].ms - fr[i-1].ms); if (d > jump && d < 10){ jump = d; jN = Math.min(fr[i].ms, fr[i-1].ms); } } }
+  // ignorar bordes (0,25 s al inicio y al final); se analiza todo el glissando
+  const tA = fr[0].t + .25, tB = fr[fr.length - 1].t - .25;
+  const ok = f => f.t >= tA && f.t <= tB;
+  // dividir en subida y bajada en el punto más agudo
+  let pk = 0; for (let i = 0; i < fr.length; i++) if (ok(fr[i]) && (!ok(fr[pk]) || fr[i].ms > fr[pk].ms)) pk = i;
+  const segInfo = (a, b, dir) => {
+    const sg = fr.slice(a, b).filter(ok);
+    if (sg.length < 10) return null;
+    const v = sg.map(f => f.ms).sort((p, q) => p - q), span = v[Math.floor(v.length*.97)] - v[Math.floor(v.length*.03)];
+    if (span < 3) return null;
+    let jump = 0, jN = null;
+    for (let i = 1; i < sg.length; i++){ if (sg[i].t - sg[i-1].t < .08){ const d = (sg[i].ms - sg[i-1].ms)*dir; if (d > jump && d < 10){ jump = d; jN = sg[i-1].ms; } } }
+    const bins = {}; for (const f of sg){ const bb = Math.round(f.ms*2)/2; (bins[bb] = bins[bb] || []).push(f); }
+    const curve = Object.keys(bins).map(Number).sort((p, q) => p - q).filter(bb => bins[bb].length >= 3).map(bb => {
+      const med = k => { const w = bins[bb].map(f => f[k]).sort((p, q) => p - q); return w[w.length >> 1]; };
+      return {m: bb, h12: med("h12"), rel: med("rel"), bal: med("bal")};
+    });
+    const hs = curve.map((c, i) => { let s0 = 0, n0 = 0; for (let j = i - 1; j <= i + 1; j++) if (curve[j] && Math.abs(curve[j].m - c.m) <= 1){ s0 += curve[j].h12; n0++; } return s0/n0; });
+    curve.forEach((c, i) => c.h12s = hs[i]);
+    let rate = 0, rN = null;
+    for (let i = 1; i < curve.length; i++){ const dm = curve[i].m - curve[i-1].m; if (dm > 0 && dm <= 2.5){ const r = Math.abs(curve[i].h12s - curve[i-1].h12s)/dm; if (r > rate){ rate = r; rN = (curve[i].m + curve[i-1].m)/2; } } }
+    const note = jump >= 1 ? jN : (rate >= 4 ? rN : null);
+    return {jump, jN, rate, rN, curve, note, by: jump >= 1 ? "salto" : (rate >= 4 ? "h12" : "")};
+  };
+  const up = segInfo(0, pk + 1, 1), down = segInfo(pk, fr.length, -1);
   let ss = 0, n = 0;
   for (let i = 0; i < fr.length; i++){ let a = 0, c = 0; for (let j = 0; j < fr.length; j++) if (Math.abs(fr[j].t - fr[i].t) <= .075){ a += fr[j].ms; c++; } const r = fr[i].ms - a/c; if (Math.abs(r) < 3){ ss += r*r; n++; } }
   const inst = Math.sqrt(ss/Math.max(1, n));
-  const bins = {}; for (const f of fr){ if (f.t < tA || f.t > tB) continue; const b = Math.round(f.ms*2)/2; (bins[b] = bins[b] || []).push(f); }
-  const curve = Object.keys(bins).map(Number).sort((a, b) => a - b).filter(b => bins[b].length >= 3).map(b => {
-    const med = k => { const v = bins[b].map(f => f[k]).sort((p, q) => p - q); return v[v.length >> 1]; };
-    return {m: b, h12: med("h12"), rel: med("rel"), bal: med("bal")};
-  });
-  // suavizar H1–H2 (media de 3 notas vecinas)
-  const hs = curve.map((c, i) => { let a = 0, n = 0; for (let j = i - 1; j <= i + 1; j++) if (curve[j] && Math.abs(curve[j].m - c.m) <= 1){ a += curve[j].h12; n++; } return a/n; });
-  curve.forEach((c, i) => c.h12s = hs[i]);
-  let rate = 0, rN = null;
-  for (let i = 1; i < curve.length; i++){ if (curve[i].m < rLo || curve[i].m > rHi || curve[i-1].m < rLo || curve[i-1].m > rHi) continue; const dm = curve[i].m - curve[i-1].m; if (dm > 0 && dm <= 2.5){ const r = Math.abs(curve[i].h12s - curve[i-1].h12s)/dm; if (r > rate){ rate = r; rN = (curve[i].m + curve[i-1].m)/2; } } }
+  if (!up && !down) return null;
   const sorted = fr.map(f => f.ms).sort((a, b) => a - b), lo = sorted[Math.floor(sorted.length*.03)], hi = sorted[Math.floor(sorted.length*.97)];
-  const note = jump >= 1 ? jN : rN;
-  return {jump, jN, inst, rate, rN, curve, lo, hi, note};
+  const segs = [up, down].filter(Boolean), best = segs.reduce((p, q) => (q.jump > p.jump ? q : p));
+  const bestR = segs.reduce((p, q) => (q.rate > p.rate ? q : p));
+  const hys = up && down && up.note != null && down.note != null ? up.note - down.note : null;
+  const curve = [...(up ? up.curve : []), ...(down ? down.curve : [])];
+  return {up, down, hys, jump: best.jump, jN: best.jN, rate: bestR.rate, rN: bestR.rN, inst, curve, lo, hi, note: up && up.note != null ? up.note : (down ? down.note : null)};
 }
 const nm = m => m == null ? "—" : midiName(Math.round(m)) + " (" + Math.round(440*Math.pow(2, (m - 69)/12)) + " Hz)";
 function finishTake(x){
   const r = analyzeTake(pTake);
   if (!r){ $("pStatus").textContent = "No se detectó suficiente voz con altura definida. Probá de nuevo, más cerca del celular."; return; }
-  pTake.r = r; takes.push(pTake);
-  $("pStatus").textContent = "";
-  const hr = {type: "pasaje", snd: pTake.snd, from: midiName(pcfg.from), to: midiName(pcfg.to), jump: +r.jump.toFixed(2), inst: +r.inst.toFixed(2), rate: +r.rate.toFixed(1), note: r.note == null ? "" : midiName(Math.round(r.note)), lo: midiName(Math.round(r.lo)), hi: midiName(Math.round(r.hi))};
+  pTake.r = r; pTake.ts = Date.now();
+  // subida y bajada en dos tomas (para quien no llega con el aire): se unen si son del mismo sonido y seguidas
+  const prev = takes[takes.length - 1], half = t => t && t.r && (!!t.r.up !== !!t.r.down);
+  if (half(prev) && half(pTake) && !prev.joined && prev.snd === pTake.snd && pTake.ts - prev.ts < 180000 && (!!prev.r.up !== !!pTake.r.up)){
+    const pr = prev.r, off = prev.fr[prev.fr.length - 1].t + .6;
+    for (const f of pTake.fr) prev.fr.push({...f, t: f.t + off});
+    pr.up = pr.up || r.up; pr.down = pr.down || r.down;
+    pr.hys = pr.up.note != null && pr.down.note != null ? pr.up.note - pr.down.note : null;
+    pr.curve = [...pr.up.curve, ...pr.down.curve];
+    if (r.jump > pr.jump){ pr.jump = r.jump; pr.jN = r.jN; } if (r.rate > pr.rate){ pr.rate = r.rate; pr.rN = r.rN; }
+    pr.inst = (pr.inst + r.inst)/2; pr.lo = Math.min(pr.lo, r.lo); pr.hi = Math.max(pr.hi, r.hi);
+    prev.joined = true;
+    if (prev.h){ Object.assign(prev.h, {jump: +pr.jump.toFixed(2), rate: +pr.rate.toFixed(1), inst: +pr.inst.toFixed(2), lo: midiName(Math.round(pr.lo)), hi: midiName(Math.round(pr.hi)),
+      jU: +pr.up.jump.toFixed(2), nU: pr.up.note != null ? midiName(Math.round(pr.up.note)) : "", jD: +pr.down.jump.toFixed(2), nD: pr.down.note != null ? midiName(Math.round(pr.down.note)) : "", hys: pr.hys == null ? null : +pr.hys.toFixed(1), dos: true}); store.set("hist", hist); try { renderHist(); } catch(e){} }
+    $("pStatus").textContent = "Listo: se unieron la subida y la bajada en una sola medición.";
+    drawPas(); renderPasTable();
+    const N2 = sr > 30000 ? 2048 : 1024; drawSpecgram($("pSg"), x, N2, Math.round(sr*.01), 2000);
+    return;
+  }
+  takes.push(pTake);
+  $("pStatus").textContent = r.up && !r.down ? "Bien. Si no te alcanza el aire, respirá y grabá ahora la bajada con el mismo sonido: la app las une." : (r.down && !r.up ? "Bien. Si querés, grabá ahora la subida con el mismo sonido: la app las une." : "");
+  const hr = {type: "pasaje", snd: pTake.snd, voz: pcfg.voz, from: midiName(pcfg.from), to: midiName(pcfg.to), jump: +r.jump.toFixed(2), inst: +r.inst.toFixed(2), rate: +r.rate.toFixed(1), note: r.note == null ? "" : midiName(Math.round(r.note)), lo: midiName(Math.round(r.lo)), hi: midiName(Math.round(r.hi)),
+    jU: r.up ? +r.up.jump.toFixed(2) : null, nU: r.up && r.up.note != null ? midiName(Math.round(r.up.note)) : "", jD: r.down ? +r.down.jump.toFixed(2) : null, nD: r.down && r.down.note != null ? midiName(Math.round(r.down.note)) : "", hys: r.hys == null ? null : +r.hys.toFixed(1)};
   addHist(hr); pTake.h = hr;
   $("pResP").hidden = false;
   drawPas(); renderPasTable();
@@ -1222,15 +1343,26 @@ function finishTake(x){
   const c = $("pSg"), g = c.getContext("2d"), W = c.width, H = c.height, T = x.length/sr;
   g.fillStyle = "#38d6ff"; for (const f of pTake.fr){ const px = (f.t + .15)/T*W, py = H*(1 - f.f0/2000); g.fillRect(px - 1, py - 1, 3, 3); }
 }
+const TRANS = {f: {up: 63, down: 61, jU: 1.5, jD: 2}, m: {up: 58, down: 55, jU: 5.5, jD: 4}}; // Roubeau, Henrich y Castellengo 2009 (glissandos)
+const segCell = sg => sg ? `${sg.jump >= .3 ? f1(sg.jump) + " st" : "sin salto"}<br><small>${sg.note == null ? "sin cambio" : midiName(Math.round(sg.note)) + (sg.by === "h12" ? " (H1–H2)" : "")}</small>` : "—";
+function segTxt(sg, dir, lt){
+  const vz = lt.voz || "f", ref = TRANS[vz], dirTxt = dir > 0 ? "Subiendo" : "Bajando";
+  const avg = `promedio en glissandos: ${dir > 0 ? (vz === "m" ? "5,5" : "1,5") : (vz === "m" ? "4" : "2")} st en voz ${vz === "m" ? "masculina" : "femenina"}`;
+  const p = [];
+  if (sg.jump >= 1) p.push(`<b>quiebre</b> de ${f1(sg.jump)} semitonos al pasar por <b>${nm(sg.jN)}</b> (${avg})${zoneTxt(sg.jN, lt.snd, vz, dir)}`);
+  if (sg.rate >= 4) p.push(`<b>cambio brusco de H1–H2</b> (mecanismo o resonancia) cerca de <b>${nm(sg.rN)}</b> (${f1(sg.rate)} dB por semitono)${zoneTxt(sg.rN, lt.snd, vz, dir)}`);
+  return `<p style="color:var(--ink);margin:0 0 6px"><b>${dirTxt}:</b> ` + (p.length ? "hubo " + p.join("; y ") + "." : "pasaje suave, sin quiebres y con cambio gradual de H1–H2.") + `</p>`;
+}
 function renderPasTable(){
-  $("pTab").innerHTML = takes.map(tk => { const r = tk.r; return `<tr><td><span class="dot" style="background:${SND[tk.snd][1]}"></span><select class="pSel" data-i="${takes.indexOf(tk)}" aria-label="Sonido de la toma">${Object.keys(SND).map(k => `<option value="${k}"${k === tk.snd ? " selected" : ""}>${SND[k][0]}</option>`).join("")}</select></td><td>${f1(r.jump)} st</td><td>${r.inst.toFixed(2).replace(".", ",")} st</td><td>${f1(r.rate)} dB/st</td><td>${r.note == null ? "—" : midiName(Math.round(r.note))}</td></tr>`; }).join("");
-  const last = takes[takes.length - 1].r, s = SND[takes[takes.length - 1].snd][0];
-  const parts = [];
-  if (last.jump >= 1) parts.push(`<b>quiebre</b> de ${f1(last.jump)} semitonos al pasar por <b>${nm(last.jN)}</b>`);
-  const lastSnd = takes[takes.length - 1].snd, f1zone = (lastSnd === "u" || lastSnd === "i") && last.rN != null && last.rN >= 55 && last.rN <= 66;
-  if (last.rate >= 4) parts.push(`<b>cambio brusco de H1–H2</b> (mecanismo o resonancia) cerca de <b>${nm(last.rN)}</b> (H1–H2 cambia ${f1(last.rate)} dB por semitono)` + (f1zone ? `. En ${s}, en esta zona, suele deberse a que la F0 se acerca al primer formante (~300 Hz), no necesariamente a un cambio de mecanismo` : ""));
-  const verdict = parts.length ? "Hubo " + parts.join(" y ") + "." : `<b>Pasaje suave</b>: sin quiebres y con cambio gradual de H1–H2.`;
-  $("pSum").innerHTML = `<p style="color:var(--ink);margin:0 0 6px">Última toma (${s}, de ${nm(last.lo)} a ${nm(last.hi)}): ${verdict}</p>`;
+  $("pTab").innerHTML = takes.map(tk => { const r = tk.r; return `<tr><td><span class="dot" style="background:${SND[tk.snd][1]}"></span><select class="pSel" data-i="${takes.indexOf(tk)}" aria-label="Sonido de la toma">${Object.keys(SND).map(k => `<option value="${k}"${k === tk.snd ? " selected" : ""}>${SND[k][0]}</option>`).join("")}</select></td><td>${segCell(r.up)}</td><td>${segCell(r.down)}</td><td>${r.hys == null ? "—" : f1(Math.abs(r.hys)) + " st"}</td><td>${f1(r.rate)} dB/st</td><td>${r.inst.toFixed(2).replace(".", ",")} st</td></tr>`; }).join("");
+  const lt = takes[takes.length - 1], last = lt.r, s = SND[lt.snd][0];
+  let html = `<p style="color:var(--ink);margin:0 0 6px">Última toma (${s}, voz ${lt.voz === "m" ? "masculina" : "femenina"}, de ${nm(last.lo)} a ${nm(last.hi)}).</p>`;
+  if (last.up) html += segTxt(last.up, 1, lt);
+  if (last.down) html += segTxt(last.down, -1, lt); else html += `<p class="note" style="margin:0 0 6px">Falta la bajada: si no alcanza el aire, respirá y grabala ahora en otra toma con el mismo sonido; la app la une con esta subida.</p>`;
+  if (!last.up) html += `<p class="note" style="margin:0 0 6px">Falta la subida: grabala ahora en otra toma con el mismo sonido y la app las une.</p>`;
+  if (lt.joined) html += `<p class="note" style="margin:0 0 6px">Subida y bajada grabadas en dos tomas y unidas.</p>`;
+  if (last.hys != null) html += `<p style="color:var(--ink);margin:0 0 6px"><b>Distancia entre el cambio al subir y al bajar: ${f1(Math.abs(last.hys))} semitonos</b> (${midiName(Math.round(last.up.note))} ↑ / ${midiName(Math.round(last.down.note))} ↓). Seguila en el tiempo: si se achica, el pasaje se vuelve más estable. Como referencia, en glissandos de voces sin patología la distancia promedio es de unos ${lt.voz === "m" ? "3,5" : "2"} semitonos (Roubeau y col., 2009).</p>`;
+  $("pSum").innerHTML = html;
   $("pTab").querySelectorAll(".pSel").forEach(sel => sel.addEventListener("change", () => {
     const tk = takes[+sel.dataset.i]; tk.snd = sel.value;
     if (tk.h){ tk.h.snd = sel.value; store.set("hist", hist); try { renderHist(); } catch(e){} }
@@ -1241,39 +1373,50 @@ function renderPasTable(){
 function drawPas(live){
   const all = live && pTake ? [...takes, pTake] : takes;
   const [g, W, H] = fitCanvas($("pF0")), css = getComputedStyle(document.body), soft = cssColor("--soft"), line = cssColor("--line");
-  let lo = pcfg.from - 2, hi = pcfg.to + 2;
-  for (const tk of all) for (const f of tk.fr){ lo = Math.min(lo, Math.floor(f.m) - 1); hi = Math.max(hi, Math.ceil(f.m) + 1); }
-  lo = Math.max(lo, pcfg.from - 6); hi = Math.min(hi, pcfg.to + 6);
+  const lo = pcfg.from - .5, hi = pcfg.to + .5;
   const L = 44, R = 8, T = 8, B = 20, Y = m => T + (hi - m)/(hi - lo)*(H - T - B);
   let tmax = 4; for (const tk of all) for (const f of tk.fr) tmax = Math.max(tmax, f.t);
   const X = t => L + t/tmax*(W - L - R);
-  g.fillStyle = "#e0115f14"; g.fillRect(L, Y(pcfg.to + .5), W - L - R, Y(pcfg.from - .5) - Y(pcfg.to + .5));
-  for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ g.fillStyle = "#d9822b33"; g.fillRect(L, Y(mk + .5), W - L - R, Y(mk - .5) - Y(mk + .5)); }
+  g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
+  for (const sk of [...new Set(all.map(t => t.snd + "|" + (t.voz || pcfg.voz)))].concat(all.length ? [] : [pcfg.snd + "|" + pcfg.voz])){ const [sn, vz] = sk.split("|"), c = crossM(sn, vz); if (c != null){ g.fillStyle = SND[sn][1] + "26"; g.fillRect(L, Y(c + 1), W - L - R, Y(c - 1) - Y(c + 1)); } }
+  { const tr = TRANS[pcfg.voz]; g.fillStyle = "#6b728030"; g.fillRect(L, Y(tr.up + .5), W - L - R, Y(tr.down - .5) - Y(tr.up + .5)); }
+  g.fillStyle = "#d9822b40"; g.fillRect(L, Y(KEYHI + .5), W - L - R, Y(KEYLO - .5) - Y(KEYHI + .5));
+  for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ g.strokeStyle = "#d9822b"; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Y(mk)); g.lineTo(W - R, Y(mk)); g.stroke(); g.setLineDash([]); }
+  g.restore();
   g.font = "11px 'Red Hat Text', sans-serif"; g.textAlign = "right";
-  const step = hi - lo > 18 ? 2 : 1;
+  const step = hi - lo > 18 ? 2 : 1, isK = m => m === KEYLO || m === KEYHI || m === pcfg.m1 || m === pcfg.m2;
   for (let m = Math.ceil(lo); m <= hi; m++){
     const nat = !NOTES[((m % 12) + 12) % 12].includes("#");
     g.strokeStyle = line; g.lineWidth = nat ? 1 : .4; g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke();
-    if (nat && (m % step === 0 || m === pcfg.m1 || m === pcfg.m2)){ g.fillStyle = (m === pcfg.m1 || m === pcfg.m2) ? "#d9822b" : soft; g.fillText(midiName(m), L - 5, Y(m) + 4); }
+    if (nat && (m % step === 0 || isK(m))){ g.fillStyle = isK(m) ? "#d9822b" : soft; g.fillText(midiName(m), L - 5, Y(m) + 4); }
   }
   g.textAlign = "left"; g.fillStyle = soft; g.fillText("0 s", L, H - 5); g.textAlign = "right"; g.fillText(tmax.toFixed(0) + " s", W - R, H - 5);
+  g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
   for (const tk of all){
     g.strokeStyle = SND[tk.snd][1]; g.lineWidth = tk === pTake && live ? 2.5 : 2; g.beginPath(); let prev = null;
     for (const f of tk.fr){ const m = f.ms != null ? f.ms : f.m; if (prev && f.t - prev.t < .1 && Math.abs(m - (prev.ms != null ? prev.ms : prev.m)) < 3) g.lineTo(X(f.t), Y(m)); else g.moveTo(X(f.t), Y(m)); prev = f; }
     g.stroke();
   }
+  g.restore();
   if (live) return;
   const curveChart = (cid, key, unit) => {
-    const [c, w, h] = fitCanvas($(cid)); const vals = takes.flatMap(tk => tk.r.curve.map(p => p[key]));
+    const [c, w, h] = fitCanvas($(cid)); const vals = takes.flatMap(tk => tk.r.curve.filter(p => p.m >= pcfg.from - 1 && p.m <= pcfg.to + 1).map(p => p[key]));
     if (!vals.length) return;
     let vlo = Math.floor(Math.min(...vals) - 1), vhi = Math.ceil(Math.max(...vals) + 1);
-    const xl = Math.min(pcfg.from, ...takes.map(t => Math.floor(t.r.lo))) - 1, xh = Math.max(pcfg.to, ...takes.map(t => Math.ceil(t.r.hi))) + 1;
+    const xl = pcfg.from - .5, xh = pcfg.to + .5;
     const XX = m => 40 + (m - xl)/(xh - xl)*(w - 48), YY = v => 8 + (vhi - v)/(vhi - vlo)*(h - 30);
-    for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ c.fillStyle = "#d9822b33"; c.fillRect(XX(mk - .5), 8, XX(mk + .5) - XX(mk - .5), h - 30); }
+    c.save(); c.beginPath(); c.rect(40, 0, w - 48, h); c.clip();
+    for (const sk of [...new Set(takes.map(t => t.snd + "|" + (t.voz || pcfg.voz)))]){ const [sn, vz] = sk.split("|"), cm = crossM(sn, vz); if (cm != null){ c.fillStyle = SND[sn][1] + "26"; c.fillRect(XX(cm - 1), 8, XX(cm + 1) - XX(cm - 1), h - 30); } }
+    { const tr = TRANS[pcfg.voz]; c.fillStyle = "#6b728030"; c.fillRect(XX(tr.down - .5), 8, XX(tr.up + .5) - XX(tr.down - .5), h - 30); }
+    c.fillStyle = "#d9822b40"; c.fillRect(XX(KEYLO - .5), 8, XX(KEYHI + .5) - XX(KEYLO - .5), h - 30);
+    if (key === "h12s" && vlo < 0 && vhi > 0){ c.strokeStyle = cssColor("--ink"); c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(40, YY(0)); c.lineTo(w - 8, YY(0)); c.stroke(); c.setLineDash([]); c.textAlign = "left"; c.fillStyle = soft; c.fillText("H1 = H2", 44, YY(0) - 4); }
+    for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ c.strokeStyle = "#d9822b"; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(XX(mk), 8); c.lineTo(XX(mk), h - 22); c.stroke(); c.setLineDash([]); }
+    c.restore();
     c.font = "11px 'Red Hat Text', sans-serif"; c.fillStyle = soft; c.strokeStyle = line; c.lineWidth = 1;
     c.textAlign = "right"; for (const v of [vlo, Math.round((vlo + vhi)/2), vhi]){ c.beginPath(); c.moveTo(40, YY(v)); c.lineTo(w - 8, YY(v)); c.stroke(); c.fillText(v + unit, 36, YY(v) + 4); }
-    c.textAlign = "center"; { let lx = -99; for (let m = Math.ceil(xl); m <= xh; m++){ if (NOTES[((m % 12) + 12) % 12].includes("#")) continue; const mk = m === pcfg.m1 || m === pcfg.m2; if (XX(m) - lx < 38 && !mk) continue; if (mk && XX(m) - lx < 38) continue; c.fillStyle = mk ? "#d9822b" : soft; c.fillText(midiName(m), XX(m), h - 6); lx = XX(m); } c.fillStyle = soft; }
-    for (const tk of takes){ c.strokeStyle = SND[tk.snd][1]; c.lineWidth = 2; c.beginPath(); tk.r.curve.forEach((p, i) => i ? c.lineTo(XX(p.m), YY(p[key])) : c.moveTo(XX(p.m), YY(p[key]))); c.stroke(); }
+    c.textAlign = "center"; { const keys = [KEYLO, pcfg.m1, pcfg.m2].filter(m => m && m >= xl && m <= xh), put = []; for (const m of keys){ if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (let m = Math.ceil(xl); m <= xh; m++){ if (NOTES[((m % 12) + 12) % 12].includes("#") || put.includes(m)) continue; if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (const m of put){ c.fillStyle = keys.includes(m) ? "#d9822b" : soft; c.fillText(midiName(m), XX(m), h - 6); } c.fillStyle = soft; }
+    c.save(); c.beginPath(); c.rect(40, 0, w - 48, h); c.clip();
+    for (const tk of takes) for (const [sg, dash] of [[tk.r.up, []], [tk.r.down, [5, 4]]]){ if (!sg) continue; c.strokeStyle = SND[tk.snd][1]; c.lineWidth = 2; c.setLineDash(dash); c.beginPath(); sg.curve.forEach((p, i) => i ? c.lineTo(XX(p.m), YY(p[key])) : c.moveTo(XX(p.m), YY(p[key]))); c.stroke(); c.setLineDash([]); } c.restore();
   };
   curveChart("pH12", "h12s", "");
   curveChart("pInt", "rel", "");
@@ -1330,6 +1473,9 @@ $("goBtn").addEventListener("click", async () => {
 });
 $("credBtn").addEventListener("click", () => { $("credOv").hidden = false; });
 $("credBtn2").addEventListener("click", () => { $("credOv").hidden = false; });
+const openTh = () => { $("credOv").hidden = true; $("thOv").hidden = false; $("thOv").querySelector(".card").scrollTop = 0; };
+$("thBtn").addEventListener("click", openTh); $("thBtn2").addEventListener("click", openTh);
+$("thClose").addEventListener("click", () => { $("thOv").hidden = true; });
 $("credClose").addEventListener("click", () => { $("credOv").hidden = true; });
 $("setBtn").addEventListener("click", () => { $("setOv").hidden = false; });
 $("setClose").addEventListener("click", () => { $("phr").dispatchEvent(new Event("change")); $("setOv").hidden = true; });
