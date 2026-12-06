@@ -120,7 +120,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 </head>
 <body>
 <style>.foot{text-align:center;margin:18px 0 8px}.lnk{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px}</style>
-<style>.th ul{padding-left:18px;margin:6px 0 10px}.th li{font-size:14px;line-height:1.4;margin:4px 0}.th h3{margin:16px 0 4px}.th p{font-size:15px}.pegrp{border-left:4px solid;padding:2px 0 6px 10px;margin:10px 0}.pegh{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.03em}.taxtag{flex-basis:100%;font-size:12px;color:var(--soft);margin-top:-4px}.foco{background:light-dark(#e7f5ff,#10273a);border-left:4px solid #0c8599;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.4;color:var(--ink);margin:8px 0}.thtax td,.thtax th{font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.thtax{border-collapse:collapse;width:100%}#peFoco select,#peFoco textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;margin-top:6px}.massteps{list-style:none;padding-left:0}.massteps li{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.massteps .masfig{flex:0 0 124px;width:124px;height:116px;background:var(--bg);border-radius:10px}.th ul.ref{padding-left:0}.th ul.ref li{list-style:none;padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}.th h4{margin:10px 0 2px;font-size:14px}.habstep{margin:4px 0;color:#c2255c}.consigna{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.4;margin:8px 0;font-weight:600}#peHab select,#peHab textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;margin-top:6px}</style>
+<style>.th ul{padding-left:18px;margin:6px 0 10px}.th li{font-size:14px;line-height:1.4;margin:4px 0}.th h3{margin:16px 0 4px}.th p{font-size:15px}.pegrp{border-left:4px solid;padding:2px 0 6px 10px;margin:10px 0}.pegh{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.03em}.taxtag{flex-basis:100%;font-size:12px;color:var(--soft);margin-top:-4px}.foco{background:light-dark(#e7f5ff,#10273a);border-left:4px solid #0c8599;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.4;color:var(--ink);margin:8px 0}.thtax td,.thtax th{font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.thtax{border-collapse:collapse;width:100%}#peFoco select,#peFoco textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;margin-top:6px}.massteps{list-style:none;padding-left:0}.massteps li{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.massteps .masfig{flex:0 0 124px;width:124px;height:116px;background:var(--bg);border-radius:10px}.th ul.ref{padding-left:0}.th ul.ref li{list-style:none;padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}.th h4{margin:10px 0 2px;font-size:14px}.habstep{margin:4px 0;color:#c2255c}.vguide{position:fixed;left:12px;right:12px;bottom:14px;z-index:50;background:var(--panel);color:var(--ink);border:2px solid #e0115f;border-radius:18px;padding:12px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center}.vgseq{display:flex;justify-content:center;gap:10px;font-size:18px;color:var(--soft)}.vgseq b{color:#e0115f;text-decoration:underline}.vgseq s{opacity:.4;text-decoration:none}.vgbig{font-size:64px;font-weight:800;line-height:1.1;color:#e0115f}.vgtxt{font-size:17px;font-weight:600}.consigna{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.4;margin:8px 0;font-weight:600}#peHab select,#peHab textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;margin-top:6px}</style>
 <header>
   <div class="top">
     <h1>Mirá tu Voz</h1>
@@ -133,7 +133,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <button role="tab" data-t="ataques" aria-selected="false">Ataques</button>
     <button role="tab" data-t="calidad" aria-selected="false">Calidad (CPPS)</button>
     <button role="tab" data-t="pasajes" aria-selected="false">Pasajes</button>
-    <button role="tab" data-t="tiempos" aria-selected="false">TMF y s/e</button>
+    <button role="tab" data-t="tiempos" aria-selected="false" id="navT">TMF</button>
     <button role="tab" data-t="historial" aria-selected="false">Historial</button>
   </nav>
 </header>
@@ -182,19 +182,22 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="panel">
       <h2>Carta de vocales</h2>
       <div class="foco" hidden></div>
-      <p>Cada vocal queda en un lugar según sus dos primeros formantes: F1 (vertical) depende sobre todo de la altura de la lengua y la apertura de la boca; F2 (horizontal), de si la lengua va adelante o atrás y del redondeo de los labios.</p>
+      <p>Cada vocal queda en un lugar de la carta según cómo ponés la lengua y los labios. Tu fono te va a indicar qué mirar.</p>
       <div class="chips" id="vVoz" role="radiogroup" aria-label="Voz">
         <button class="chip2" data-v="f" aria-checked="true">Voz femenina</button>
         <button class="chip2" data-v="m" aria-checked="false">Voz masculina</button>
       </div>
+      <div class="pcfg" style="grid-template-columns:1fr"><label>Zonas normales de referencia <select id="vRefSel"><option value="mc">España · Martínez Celdrán 1995 (vocales en sílabas, media ± DE)</option><option value="bonzi">Argentina · Bonzi et al., 2014 (vocales sostenidas, media ± DE)</option><option value="col">Colombia · Rangel Navia et al., 2017 (vocales sostenidas, sólo medias)</option><option value="chi">Chile · Sadowsky, 2020 (vocales tónicas en lectura, sólo medias)</option></select></label></div>
+      <p class="note" style="margin:4px 0 8px">Podés cambiar la referencia cuando quieras: sólo cambian las zonas sombreadas, no tu medición.</p>
       <canvas class="chart" id="vChart" style="height:min(62vh,420px)"></canvas>
       <div class="legend" id="vLeg"></div>
-      <div class="row" style="margin-top:12px"><button class="b p" id="vRec">Grabar mis 5 vocales</button><button class="b" id="vLive">En vivo</button><button class="b" id="vNorm">Ocultar zonas normales</button></div>
-      <div class="pcfg" style="grid-template-columns:1fr"><label>Referencia de las zonas <select id="vRefSel"><option value="mc">España · Martínez Celdrán 1995 (vocales en sílabas, media ± DE)</option><option value="bonzi">Argentina · Bonzi et al., 2014 (vocales sostenidas, media ± DE)</option><option value="col">Colombia · Rangel Navia et al., 2017 (vocales sostenidas, sólo medias)</option></select></label></div>
+      <p class="note" style="margin:12px 0 0">Al tocar «Grabar», la app te va indicando con una letra grande qué vocal decir, en este orden: <b>i, e, a, o, u</b>. Esperá a ver la letra antes de empezar y sostené cada una unos 2 segundos.</p>
+      <div class="row" style="margin-top:8px"><button class="b p" id="vRec">Grabar mis 5 vocales</button><button class="b" id="vLive">En vivo</button><button class="b" id="vNorm">Ocultar zonas normales</button></div>
       <div class="status" id="vStatus" aria-live="polite"></div>
       <div id="vRes"></div>
-      <p class="note">Se graban /i/, /e/, /a/, /o/ y /u/ sostenidas, 2 segundos cada una, con voz habitual. Se usa la mediana del tramo central. Las zonas sombreadas muestran valores normales de referencia: por defecto, Martínez Celdrán (1995); se puede elegir otra referencia (Argentina o Colombia). La primera carta grabada queda como «inicial» para comparar. El área del triángulo /i a u/ resume cuánto se diferencian las vocales: si aumenta con la terapia, la articulación es más amplia. El FCR (índice de centralización) se mueve al revés: baja cuando las vocales se diferencian más.</p>
-      <details class="posd"><summary>¿Cómo se forma cada vocal?</summary><div class="vprof" id="vProf"></div><p class="note">Esquema de perfil, no a escala. Lengua más alta → F1 más bajo; boca más abierta → F1 más alto; lengua más adelante → F2 más alto; labios redondeados → F2 (y todos los formantes) más bajos.</p></details>
+      <div id="vGuide" class="vguide" hidden role="status" aria-live="assertive"><div class="vgseq" id="vgSeq"></div><div class="vgbig" id="vgBig"></div><div class="vgtxt" id="vgTxt"></div></div>
+      <p class="note">Se graban /i/, /e/, /a/, /o/ y /u/ sostenidas, 2 segundos cada una, con voz habitual. Se usa la mediana del tramo central. Las zonas sombreadas muestran valores normales de referencia: por defecto, Martínez Celdrán (1995); se puede elegir otra referencia (Argentina, Colombia o Chile). La primera carta grabada queda como «inicial» para comparar. El área del triángulo /i a u/ resume cuánto se diferencian las vocales: si aumenta con la terapia, la articulación es más amplia. El FCR (índice de centralización) se mueve al revés: baja cuando las vocales se diferencian más.</p>
+      <details class="posd"><summary>¿Cómo se forma cada vocal?</summary><div id="vProf"></div></details>
     </div>
   </section>
 
@@ -216,7 +219,6 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         <canvas class="sg" id="atkSg"></canvas>
         <p class="legend">Gris: comienza el sonido · Magenta: comienza la vibración periódica. Una zona naranja ancha indica soplo previo; una subida casi vertical, golpe glótico.</p>
         <div class="counts" id="atkCounts"></div>
-        <p class="note" style="margin-top:10px">En la compu, el micrófono suele aplicar supresión de ruido y control de volumen automáticos que suavizan los inicios y borran el soplo. Para medir ataques conviene el celular o un micrófono externo.</p>
       </div>
     </div>
   </section>
@@ -225,7 +227,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="panel">
       <h2>Calidad vocal (CPPS)</h2>
       <div class="foco" hidden></div>
-      <p>Prominencia del pico cepstral suavizado: más alto, voz más periódica; más bajo, más ruido o irregularidad.</p>
+      <p>Muestra qué tan clara y estable es tu voz: un número más alto indica una voz más limpia; más bajo, más aire o irregularidad.</p>
       <div class="row">
         <button class="b p" id="cpVowel">Vocal /a/ sostenida · 3 s</button>
         <button class="b" id="cpSpeech">Frase · 5 s</button>
@@ -258,9 +260,9 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         </div>
         <canvas class="sg" id="cpSg"></canvas>
         <div class="row" style="margin-top:10px"><button class="b" id="cpWav">Descargar grabación (WAV)</button></div>
-        <p class="note" id="cpWavNote" style="margin-top:6px">Es el mismo tramo que analizó la app, para comparar con Praat. El archivo queda sólo en este dispositivo.</p>
+        <p class="note" id="cpWavNote" style="margin-top:6px">Podés descargar la grabación para mandársela a tu fono. Queda guardada sólo en este celular.</p>
       </div>
-      <p class="note">El cálculo reproduce el CPPS de Praat 6.4 con su configuración estándar. Igual, el valor depende del micrófono, la sala y la tarea: usalo para seguir la evolución con el mismo celular, no para diagnosticar.</p>
+      <p class="note">El valor depende del celular, la sala y la tarea: sirve para seguir tu evolución con el mismo celular, no para diagnosticar.</p>
     </div>
   </section>
 
@@ -291,14 +293,14 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <h3 class="ch">Altura (F0) en notas</h3>
       <canvas class="chart" id="pF0"></canvas>
       <div class="legend" id="pLeg"></div>
-      <p class="note">Naranja: <b>zona clave Mi4–Fa4</b>, donde la mayoría tiene que acomodar la voz. Gris: zona promedio de transición M1/M2 en glissandos según la voz, entre el cambio al bajar y al subir (Roubeau et al., 2009). Franja del color de cada vocal: zona estimada donde el 2.º armónico cruza el primer formante (cruce H2/F1; Bozeman, 2010), según la vocal y si la voz es femenina o masculina. La app analiza todo el glissando; «Mostrar desde/hasta» sólo cambia lo que se ve.</p>
+      <p class="note">Naranja: <b>zona clave</b>, donde muchas voces tienen que acomodarse (criterio clínico). En voces femeninas, Mi4–Fa4 (Garnier et al., 2012). En masculinas, Si♭3–Fa4: zona del pasaje en cantantes varones, de bajos a tenores (Neumann et al., 2005). Gris: zona promedio de transición M1/M2 en glissandos según la voz, entre el cambio al bajar y al subir (Roubeau et al., 2009). Franja del color de cada vocal: zona estimada donde el 2.º armónico cruza el primer formante (cruce H2/F1; Bozeman, 2010), según la vocal y si la voz es femenina o masculina. La app analiza todo el glissando; «Mostrar desde/hasta» sólo cambia lo que se ve.</p>
     </div>
     <div class="panel" id="pResP" hidden>
       <h2>Qué pasó en el pasaje</h2>
       <div id="pSum"></div>
       <h3 class="ch">H1–H2 por nota <span class="note">(línea llena: subida · punteada: bajada)</span></h3>
       <canvas class="chart sm" id="pH12"></canvas>
-      <p class="note">Ojo: en /u/ e /i/ el primer formante (~300 Hz) refuerza H1 cerca de Re4–Mi4, y en /a/ el 2.º armónico cruza F1 en la zona de pasaje. Un salto de H1–H2 puede deberse a la resonancia y no sólo a un cambio de mecanismo; interpretalo junto con la curva de F0 y tu escucha. Por encima de la línea H1 = H2 domina el 1.er armónico, más típico de M2; por debajo domina el 2.º, más típico de M1 (Lamesch et al., 2012). Un pasaje sin salto no descarta un cambio de mecanismo: puede ocurrir sin salto si la intensidad baja (Roubeau et al., 2009). Se ignoran los primeros y últimos 0,25 s de cada toma.</p>
+      <p class="note">Ojo: en /u/ e /i/ el primer formante refuerza H1 cuando la F0 se le acerca (en voces femeninas, cerca de Fa#4–Sol4; en masculinas, cerca de Mi♭4–Fa4; F1 del español según Martínez Celdrán, 1995), y en /a/ el 2.º armónico cruza F1 en la zona de pasaje. Un salto de H1–H2 puede deberse a la resonancia y no sólo a un cambio de mecanismo; interpretalo junto con la curva de F0 y tu escucha. Por encima de la línea H1 = H2 domina el 1.er armónico, más típico de M2; por debajo domina el 2.º, más típico de M1 (Lamesch et al., 2012). Un pasaje sin salto no descarta un cambio de mecanismo: puede ocurrir sin salto si la intensidad baja (Roubeau et al., 2009). Se ignoran los primeros y últimos 0,25 s de cada toma.</p>
       <h3 class="ch">Intensidad relativa por nota</h3>
       <canvas class="chart sm" id="pInt"></canvas>
       <div class="scroll"><table><thead><tr><th>Sonido</th><th>Subida ↑</th><th>Bajada ↓</th><th>Distancia ↑↓</th><th>Cambio H1–H2</th><th>Inestab.</th></tr></thead><tbody id="pTab"></tbody></table></div>
@@ -315,21 +317,18 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <p>Tomá aire y sostené «a» todo lo que puedas, sin forzar.</p>
       <div class="timer" id="tmfT">0,0 s</div>
       <div class="row"><button class="b p" id="tmfBtn">Medir TMF</button><span class="note" id="tmfBest"></span></div>
+      <div class="status" id="tStatus" aria-live="polite"></div>
     </div>
-    <div class="panel">
-      <h2>Cociente s/<span class="szv">e</span></h2>
-      <p>Sostené «sss» todo lo que puedas; después, la vocal «<span class="szv">e</span>», también todo lo que puedas. Un cociente cercano a 1 es lo esperable. En español se usa una vocal en lugar de la /z/ sonora del inglés.</p>
-      <div class="chips" id="szVow" role="radiogroup" aria-label="Vocal del cociente">
-        <button class="chip2" data-v="e" aria-checked="true">s/e</button>
-        <button class="chip2" data-v="a" aria-checked="false">s/a</button>
-      </div>
+    <div class="panel" id="szPanel">
+      <h2>Cociente s/z</h2>
+      <p>Tomá aire y sostené «sss» todo lo que puedas. Después, tomá aire otra vez y sostené «zzz», como el zumbido de una abeja, también todo lo que puedas. Un cociente cercano a 1 es lo esperable.</p>
       <div class="read">
         <div><b id="sT">—</b><span>/s/ (s)</span></div>
-        <div><b id="zT">—</b><span>/<span class="szv">e</span>/ (s)</span></div>
-        <div><b id="szR">—</b><span>Cociente s/<span class="szv">e</span></span></div>
+        <div><b id="zT">—</b><span>/z/ (s)</span></div>
+        <div><b id="szR">—</b><span>Cociente s/z</span></div>
       </div>
-      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /<span class="szv">e</span>/</button></div>
-      <div class="status" id="tStatus" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px"><button class="b" id="sBtn">Medir /s/</button><button class="b" id="zBtn">Medir /z/</button></div>
+      <div class="status" id="szStatus" aria-live="polite"></div>
     </div>
   </section>
 
@@ -409,8 +408,10 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <p id="tmInfo"></p>
     <div class="foco" hidden></div>
     <div class="timer" id="tmClock">0:00</div>
+    <p class="note" style="margin:6px 0 2px">Avance del ejercicio</p>
     <div class="pbar"><i id="tmBar"></i></div>
-    <div class="lvl"><i id="tmLvl"></i></div>
+    <p class="note" id="tmLvlLab" style="margin:10px 0 2px">Tu voz: cuando está verde, el reloj avanza</p>
+    <div class="lvl" id="tmLvlBox"><i id="tmLvl"></i></div>
     <p class="note" id="tmHint"></p>
     <div class="row" style="margin-top:12px"><button class="b p" id="tmGo">Empezar</button><button class="b" id="tmClose">Cerrar</button></div>
   </div>
@@ -420,7 +421,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
   <div class="card">
     <h2>Automasaje laríngeo</h2>
     <div class="foco" hidden></div>
-    <div class="warnbox"><b>Antes de empezar.</b> Hacé sólo las maniobras que te enseñó tu fono en sesión. Usá una presión cómoda: puede quedar un poco de sensibilidad, pero no debe doler. <b>Pará enseguida</b> si sentís mareo, náuseas o sensación de desvanecimiento. No presiones los dos costados del cuello al mismo tiempo (por las arterias carótidas). Si sos mayor o tenés problemas cardíacos, consultalo antes con tu médico.</div>
+    <div class="warnbox"><b>Antes de empezar.</b> Hacé el automasaje sólo si tu fono te lo indicó, te lo explicó y lo practicaron juntos en sesión, y sólo con las maniobras que te enseñó. Usá una presión cómoda: no debe doler. Si sentís alguna molestia o mareo, pará y contáselo a tu fono.</div>
     <h3>1. Antes</h3>
     <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT0v">5</b>/10<input type="range" id="masT0" min="0" max="10" step="1" value="5"></label>
     <div class="row"><button class="b p" id="masPre">Medir antes (/a/ 3 s)</button></div>
@@ -533,7 +534,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <tr style="box-shadow:inset 4px 0 0 #2f9e44"><td style="padding-left:10px">Carta de vocales</td><td><b style="color:#2f9e44">Musculoesquelético</b> · modificación orofacial<br><i>Retroalimentación aumentada</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #0c8599"><td style="padding-left:10px">Foco transversal</td><td><b style="color:#0c8599">Respiratorio</b> · apoyo o coordinación respiratoria; también postura o mínimo esfuerzo<br><i>Segundo foco simultáneo</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #c2255c"><td style="padding-left:10px">Habla espontánea</td><td><b style="color:#c2255c">Participación</b> · la técnica trabajada, de cualquier subsistema, en el habla espontánea<br><i>Autoevaluación (esfuerzo 0–10) y retroalimentación aumentada (CPPS)</i></td></tr>
-      <tr style="box-shadow:inset 4px 0 0 #868e96"><td style="padding-left:10px">CPPS, s/e</td><td><b style="color:#868e96">Mediciones de resultado (no son herramientas de la taxonomía)<br><i>Autoevaluación</i></b></td></tr>
+      <tr style="box-shadow:inset 4px 0 0 #868e96"><td style="padding-left:10px">CPPS, s/z</td><td><b style="color:#868e96">Mediciones de resultado (no son herramientas de la taxonomía)<br><i>Autoevaluación</i></b></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #adb5bd"><td style="padding-left:10px">Plan, metas y registro de la práctica</td><td><b style="color:#adb5bd">—<br><i>Programa domiciliario y práctica deliberada (dosis)</i></b></td></tr>
     </table>
     <p><b>Foco transversal.</b> Pedirle al paciente que atienda a dos grados de libertad a la vez (por ejemplo, el apoyo respiratorio mientras hace fonación con sorbete) vuelve la tarea más exigente (Van Stan et al., 2015). Por eso la respiración no figura como ejercicio aislado: el fono elige un foco transversal y la app lo recuerda en todas las tareas fonatorias.</p>
@@ -545,13 +546,16 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 
     <h3>Ejercicios del plan</h3>
     <p><b>Fonación con sorbete en agua.</b> Es un ejercicio de tracto vocal semiocluido. En un modelo computacional, la semioclusión en los labios eleva la presión supraglótica e intraglótica, reduce la amplitud de vibración y el choque entre los pliegues, y da al paciente la sensación de contrapresión y de vibración en la cara (Titze, 2006); es una simulación, no un estudio con pacientes. En un ensayo aleatorizado con grupo control simulado (35 pacientes con disfonía, 3 semanas), la terapia de resistencia en agua (tubo de 10 mm en 2 cm de agua) redujo el índice de discapacidad vocal (VHI) y los pacientes refirieron más comodidad y mejor calidad vocal percibida, sin cambios en las medidas objetivas; la vibración de labios y el sorbete en el aire mejoraron el índice de severidad de la disfonía (DSI). Además de las sesiones, se pidió practicar en casa al menos 5 minutos por día (Meerschman et al., 2019).</p>
+    <p><b>Qué registra el reloj.</b> En el sorbete, la /m/ y la sirena, el reloj avanza sólo mientras el micrófono detecta sonido y se detiene en las pausas para respirar: la meta en minutos es tiempo de sonido, no tiempo total. La app no puede saber si el paciente usa el sorbete, si hay burbujas o si la técnica es la correcta; registra la cantidad de práctica, y la calidad depende de lo enseñado en sesión.</p>
     <p><b>Voz resonante con /m/.</b> El tarareo es una de las formas de terapia de voz resonante: buscar un tono cómodo, sentir la vibración en el puente nasal, pasar de /m/ a /m…a/ y luego a palabras, frases y habla. Una revisión sistemática de 9 estudios (2 ensayos aleatorizados) calificó la evidencia de la terapia de voz resonante como moderada; la mayoría de los estudios fueron pequeños y sin grupo control (Yiu et al., 2017). Las consonantes nasales también son semioclusiones del tracto vocal (Titze, 2006).</p>
-    <p><b>Sirena (glissandos).</b> Titze (2006) propone glissandos repetidos a través de la semioclusión, ampliando el rango de a poco (al principio puede no pasar de una quinta). En el programa de Meerschman et al. (2019), los glissandos ascendentes y descendentes con vibración de labios, sorbete o tubo en agua formaban parte de la práctica. Los glissandos son además dos de los cuatro ejercicios de función vocal de Stemple: subir de la nota más grave a la más aguda y bajar de la más aguda a la más grave, con /o/, suave y con foco frontal. En el ensayo original, 35 mujeres jóvenes con voz normal fueron asignadas al azar a ejercicios, a un programa simulado o a un grupo control; tras 4 semanas, sólo el grupo que hizo los ejercicios aumentó el tiempo máximo de fonación y el volumen de fonación, bajó el flujo en el tono agudo y amplió el rango hacia los graves (Stemple et al., 1994). La app propone los glissandos con «u» o con vibración de labios, como semioclusión.</p>
+    <p><b>Sirena (glissandos).</b> Titze (2006) propone glissandos repetidos a través de la semioclusión, ampliando el rango de a poco (al principio puede no pasar de una quinta). En el programa de Meerschman et al. (2019), los glissandos ascendentes y descendentes con vibración de labios, sorbete o tubo en agua formaban parte de la práctica. Los glissandos son además dos de los cuatro ejercicios de función vocal de Stemple: subir de la nota más grave a la más aguda y bajar de la más aguda a la más grave, con /o/, suave y con foco frontal. En el ensayo original, 35 mujeres jóvenes con voz normal fueron asignadas al azar a ejercicios, a un programa simulado o a un grupo control; tras 4 semanas, sólo el grupo que hizo los ejercicios aumentó el tiempo máximo de fonación y el volumen de fonación, bajó el flujo en el tono agudo y amplió el rango hacia los graves (Stemple et al., 1994). La app propone los glissandos con «u» o con vibración de labios, como semioclusión; Farías (2007, 2020) indica sirenas ascendentes y descendentes con /u/ en distintos momentos del día, como ejercicio de acción indirecta.</p>
     <p><b>Tiempo máximo de fonación como ejercicio.</b> Los ejercicios de función vocal de Stemple son un programa domiciliario: sostener /i/ el mayor tiempo posible en una nota cómoda, los dos glissandos y sostener cinco notas con /o/, dos veces por día, mientras el paciente anota sus tiempos de fonación (Stemple et al., 1994). Una revisión sistemática de 21 estudios encontró evidencia moderada a fuerte a su favor; el TMF fue la medida de resultado más usada, con un efecto global moderado. Los autores atribuyen parte del éxito al monitoreo de la práctica: en uno de los estudios, el grupo con práctica supervisada mejoró más que el grupo sin supervisión (Angadi et al., 2019).</p>
     <p><b>Plan y registro de la práctica.</b> En un ensayo cruzado con 13 pacientes, el apoyo con videos de los ejercicios en un reproductor portátil duplicó la frecuencia de práctica en casa y aumentó la confianza, el compromiso y la importancia que los pacientes daban a practicar. Los participantes contaban sus prácticas con un contador manual, y dos dijeron que les servía de recordatorio (van Leer y Connor, 2012). La app registra la práctica de cada día y muestra el cumplimiento de la última semana, que el fono puede revisar en la consulta.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Angadi, V., Croake, D., y Stemple, J. (2019). Effects of vocal function exercises: A systematic review. <i>Journal of Voice, 33</i>(1), 124.e13–124.e34. <a href="https://doi.org/10.1016/j.jvoice.2017.08.031" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2017.08.031</a></li>
+      <li>Farías, P. G. (2007). <i>Ejercicios que restauran la función vocal: Observaciones clínicas</i>. Librería Akadia.</li>
+      <li>Farías, P. G. (2020). <i>Ejercicios que restauran la función vocal: Observaciones clínicas</i> (2.ª ed.). Librería Akadia Editorial.</li>
       <li>Meerschman, I., Van Lierde, K., Ketels, J., Coppieters, C., Claeys, S., y D’haeseleer, E. (2019). Effect of three semi-occluded vocal tract therapy programmes on the phonation of patients with dysphonia: Lip trill, water-resistance therapy and straw phonation. <i>International Journal of Language &amp; Communication Disorders, 54</i>(1), 50–61. <a href="https://doi.org/10.1111/1460-6984.12431" target="_blank" rel="noopener">https://doi.org/10.1111/1460-6984.12431</a></li>
       <li>Stemple, J. C., Lee, L., D’Amico, B., y Pickup, B. (1994). Efficacy of vocal function exercises as a method of improving voice production. <i>Journal of Voice, 8</i>(3), 271–278. <a href="https://doi.org/10.1016/S0892-1997(05)80299-1" target="_blank" rel="noopener">https://doi.org/10.1016/S0892-1997(05)80299-1</a></li>
       <li>Titze, I. R. (2006). Voice training and therapy with a semi-occluded vocal tract: Rationale and scientific underpinnings. <i>Journal of Speech, Language, and Hearing Research, 49</i>(2), 448–459. <a href="https://doi.org/10.1044/1092-4388(2006/035)" target="_blank" rel="noopener">https://doi.org/10.1044/1092-4388(2006/035)</a></li>
@@ -567,7 +571,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Calidad vocal (CPPS)</h3>
-    <p>La prominencia del pico cepstral suavizado (CPPS) se propuso como correlato acústico de la voz soplada (Hillenbrand y Houde, 1996). La app reproduce el procedimiento de Praat (Boersma y Weenink, 2025): PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz y recta de tendencia robusta. Es una traducción fiel del código fuente de Praat 6.4: comparada con Praat 6.4.27 en 4 grabaciones reales (vocal normal, vocal soplada y frase), la diferencia fue menor a 0,005 dB. Las mediciones hechas antes de diciembre de 2026 usaban un cálculo aproximado y figuran como «escala anterior». Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s.</p>
+    <p>La prominencia del pico cepstral suavizado (CPPS) se propuso como correlato acústico de la voz soplada (Hillenbrand y Houde, 1996). La app reproduce el procedimiento de Praat (Boersma y Weenink, 2025): PowerCepstrogram 60 / 0,002 / 5000 / 50; CPPS con suavizado de 0,01 s y 0,001 s, búsqueda de 60 a 330 Hz y recta de tendencia robusta. Es una traducción fiel del código fuente de Praat 6.4: comparada con Praat 6.4.27 en 4 grabaciones reales (vocal normal, vocal soplada y frase), la diferencia fue menor a 0,005 dB. Las mediciones hechas antes de diciembre de 2026 usaban un cálculo aproximado y figuran como «escala anterior». Vocal: se descartan los primeros 0,45 s y los últimos 0,15 s. Frase por defecto: «Ayer al mediodía vimos a mamá y a la abuela», toda sonora (sin consonantes sordas), como la frase sonora del CAPE-V, para que el CPPS de habla no baje por los segmentos sin voz. No es una frase validada; el fono puede cargar otras en Ajustes. La app compara cada frase sólo con tomas de la misma frase.</p>
     <p>Valores de referencia con Praat: Murton et al. (2020) en inglés; Delgado-Hernández et al. (2018) y Núñez-Batalla et al. (2019) en hablantes de español. Dependen del micrófono y de la sala, por eso conviene comparar a cada paciente consigo mismo.</p>
     <h4>Referencias</h4>
     <ul class="ref">
@@ -580,31 +584,37 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 
     <h3>Formantes y carta de vocales</h3>
     <p>Los formantes se calculan como «To Formant (burg)» de Praat con sus valores estándar: 5 formantes, techo de 5500 Hz (voz femenina) o 5000 Hz (masculina), ventana de 0,025 s y pre-énfasis desde 50 Hz. Comparados con Praat en grabaciones reales de vocal sostenida, la diferencia mediana fue menor a 0,5 Hz. En la carta se usa la mediana del tramo central de cada vocal (se descartan 0,5 s al inicio y 0,2 s al final). Con F0 alta (más de unos 350 Hz) la estimación pierde precisión en cualquier programa.</p>
-    <p>Las zonas sombreadas son valores normales de referencia (media ± 1 desviación estándar, por sexo). Por defecto se usa Martínez Celdrán (1995): 5 varones y 5 mujeres universitarios de 20 a 30 años, español peninsular, 30 emisiones de cada vocal en logatomos (vocal entre consonantes). Otras referencias elegibles: Bonzi et al. (2014), vocales sostenidas de 72 estudiantes universitarios argentinos de 20 a 30 años, micrófono a 10 cm, medidas con Praat (en ese estudio la F2 de /u/ tuvo mucha dispersión, ±430 Hz); y Rangel Navia et al. (2017), 66 mujeres y 45 varones colombianos de 18 a 24 años, vocales sostenidas en frase, sólo medias (se muestran como cruces). La carta compara además al paciente consigo mismo (primera carta frente a la última).</p>
-    <p>Área del triángulo /i a u/ (VSA), en kHz²: ½·|F1i(F2a − F2u) + F1a(F2u − F2i) + F1u(F2i − F2a)|. Índice de centralización de formantes (Sapir et al., 2010): FCR = (F2u + F2a + F1i + F1u) / (F2i + F1a). Sube cuando las vocales se centralizan; en adultos sanos de habla inglesa ronda 0,96–0,97. Delgado-Hernández (2017) usó el VSA y el FCR en hablantes de español con disartria. Los perfiles de cada vocal son esquemas didácticos, no a escala.</p>
+    <p>Las zonas sombreadas son valores normales de referencia (media ± 1 desviación estándar, por sexo). Por defecto se usa Martínez Celdrán (1995): 5 varones y 5 mujeres universitarios de 20 a 30 años, español peninsular, 30 emisiones de cada vocal en logatomos (vocal entre consonantes). Otras referencias elegibles: Bonzi et al. (2014), vocales sostenidas de 72 estudiantes universitarios argentinos de 20 a 30 años, micrófono a 10 cm, medidas con Praat (en ese estudio la F2 de /u/ tuvo mucha dispersión, ±430 Hz); y Rangel Navia et al. (2017), 66 mujeres y 45 varones colombianos de 18 a 24 años, vocales sostenidas en frase, sólo medias (se muestran como cruces). Para Chile: Sadowsky (2020), 61 hablantes de la provincia de Concepción (30 mujeres y 31 varones) de 16 a 19 años, de los cinco estratos socioeconómicos; vocales tónicas en palabras, leídas en frases y textos, medidas con Praat en los 30 ms centrales; sólo medias (cruces). Las vocales del castellano chileno son más centralizadas que las de otras variedades del español, por lo que conviene usar esta referencia con pacientes chilenos; como son vocales en lectura y no sostenidas, se espera que una vocal sostenida quede algo más periférica. La carta compara además al paciente consigo mismo (primera carta frente a la última).</p>
+    <p>Área del triángulo /i a u/ (VSA), en kHz²: ½·|F1i(F2a − F2u) + F1a(F2u − F2i) + F1u(F2i − F2a)|. Índice de centralización de formantes (Sapir et al., 2010): FCR = (F2u + F2a + F1i + F1u) / (F2i + F1a). Sube cuando las vocales se centralizan; en adultos sanos de habla inglesa ronda 0,96–0,97. Delgado-Hernández (2017) usó el VSA y el FCR en hablantes de español con disartria. El triángulo de «¿Cómo se forma cada vocal?» es un esquema articulatorio didáctico, no a escala. Para el paciente se explica sin formantes; la relación es: altura de la lengua y apertura de la boca → F1 (lengua alta, F1 bajo); lengua adelante o atrás → F2 (adelante, F2 alto); redondeo de labios → descenso de F2 y, en general, de todos los formantes. La carta ubica F2 en horizontal (alto a la izquierda) y F1 en vertical (bajo arriba), por eso reproduce la forma del triángulo articulatorio.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Bonzi, E. V., Grad, G. B., Maggi, A. M., y Muñoz, M. R. (2014). Study of the characteristic parameters of the normal voices of Argentinian speakers. <i>Papers in Physics, 6</i>, Artículo 060002. <a href="https://doi.org/10.4279/PIP.060002" target="_blank" rel="noopener">https://doi.org/10.4279/PIP.060002</a></li>
       <li>Delgado-Hernández, J. (2017). Estudio piloto sobre los valores acústicos de las vocales en español como indicadores de la gravedad de la disartria. <i>Revista de Neurología, 64</i>(3), 105–111. <a href="https://doi.org/10.33588/rn.6403.2016366" target="_blank" rel="noopener">https://doi.org/10.33588/rn.6403.2016366</a></li>
       <li>Martínez Celdrán, E. (1995). En torno a las vocales del español: Análisis y reconocimiento. <i>Estudios de Fonética Experimental, 7</i>, 195–218. <a href="https://hdl.handle.net/2445/113554" target="_blank" rel="noopener">https://hdl.handle.net/2445/113554</a></li>
       <li>Rangel Navia, H. J., Chinchilla Rodríguez, D. A., y Espinosa Calderón, J. L. (2017). Análisis de formantes vocálicos normalizados y no-normalizados para el español colombiano. <i>Revista Signos Fónicos, 2</i>(3), 22–40. <a href="https://doi.org/10.24054/01204211.v3.n3.2016.2032" target="_blank" rel="noopener">https://doi.org/10.24054/01204211.v3.n3.2016.2032</a></li>
+      <li>Sadowsky, S. (2020). Español con (otros) sonidos araucanos: La influencia del mapudungun en el sistema vocálico del castellano chileno. <i>Boletín de Filología, 55</i>(2), 33–75. <a href="https://doi.org/10.4067/S0718-93032020000200033" target="_blank" rel="noopener">https://doi.org/10.4067/S0718-93032020000200033</a></li>
       <li>Sapir, S., Ramig, L. O., Spielman, J. L., y Fox, C. (2010). Formant centralization ratio: A proposal for a new acoustic measure of dysarthric speech. <i>Journal of Speech, Language, and Hearing Research, 53</i>(1), 114–125. <a href="https://doi.org/10.1044/1092-4388(2009/08-0184)" target="_blank" rel="noopener">https://doi.org/10.1044/1092-4388(2009/08-0184)</a></li>
     </ul>
 
     <h3>Automasaje laríngeo</h3>
     <p>Ejercicio del plan, con medición antes y después: CPPS y F0 de una /a/ sostenida en tono e intensidad habituales y una autoevaluación de tensión o molestia de 0 a 10. La /a/ sostenida, la lectura y la autoevaluación son las tareas y medidas más usadas para estudiar la fatiga vocal; en voces sin disfonía el CPPS puede cambiar poco (de Araújo Torres et al., 2026). El fono marca en el editor del plan las maniobras enseñadas en sesión.</p>
-    <p>Las maniobras siguen el protocolo de automasaje de Tennyson (2013), derivado de la terapia circunlaríngea manual (Roy y Leeper, 1993) y de la terapia manual laríngea (Mathieson et al., 2009). Los métodos de terapia manual difieren en las técnicas, las estructuras que trabajan y los criterios de tensión (Rezaee Rad y Khoddami, 2024). Un metaanálisis de la terapia circunlaríngea mostró efectos grandes sobre la perturbación y el ruido, sin efecto comprobado sobre la F0 (Barsties v. Latoszek et al., 2024). Otro no encontró diferencias entre la terapia manual laríngea y otras terapias vocales directas (Ribeiro et al., 2018). Una revisión de alcance reciente concluye que la técnica manual combinada con ejercicios de voz rinde más sobre la voz, y que el masaje pasivo sirve sobre todo para la molestia y la tensión (Barsties von Latoszek et al., 2026). El efecto inmediato es muy variable entre personas (Dahl et al., 2022), por eso se compara a cada paciente consigo mismo. No hay estudios controlados del automasaje en casa.</p>
+    <p>Las maniobras son una adaptación para el paciente del procedimiento de palpación y masaje laríngeo de Farías (2016), basado en Aronson (1990): hombros y nuca, esternocleidomastoideos (de a un lado), maseteros, base de lengua, zona del hioides con elongación del tirohioideo, y lateralización laríngea. Los pasos que requieren a otra persona (espacio cricotiroideo, rebote de la cabeza) quedan para la sesión. El enfoque se relaciona con la terapia circunlaríngea manual (Roy y Leeper, 1993) y la terapia manual laríngea (Mathieson et al., 2009). Los métodos de terapia manual difieren en las técnicas, las estructuras que trabajan y los criterios de tensión (Rezaee Rad y Khoddami, 2024). Un metaanálisis de la terapia circunlaríngea mostró efectos grandes sobre la perturbación y el ruido, sin efecto comprobado sobre la F0 (Barsties v. Latoszek et al., 2024). Otro no encontró diferencias entre la terapia manual laríngea y otras terapias vocales directas (Ribeiro et al., 2018). Una revisión de alcance reciente concluye que la técnica manual combinada con ejercicios de voz rinde más sobre la voz, y que el masaje pasivo sirve sobre todo para la molestia y la tensión (Barsties von Latoszek et al., 2026). El efecto inmediato es muy variable entre personas (Dahl et al., 2022), por eso se compara a cada paciente consigo mismo. No hay estudios controlados del automasaje en casa.</p>
+    <p>La terapia manual laríngea busca modificar la tensión de la musculatura laríngea intrínseca y extrínseca y mejorar el rango de movimiento articular; la palpación también sirve para evaluar el sistema musculoesquelético laríngeo (Farías, 2016). Farías (2007, 2020) describe la técnica de Aronson y propone la <b>maniobra de lateralización con emisión</b>: mover la laringe de un lado al otro mientras el paciente sostiene una vocal en tono cómodo (por ejemplo, /i/). En una laringe sana se escuchan dos tonos alternados; en la hiperfunción la emisión se mantiene igual, por la fijación laríngea. Sirve para valorar la tensión antes y después del masaje (Farías, 2016).</p>
+    <p><b>Precauciones.</b> Evitar presionar la zona del seno carotídeo, justo por encima del cartílago tiroides y por debajo del ángulo de la mandíbula. La manipulación laríngea está contraindicada en pacientes con tumores laríngeos o tiroideos (Farías, 2016). Estas precauciones las evalúa el fono antes de indicar el automasaje; al paciente la app sólo le pide hacerlo si el fono se lo indicó, se lo explicó y lo practicaron juntos en sesión, y que pare si siente molestia o mareo, para no alarmarlo. También conviene indicarle al paciente que no presione los dos costados del cuello al mismo tiempo, y valorar la edad y los antecedentes cardiovasculares antes de indicarlo.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>de Araújo Torres, R. V. N., Lopes, L. W., do Nascimento, M. A., da Trindade Duarte, J. M., y Silva, P. O. C. (2026). Phonatory tasks and outcome measures for assessing vocal fatigue: A scoping review. <i>Journal of Voice, 40</i>(4), 1242.e1–1242.e29. <a href="https://doi.org/10.1016/j.jvoice.2024.02.005" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2024.02.005</a></li>
+      <li>Aronson, A. E. (1990). <i>Clinical voice disorders: An interdisciplinary approach</i> (3.ª ed.). Thieme.</li>
       <li>Barsties v. Latoszek, B., Watts, C. R., y Hetjens, S. (2024). The efficacy of the manual circumlaryngeal therapy for muscle tension dysphonia: A systematic review and meta-analysis. <i>The Laryngoscope, 134</i>(1), 18–26. <a href="https://doi.org/10.1002/lary.30850" target="_blank" rel="noopener">https://doi.org/10.1002/lary.30850</a></li>
       <li>Barsties von Latoszek, B., Thijs, Z., Dammer, P.-M., y Ippers, M. M. (2026). Manual laryngeal therapy across clinical populations: A scoping review. <i>Journal of Clinical Medicine, 15</i>(21), Artículo 8671. <a href="https://doi.org/10.3390/jcm15218671" target="_blank" rel="noopener">https://doi.org/10.3390/jcm15218671</a></li>
       <li>Dahl, K. L., François, F. A., Buckley, D. P., y Stepp, C. E. (2022). Voice and speech changes in transmasculine individuals following circumlaryngeal massage and laryngeal reposturing. <i>American Journal of Speech-Language Pathology, 31</i>(3), 1368–1382. <a href="https://doi.org/10.1044/2022_AJSLP-21-00245" target="_blank" rel="noopener">https://doi.org/10.1044/2022_AJSLP-21-00245</a></li>
+      <li>Farías, P. G. (2016). <i>Guía clínica para el especialista en laringe y voz</i>. Akadia.</li>
+      <li>Farías, P. G. (2007). <i>Ejercicios que restauran la función vocal: Observaciones clínicas</i>. Librería Akadia.</li>
+      <li>Farías, P. G. (2020). <i>Ejercicios que restauran la función vocal: Observaciones clínicas</i> (2.ª ed.). Librería Akadia Editorial.</li>
       <li>Mathieson, L., Hirani, S. P., Epstein, R., Baken, R. J., Wood, G., y Rubin, J. S. (2009). Laryngeal manual therapy: A preliminary study to examine its treatment effects in the management of muscle tension dysphonia. <i>Journal of Voice, 23</i>(3), 353–366. <a href="https://doi.org/10.1016/j.jvoice.2007.10.002" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2007.10.002</a></li>
       <li>Ribeiro, V. V., Pedrosa, V., Silverio, K. C. A., y Behlau, M. (2018). Laryngeal manual therapies for behavioral dysphonia: A systematic review and meta-analysis. <i>Journal of Voice, 32</i>(5), 553–563. <a href="https://doi.org/10.1016/j.jvoice.2017.06.019" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2017.06.019</a></li>
       <li>Rezaee Rad, A., y Khoddami, S. M. (2024). A narrative review on laryngeal manual therapy methods in muscle tension dysphonia: Manual techniques, target structures, and tension criteria. <i>Indian Journal of Otolaryngology and Head &amp; Neck Surgery, 76</i>(5), 3777–3792. <a href="https://doi.org/10.1007/s12070-024-04896-1" target="_blank" rel="noopener">https://doi.org/10.1007/s12070-024-04896-1</a></li>
       <li>Roy, N., y Leeper, H. A. (1993). Effects of the manual laryngeal musculoskeletal tension reduction technique as a treatment for functional voice disorders: Perceptual and acoustic measures. <i>Journal of Voice, 7</i>(3), 242–249. <a href="https://doi.org/10.1016/S0892-1997(05)80333-9" target="_blank" rel="noopener">https://doi.org/10.1016/S0892-1997(05)80333-9</a></li>
-      <li>Tennyson, S. (2013). Laryngeal self-massage. En A. Behrman y J. Haskell (Eds.), <i>Exercises for voice therapy</i> (2.ª ed., pp. 55–59). Plural Publishing.</li>
     </ul>
 
     <h3>Archivos de grabación (WAV)</h3>
@@ -620,27 +630,35 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 
     <h3>Ataque vocal</h3>
     <p>Medida acústica aproximada, no el tiempo de ataque vocal (VAT) con electroglotógrafo de Orlikoff et al. (2009) y Roark et al. (2012): inicio de energía, comienzo de la periodicidad (soplo previo) y tiempo de subida (10–90 %) hasta el fin de la subida inicial. Soplado si el soplo previo supera el umbral; golpeado si la subida es más corta que el umbral. Los umbrales son ajustables y orientativos; no salen de esos trabajos.</p>
+    <p>En la computadora, el micrófono suele aplicar supresión de ruido y control de volumen automáticos que suavizan los inicios y borran el soplo. Para medir ataques conviene el celular o un micrófono externo.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Orlikoff, R. F., Deliyski, D. D., Baken, R. J., y Watson, B. C. (2009). Validation of a glottographic measure of vocal attack. <i>Journal of Voice, 23</i>(2), 164–168. <a href="https://doi.org/10.1016/j.jvoice.2007.08.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2007.08.004</a></li>
       <li>Roark, R. M., Watson, B. C., Baken, R. J., Brown, D. J., y Thomas, J. M. (2012). Measures of vocal attack time for healthy young adults. <i>Journal of Voice, 26</i>(1), 12–17. <a href="https://doi.org/10.1016/j.jvoice.2010.09.009" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2010.09.009</a></li>
     </ul>
 
-    <h3>Tiempos (TMF y s/e)</h3>
-    <p>El cociente s/z se propuso como indicador de patología laríngea: cerca de 1,0 en voces normales y mayor de 1,4 en la mayoría de los casos con nódulos o pólipos (Eckel y Boone, 1981). En español el cociente se toma con /s/ frente a una vocal sostenida (/e/ o /a/), porque la /z/ sonora del inglés no existe en nuestro idioma.</p>
+    <h3>Tiempos (TMF y cociente s/z)</h3>
+    <p><b>TMF de /a/.</b> Está siempre disponible. En la evaluación clínica se sigue el protocolo de la Sociedad Europea de Laringología: /a/ tras una inspiración máxima, en tono e intensidad cómodos, con demostración previa y tres intentos, tomando el más largo (Farías, 2016).</p>
     <p>El TMF es una medida muy confiable: un solo intento ya es una buena aproximación y el promedio de varios la mejora; la variación entre días es mayor que entre intentos, por eso conviene mirar la tendencia de varios días. Los pacientes con disfonía tuvieron en promedio 6,6 s menos que los controles, pero todavía no se demostró que el TMF cambie de manera consistente después de la terapia (Speyer et al., 2010). Por eso la app muestra el mejor intento del día y compara al paciente consigo mismo.</p>
+    <p><b>Cociente s/z (opcional).</b> La pestaña lo muestra sólo si el fono lo incluye en el plan. Se propuso como indicador de patología laríngea: cerca de 1,0 en voces normales y mayor de 1,4 en la mayoría de los casos con nódulos o pólipos (Eckel y Boone, 1981). Como herramienta diagnóstica es débil, porque los valores de personas con y sin trastorno se superponen (Gilman, 2021); en esta app se usa para seguir al mismo paciente. La /z/ no es un fonema del español, pero se puede sostener como zumbido; a algunos pacientes les cuesta, por falta de costumbre o por la dentición (Gilman, 2021), y en ese caso conviene no indicarlo. Las versiones anteriores de la app usaban s/e o s/a; esas mediciones quedan en el historial con su vocal y no se comparan con el s/z.</p>
+    <p><b>/s/, /z/ y /a/ juntos.</b> Gilman (2021) propone mirar no sólo la duración sino la relación entre los tres sonidos: /s/ y /z/ son semiocluidas (sin voz y con voz) y /a/ tiene el tracto vocal abierto. En 218 pacientes describió patrones distintos (/s/ y /z/ parecidas y /a/ distinta; /z/ y /a/ parecidas y /s/ distinta; mixto; y los tres parecidos), y sugiere que si la /z/ dura más que la /a/ conviene empezar la terapia con sonidos semiocluidos, y si es al revés, con vocales abiertas. Usó un solo intento y duración cómoda, no máxima. Con el TMF y el s/z en el historial, el fono puede comparar los tres sonidos.</p>
+    <p><b>Valores de referencia, sólo orientativos.</b> Una revisión de más de 30 trabajos (Sicard y Menin-Sicard, 2024; informe sin revisión por pares) propone, para adultos de 15 a 65 años, un TMF de /a/ alterado por debajo de 10 s en mujeres y 12 s en varones, y patológico por debajo de 7 y 8 s; y un s/z normal entre 0,8 y 1,2. Los valores provienen de protocolos distintos, no son de hispanohablantes y los autores aclaran que no son límites rígidos. La app no los usa para clasificar: compara al paciente consigo mismo.</p>
+    <p><b>Cómo mide la app.</b> El tiempo empieza con el sonido y termina después de 0,5 s sin sonido. Los bajones más cortos dentro de una emisión se cuentan como parte de ella. La /s/ tiene mucha menos energía que una vocal y se apaga al final del aire, así que para seguirla la app usa un umbral más bajo y espera 0,8 s antes de cortar. Aun así conviene medirla con el celular a la distancia indicada (unos 10 cm) y en un lugar silencioso.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Eckel, F. C., y Boone, D. R. (1981). The s/z ratio as an indicator of laryngeal pathology. <i>Journal of Speech and Hearing Disorders, 46</i>(2), 147–149. <a href="https://doi.org/10.1044/jshd.4602.147" target="_blank" rel="noopener">https://doi.org/10.1044/jshd.4602.147</a></li>
+      <li>Farías, P. G. (2016). <i>Guía clínica para el especialista en laringe y voz</i>. Akadia.</li>
+      <li>Gilman, M. (2021). Revisiting sustained phonation time of /s/, /z/, and /a/. <i>Journal of Voice, 35</i>(6), 935.e13–935.e18. <a href="https://doi.org/10.1016/j.jvoice.2020.03.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2020.03.012</a></li>
+      <li>Sicard, E., y Menin-Sicard, A. (2024). <i>Maximum phonation time, s/z and a/z ratio: Reference values for speech-language pathologists</i> [Informe de investigación, hal-04630177]. HAL. <a href="https://hal.science/hal-04630177" target="_blank" rel="noopener">https://hal.science/hal-04630177</a></li>
       <li>Speyer, R., Bogaardt, H. C. A., Passos, V. L., Roodenburg, N. P. H. D., Zumach, A., Heijnen, M. A. M., Baijens, L. W. J., Fleskens, S. J. H. M., y Brunings, J. W. (2010). Maximum phonation time: Variability and reliability. <i>Journal of Voice, 24</i>(3), 281–284. <a href="https://doi.org/10.1016/j.jvoice.2008.10.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2008.10.004</a></li>
     </ul>
 
     <h3>Pasajes</h3>
     <p>Se analiza todo el glissando, separando subida y bajada en la nota más aguda. Si el paciente no llega con el aire, puede grabarlas en dos tomas y la app las une. Para cada dirección: salto de F0 (quiebre) y cambio de H1–H2 por semitono, y la nota donde ocurren. La distancia ↑↓ es la diferencia entre la nota de cambio al subir y al bajar. Los mecanismos laríngeos M1 y M2 se describen en Henrich (2006) y Roubeau et al. (2009).</p>
     <ul>
-      <li><b>Zona clave Mi4–Fa4 (naranja)</b>: criterio clínico. La primera transición en sopranos se ubica típicamente alrededor de Mi4–Fa4, ~340 Hz (Garnier et al., 2012).</li>
+      <li><b>Zona clave (naranja)</b>: criterio clínico, según la voz elegida. Femenina: Mi4–Fa4; la primera transición en sopranos se ubica típicamente alrededor de Mi4–Fa4, ~340 Hz (Garnier et al., 2012). Masculina: Si♭3–Fa4. En 11 cantantes líricos varones, el punto donde el F1 deja de seguir al 2.º armónico (inicio del pasaje) se ubicó entre Si♭3 y Do#4 en bajos, Do#4 y Mi4 en barítonos, y Re#4 y Fa#4 en tenores, en vocales abiertas posteriores (Neumann et al., 2005). Coincide con la transición M1→M2 promedio al subir en varones, Si♭3 (Roubeau et al., 2009), y con la observación clínica: muchos empiezan a tironear desde Si3, llegan hasta Mi4 y tienen dificultades marcadas en Fa4.</li>
       <li><b>Transición M1/M2 promedio (gris)</b>: en glissandos, M1→M2 a 312 Hz (Mi♭4) en mujeres y 238 Hz (Si♭3) en varones; M2→M1 a 279 Hz (Do#4) y 195 Hz (Sol3). Salto promedio: 1,5 y 2 st en mujeres; 5,5 y 4 st en varones (Roubeau et al., 2009). Un cambio de mecanismo puede ocurrir sin salto si baja la intensidad.</li>
-      <li><b>H1–H2</b>: en general domina H1 en M2 y H2 en M1, por el mayor cociente de apertura en M2 (Lamesch et al., 2012). Está influido por los formantes: en /u/ e /i/ el F1 refuerza H1 cerca de Re4–Mi4.</li>
+      <li><b>H1–H2</b>: en general domina H1 en M2 y H2 en M1, por el mayor cociente de apertura en M2 (Lamesch et al., 2012). Está influido por los formantes: en /u/ e /i/ el F1 refuerza H1 cuando la F0 se le acerca (cerca de Fa#4–Sol4 en voces femeninas y de Mi♭4–Fa4 en masculinas, con los F1 del español de Martínez Celdrán, 1995).</li>
       <li><b>Cruce H2/F1 (franja del color de la vocal)</b>: el cambio de timbre ocurre cuando el 2.º armónico supera al primer formante, una octava por debajo del F1 de cada vocal (Bozeman, 2010, 2025). La app usa valores típicos de F1 por vocal y sexo; es una estimación, no una medición del paciente.</li>
     </ul>
     <h4>Referencias</h4>
@@ -650,6 +668,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <li>Garnier, M., Henrich, N., Crevier-Buchman, L., Vincent, C., Smith, J., y Wolfe, J. (2012). Glottal behavior in the high soprano range and the transition to the whistle register. <i>The Journal of the Acoustical Society of America, 131</i>(1), 951–962. <a href="https://doi.org/10.1121/1.3664008" target="_blank" rel="noopener">https://doi.org/10.1121/1.3664008</a></li>
       <li>Henrich, N. (2006). Mirroring the voice from Garcia to the present day: Some insights into singing voice registers. <i>Logopedics Phoniatrics Vocology, 31</i>(1), 3–14. <a href="https://doi.org/10.1080/14015430500344844" target="_blank" rel="noopener">https://doi.org/10.1080/14015430500344844</a></li>
       <li>Lamesch, S., Doval, B., y Castellengo, M. (2012). Toward a more informative voice range profile: The role of laryngeal vibratory mechanisms on vowels dynamic range. <i>Journal of Voice, 26</i>(5), 672.e9–672.e18. <a href="https://doi.org/10.1016/j.jvoice.2012.01.005" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2012.01.005</a></li>
+      <li>Neumann, K., Schunda, P., Hoth, S., y Euler, H. A. (2005). The interplay between glottis and vocal tract during the male passaggio. <i>Folia Phoniatrica et Logopaedica, 57</i>(5–6), 308–327. <a href="https://doi.org/10.1159/000087084" target="_blank" rel="noopener">https://doi.org/10.1159/000087084</a></li>
       <li>Roubeau, B., Henrich, N., y Castellengo, M. (2009). Laryngeal vibratory mechanisms: The notion of vocal register revisited. <i>Journal of Voice, 23</i>(4), 425–438. <a href="https://doi.org/10.1016/j.jvoice.2007.10.014" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2007.10.014</a></li>
     </ul>
 
@@ -971,9 +990,11 @@ const store = {
 let inFrame = false; try { inFrame = window.self !== window.top; } catch(e){ inFrame = true; }
 if (/tiiny/.test(location.hostname) || /tiiny/.test(document.referrer) || inFrame) document.body.classList.add("banner");
 
-const DEF_PHR = ["Ayer al mediodía vimos a mamá y a la abuela. (prueba, no validada)"];
+const DEF_PHR = ["Ayer al mediodía vimos a mamá y a la abuela."];
+const OLD_PHR = "Ayer al mediodía vimos a mamá y a la abuela. (prueba, no validada)";
 const cfg = Object.assign({asp: 40, hard: 20, sens: 10, code: "", phrases: DEF_PHR, ph: 0}, store.get("cfg", {}));
 if (!Array.isArray(cfg.phrases) || !cfg.phrases.length) cfg.phrases = DEF_PHR.slice();
+cfg.phrases = cfg.phrases.map(t => t === OLD_PHR ? DEF_PHR[0] : t);
 const curPhrase = () => cfg.phrases[Math.min(cfg.ph || 0, cfg.phrases.length - 1)];
 function renderPhrases(){
   const sel = $("cpPh"); if (!sel) return;
@@ -1140,10 +1161,11 @@ function startMeasure(btn){
 }
 function setBusy(b){
   if (b) return;
+  if ($("vGuide")) $("vGuide").hidden = true;
   busy = false; if (activeBtn){ activeBtn.textContent = activeBtn.dataset.txt; activeBtn = null; }
   document.querySelectorAll(MBTN).forEach(el => el.disabled = false);
 }
-function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus","pStatus","vStatus","masStatus","habStatus"].forEach(id => $(id).textContent = ""); }
+function cancel(){ task = null; rec = null; runId++; setBusy(false); ["atkStatus","cpStatus","tStatus","pStatus","vStatus","masStatus","habStatus","szStatus"].forEach(id => $(id).textContent = ""); }
 $("atkBtn").addEventListener("click", e => {
   if (!startMeasure(e.currentTarget)) return;
   let quiet = 0, ph = "quiet", trig = 0, last = performance.now();
@@ -1221,7 +1243,7 @@ async function measureCPPS(kind, btn){
   const mean = fs.reduce((a, b) => a + b, 0)/fs.length;
   const st = fs.map(f => 12*Math.log2(f/mean)), sd = Math.sqrt(st.reduce((a, b) => a + b*b, 0)/st.length);
   const phrase = kind === "vocal" ? "" : curPhrase();
-  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 3 && h.task === kind && (kind === "vocal" || (h.phrase || DEF_PHR[0]) === phrase));
+  const prev = [...hist].reverse().find(h => h.type === "cpps" && h.v === 3 && h.task === kind && (kind === "vocal" || ((h.phrase || DEF_PHR[0]) === OLD_PHR ? DEF_PHR[0] : (h.phrase || DEF_PHR[0])) === phrase));
   $("cpStatus").textContent = "";
   $("cpRes").hidden = false;
   $("cpVal").textContent = f1(r.cpps);
@@ -1232,7 +1254,7 @@ async function measureCPPS(kind, btn){
   const d0 = new Date(), tag = d0.toLocaleDateString("en-CA").replace(/-/g, "") + "_" + String(d0.getHours()).padStart(2, "0") + String(d0.getMinutes()).padStart(2, "0") + String(d0.getSeconds()).padStart(2, "0");
   const fname = `${cfg.code || "SINCODIGO"}_${kind}_${tag}_app${r.cpps.toFixed(2).replace(".", ",")}.wav`;
   lastTake = {x: cut, name: fname};
-  $("cpWavNote").textContent = "Es el mismo tramo que analizó la app, para comparar con Praat. Se guarda como " + fname + " (código del paciente, tarea, fecha y hora, y el CPPS de la app). El archivo queda sólo en este dispositivo. Más detalles en «Para el terapeuta».";
+  $("cpWavNote").textContent = "Podés descargar la grabación para mandársela a tu fono. Queda guardada sólo en este celular.";
   addHist({type: "cpps", v: 3, task: kind, cpps: +r.cpps.toFixed(2), f0: Math.round(mean), sd: +sd.toFixed(2), file: fname, phrase});
   drawSpecgram($("cpSg"), cut, 1024, Math.round(sr*.01), 5000);
 }
@@ -1255,14 +1277,16 @@ $("cpSpeech").addEventListener("click", e => measureCPPS("frase", e.currentTarge
 /* ---------- TMF y s/z ---------- */
 function sustain(kind, show){
   return new Promise(res => {
+    // La /s/ tiene menos energía que una vocal: umbral más bajo para seguirla y tolerancia mayor a los bajones.
+    // Los bajones breves dentro de una emisión continua se cuentan (no cortan ni descuentan tiempo).
     let ph = "wait", t1 = 0, secs = 0, off = 0, last = 0;
+    const thr = kind === "s" ? Math.max(4, cfg.sens - 6) : cfg.sens, gap = kind === "s" ? .8 : .5;
     task = (rel, t) => {
       const dt = last ? (t - last)/1000 : 0; last = t;
-      const on = rel >= cfg.sens;
-      if (ph === "wait"){ if (on){ ph = "on"; t1 = t; } return; }
-      if (on){ secs += dt; off = 0; } else off += dt;
+      if (ph === "wait"){ if (rel >= cfg.sens){ ph = "on"; t1 = t; } return; }
+      if (rel >= thr){ secs += dt + off; off = 0; } else off += dt;
       show(secs);
-      if (off > .5){ task = null; res(secs); }
+      if (off > gap){ task = null; res(secs); }
     };
   });
 }
@@ -1276,20 +1300,16 @@ $("tmfBtn").addEventListener("click", async e => {
   if (s > .8){ addHist({type: "tmf", secs: +s.toFixed(1)}); const best = Math.max(...hist.filter(h => h.type === "tmf" && h.date === today()).map(h => h.secs)); $("tmfBest").textContent = `Mejor de hoy: ${fmtS(best)}`; }
 });
 let sDur = null, zDur = null;
-cfg.szv = cfg.szv === "a" ? "a" : "e";
-function setSzv(v){ cfg.szv = v; store.set("cfg", cfg); document.querySelectorAll(".szv").forEach(el => el.textContent = v); document.querySelectorAll("#szVow .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v)); zDur = null; updSZ(); }
-document.querySelectorAll("#szVow .chip2").forEach(b => b.addEventListener("click", () => setSzv(b.dataset.v)));
-setSzv(cfg.szv);
 function updSZ(){ $("sT").textContent = sDur == null ? "—" : f1(sDur); $("zT").textContent = zDur == null ? "—" : f1(zDur); $("szR").textContent = sDur && zDur ? (sDur/zDur).toFixed(2).replace(".", ",") : "—"; }
 async function measureSZ(which, btn){
   if (!startMeasure(btn)) return; const id = runId;
-  $("tStatus").textContent = which === "s" ? "Sostené «sss»…" : `Sostené «${cfg.szv}»…`;
+  $("szStatus").textContent = which === "s" ? "Sostené «sss»…" : "Sostené «zzz»…";
   const s = await sustain(which, v => { $(which + "T").textContent = f1(v); });
   if (id !== runId) return;
-  setBusy(false); $("tStatus").textContent = "";
+  setBusy(false); $("szStatus").textContent = "";
   if (which === "s") sDur = s; else zDur = s;
   updSZ();
-  if (sDur && zDur){ addHist({type: "sz", vz: cfg.szv, s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("tStatus").textContent = "Guardado en el historial."; }
+  if (sDur && zDur){ addHist({type: "sz", vz: "z", s: +sDur.toFixed(1), z: +zDur.toFixed(1), ratio: +(sDur/zDur).toFixed(2)}); $("szStatus").textContent = "Guardado en el historial."; }
 }
 $("sBtn").addEventListener("click", e => measureSZ("s", e.currentTarget));
 $("zBtn").addEventListener("click", e => measureSZ("z", e.currentTarget));
@@ -1356,13 +1376,13 @@ $("hClear").addEventListener("click", e => {
 /* ---------- plan diario ---------- */
 const CATALOG = [
   {id: "atk", sub: "fv", tool: "Contacto glótico", tool2: "Coordinación respiratoria", est: "Retroalimentación aumentada", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
-  {id: "tmf", sub: "fv", tool: "Contacto glótico", tool2: "Apoyo respiratorio", est: "Práctica deliberada", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En TMF y s/e, sostené «a» todo lo que puedas, sin forzar."},
+  {id: "tmf", sub: "fv", tool: "Contacto glótico", tool2: "Apoyo respiratorio", est: "Práctica deliberada", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En la pestaña TMF, sostené «a» todo lo que puedas, sin forzar."},
   {id: "cpps", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
   {id: "pas", sub: "fv", tool: "Modificación del tono", est: "Retroalimentación aumentada", kind: "auto", tab: "pasajes", name: "Pasajes (glissandos medidos)", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
-  {id: "sz", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "tiempos", name: "Cociente s/e", unit: "medición", def: 1, info: "En TMF y s/e, medí /s/ y después la vocal."},
-  {id: "sovt", sub: "so", tool: "Discriminación", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas. El reloj avanza mientras haya sonido."},
-  {id: "hum", sub: "so", tool: "Discriminación", tool2: "Función vocal", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a». El reloj avanza mientras haya sonido."},
-  {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Sirena (glissandos)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios. El reloj avanza mientras haya sonido."},
+  {id: "sz", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "tiempos", name: "Cociente s/z (opcional)", unit: "medición", def: 1, info: "En la pestaña TMF, medí /s/ y después /z/."},
+  {id: "sovt", sub: "so", tool: "Discriminación", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas."},
+  {id: "hum", sub: "so", tool: "Discriminación", tool2: "Función vocal", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a»."},
+  {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Sirena (glissandos)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios."},
   {id: "hab", sub: "par", tool: "Habla espontánea con la técnica trabajada", est: "Autoevaluación (esfuerzo 0–10)", kind: "hab", name: "Habla espontánea", unit: "tomas", def: 1, info: "Respondé una consigna hablando con tu voz trabajada; la app mide el CPPS y vos anotás el esfuerzo."},
   {id: "mas", sub: "me", tool: "Modificación del cuello", tool2: "Nocicepción", est: "Autoevaluación", kind: "timer", voiced: false, name: "Automasaje laríngeo", unit: "min", def: 8, info: "Las maniobras que te enseñó tu fono, con medición antes y después."}
 ];
@@ -1424,6 +1444,7 @@ const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":
 const DIAS = ["D","L","M","Mi","J","V","S"];
 function renderHoy(){
   renderFoco();
+  const szOn = plan.items.some(x => x.id === "sz"); $("szPanel").hidden = !szOn; $("navT").textContent = szOn ? "TMF y s/z" : "TMF";
   const its = planItems(), d = today(), st = dayStatus(d);
   const now = new Date();
   const ds = now.toLocaleDateString("es-AR", {weekday: "long", day: "numeric", month: "long"}); $("hoyDate").textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
@@ -1443,17 +1464,14 @@ function renderHoy(){
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function goTab(t){ const b = document.querySelector(`nav button[data-t="${t}"]`); if (b) b.click(); }
 
-/* automasaje laríngeo (Tennyson, 2013; Roy y Leeper, 1993; Mathieson et al., 2009) */
+/* automasaje laríngeo: maniobras adaptadas para el paciente del procedimiento de Farías (2016), basado en Aronson (1990) */
 const MAS = [
-  {id: "circ", name: "Círculos laterales", txt: "Con la mano izquierda, masajeá en círculos el lado derecho del cuello, desde debajo de la mandíbula hasta la clavícula. Subí y bajá 2 o 3 veces. Después, con la otra mano, el lado izquierdo."},
-  {id: "hioL", name: "Liberación del hioides", txt: "Con los dedos en la parte más alta del cuello, desplazá la laringe hacia un costado y sostenela mientras girás la cabeza hacia el lado contrario y tarareás una melodía corta (por ejemplo, «Feliz cumpleaños») en un tono cómodo. Repetí del otro lado."},
-  {id: "hioS", name: "Deslizamiento lateral del hioides", txt: "Pulgar e índice debajo del mentón: deslizalos con firmeza a lo largo del hioides, hacia atrás, en dirección a las orejas, 6 a 8 veces. Continuá el mismo movimiento bajando por los costados de la laringe hasta la clavícula."},
-  {id: "fuente", name: "La fuente", txt: "Con una mano, los dedos de un lado de la laringe y el pulgar del otro, debajo del mentón. Bajá despacio por los costados de la laringe haciendo círculos y marcando el movimiento hacia arriba. Volvé a subir igual. Bajá y subí 2 o 3 veces; después repetí un poco más hacia afuera, a los costados del cuello."},
-  {id: "tiron", name: "El tirón", txt: "Tomá la laringe por delante, lo más cerca posible de la línea media, y llevala hacia abajo con firmeza 6 a 8 veces (tiene que moverse la laringe, no sólo la piel), con la boca apenas abierta. Después poné los dedos a los costados de la laringe y tirá hacia abajo unas veces más."},
-  {id: "menea", name: "Meneos", txt: "Tres dedos de cada mano a los costados de la laringe: movela de lado a lado hasta que se desplace libremente, sin resistencia. Algún crujido pequeño es normal."},
-  {id: "lengua", name: "Presión de la base de la lengua", txt: "Con el pulgar o un nudillo, presioná hacia arriba en la línea media, donde se unen la mandíbula y el cuello, hasta sentir que sube la base de la lengua. Mantené una presión firme y pareja 20 a 60 segundos y soltá despacio, notando la garganta más abierta."},
-  {id: "tironS", name: "Tirón con sonido", txt: "Hacé el tirón despacio, con los dedos cerca de la línea media y la boca apenas abierta, mientras sostenés «u», «o», «a» e «i», cada una con un inicio soplado suave, con voz plena y en tu tono de habla (con voz muy suave el ejercicio rinde menos). Si cambian el tono o la calidad, permitilo y sostené ese sonido unos segundos. Si estás muy disfónico, reemplazá las vocales por un murmullo suave y suspendelo si te exige esfuerzo."},
-  {id: "vaiven", name: "Vaivén y presión con sonido", txt: "Mientras sostenés esas vocales sin cortar el sonido, empujá la laringe hacia atrás con pulsos suaves; después presioná y sostené 2 o 3 segundos. Alterná pulsos y presión 2 o 3 veces. Es habitual que el tono baje al empujar sobre el hioides: permitilo, sin buscarlo."}
+  {id: "nuca", name: "Hombros y nuca", txt: "Con la palma, apretá suave y deslizá desde la nuca hacia el hombro, varias veces. Después, con la otra mano, el otro lado. Aflojá los hombros mientras lo hacés."},
+  {id: "ecom", name: "Costados del cuello", txt: "Girá apenas la cabeza para que se marque el músculo del costado del cuello. Tomalo como si fuera el asa de una taza, entre el pulgar y los otros dedos, y amasalo suave desde atrás de la oreja hacia abajo, hasta el esternón. Primero un lado y después el otro, nunca los dos juntos."},
+  {id: "mand", name: "Mandíbula", txt: "Apoyá las palmas en las mejillas y deslizalas hacia abajo, dejando que la mandíbula caiga floja y acompañe el movimiento. Repetí varias veces."},
+  {id: "lengua", name: "Base de la lengua", txt: "Con la boca cerrada, sin apretar los dientes y la lengua apoyada en el piso de la boca, poné los dedos mayor y anular debajo de la mandíbula, en el centro. Deslizalos hacia los costados con presión suave. Repetí varias veces."},
+  {id: "hioides", name: "Alrededor del hioides", txt: "Con el pulgar y el índice, buscá el hueso duro que está arriba de la laringe, donde el cuello se une con la zona debajo del mentón (el hioides). Hacé movimientos suaves alrededor del hueso. Después apoyá los dedos justo debajo y deslizalos hacia abajo, hacia la laringe."},
+  {id: "lat", name: "Laringe hacia los costados", txt: "Apoyá cuatro dedos (todos menos el pulgar) en un costado de la laringe y empujala suave hacia el otro lado. Sostené unos segundos y soltá. Después hacé lo mismo desde el otro costado, con la otra mano."}
 ];
 // Dibujos esquemáticos propios de cada maniobra (no a escala)
 const MASFIG = (() => {
@@ -1467,22 +1485,20 @@ const MASFIG = (() => {
   const defs = '<defs><marker id="mah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1c7ed6"/></marker></defs>';
   const svg = inner => `<svg viewBox="0 0 120 112" class="masfig" aria-hidden="true">${defs}${inner}</svg>`;
   return {
-    circ: svg(front + loop(36, 42) + loop(36, 60) + loop(36, 78) + dot(36, 50) + ar("M22 40 L22 92") + ar("M22 92 L22 40")),
-    hioL: svg(front + dot(56, 46) + ar("M64 46 L84 46") + ar("M66 4 Q52 -2 40 6", 2.5) + txt(100, 22, "♪", 16)),
-    hioS: svg(front + dot(48, 37) + dot(72, 37) + ar("M46 34 L30 22") + ar("M74 34 L90 22") + `<path d="M47 58 L47 88 M73 58 L73 88" fill="none" stroke="#1c7ed6" stroke-width="2" stroke-dasharray="3 3"/>`),
-    fuente: svg(front + dot(48, 52) + dot(72, 52) + loop(38, 60) + loop(38, 74) + loop(82, 60) + loop(82, 74)),
-    tiron: svg(front + dot(60, 58) + ar("M60 68 L60 94", 3.5)),
-    menea: svg(front + dot(46, 60) + dot(74, 60) + ar("M50 82 L70 82") + ar("M70 82 L50 82")),
-    lengua: svg(side + dot(72, 43) + ar("M72 64 L72 51", 3.5) + txt(96, 80, "20–60 s", 10)),
-    tironS: svg(front + dot(60, 58) + ar("M60 68 L60 94", 3.5) + txt(96, 22, "u o a i", 11) + `<path d="M86 26 q4 4 0 8 M92 24 q6 6 0 12" fill="none" stroke="#1c7ed6" stroke-width="2"/>`),
-    vaiven: svg(side + dot(70, 57) + ar("M94 57 L77 57", 3.5) + txt(98, 84, "u o a i", 11) + txt(98, 100, "pulsos", 10))
+    nuca: svg(front + dot(40, 90) + dot(80, 90) + ar("M38 94 Q26 99 16 102") + ar("M82 94 Q94 99 104 102")),
+    ecom: svg(front + `<path d="M34 24 L54 102" fill="none" stroke="#f08c00" stroke-width="5" stroke-linecap="round" opacity=".35"/>` + dot(36, 32) + ar("M30 40 L44 90") + txt(98, 86, "un lado", 10)),
+    mand: svg(front + dot(26, 4) + dot(94, 4) + ar("M24 8 L30 26") + ar("M96 8 L90 26")),
+    lengua: svg(front + dot(60, 39) + ar("M54 39 L40 37") + ar("M66 39 L80 37")),
+    hioides: svg(front + dot(48, 45) + dot(72, 45) + loop(60, 40) + ar("M47 50 L47 64") + ar("M73 50 L73 64")),
+    lat: svg(front + dot(78, 62) + ar("M74 82 L50 82") + txt(60, 100, "y al revés", 10))
   };
 })();
+function masSel(){ const v = (plan.mas || []).filter(x => MAS.some(m => m.id === x)); return v.length ? v : MAS.map(m => m.id); }
 let masPre = null, masRun = false, masLast = 0, masIt = null;
 function openMas(it){
   if (busy) cancel();
   masIt = it; masPre = null; masRun = false; $("masRes").innerHTML = ""; $("masStatus").textContent = ""; $("masGo").textContent = "Empezar reloj";
-  const sel = plan.mas || MAS.map(m => m.id);
+  const sel = masSel();
   $("masSteps").innerHTML = MAS.filter(m => sel.includes(m.id)).map((m, i) => `<li>${MASFIG[m.id] || ""}<div><b>${i + 1}. ${esc(m.name)}.</b> ${esc(m.txt)}</div></li>`).join("") + `<li class="note" style="display:block">Los dibujos son esquemas: el punto naranja es dónde van los dedos y la flecha azul, hacia dónde se mueven. El del costado muestra el cuello de perfil.</li>`;
   updMas(); $("masOv").hidden = false; $("masOv").querySelector(".card").scrollTop = 0;
 }
@@ -1529,7 +1545,7 @@ function openItem(id){
   if (busy) cancel();
   tmr = {it, run: false, last: 0};
   $("tmName").textContent = it.name; $("tmInfo").textContent = it.info || "";
-  $("tmGo").textContent = "Empezar"; $("tmHint").textContent = it.voiced ? "El reloj avanza sólo mientras hay sonido." : "";
+  $("tmGo").textContent = "Empezar"; $("tmHint").textContent = it.voiced ? "El reloj avanza sólo mientras hay sonido. Si parás para respirar, se detiene solo y sigue cuando volvés a hacer sonido." : ""; $("tmLvlLab").hidden = $("tmLvlBox").hidden = !it.voiced;
   updTimer(0); $("tmOv").hidden = false;
 }
 function updTimer(rel){
@@ -1670,7 +1686,7 @@ function renderEditor(){
     <label for="pfTxt" style="margin-top:6px">Texto que ve el paciente</label>
     <textarea id="pfTxt" rows="3" maxlength="200">${esc(f.txt || "")}</textarea>`;
   $("pfSel").addEventListener("change", () => { const o = FOCOS.find(x => x.id === $("pfSel").value); if (o && o.txt) $("pfTxt").value = o.txt; else if (o) { $("pfTxt").value = ""; $("pfTxt").focus(); } });
-  const masOn = plan.items.some(x => x.id === "mas"), sel = plan.mas || MAS.map(m => m.id);
+  const masOn = plan.items.some(x => x.id === "mas"), sel = masSel();
   $("peMas").innerHTML = `<p class="note" style="margin:8px 0 4px"><b>Automasaje:</b> marcá las maniobras que le enseñaste a este paciente.</p>` + MAS.map(m => `<label class="chk" style="display:flex;gap:8px;margin:4px 0"><input type="checkbox" data-mas="${m.id}"${sel.includes(m.id) ? " checked" : ""}> ${esc(m.name)}</label>`).join("");
   $("peMas").hidden = !masOn;
   const hb = plan.hab || DEF_HAB;
@@ -1772,8 +1788,13 @@ const SND = {labios: ["Vibración de labios", "#2a6fdb"], u: ["/u/", "#1f9d63"],
 const midiName = m => NOTES[((m % 12) + 12) % 12] + (Math.floor(m/12) - 1);
 const pcfg = Object.assign({from: 52, to: 76, m1: 0, m2: 0, snd: "labios", voz: "f", v: 2}, store.get("pcfg", {}));
 if (pcfg.v !== 2){ pcfg.from = 52; pcfg.to = 76; pcfg.m1 = 0; pcfg.voz = pcfg.voz || "f"; pcfg.v = 2; store.set("pcfg", pcfg); }
-const KEYLO = 64, KEYHI = 65; // zona clave Mi4–Fa4
-const F1TYP = {a: {f: 839, m: 657}, u: {f: 428, m: 374}, i: {f: 407, m: 343}};
+const PRANGE = {f: [52, 76], m: [45, 69]}; // rango visible por defecto: Mi3–Mi5 (voz femenina), La2–La4 (voz masculina)
+if (pcfg.rv !== 1){ pcfg.custom = false; [pcfg.from, pcfg.to] = PRANGE[pcfg.voz === "m" ? "m" : "f"]; pcfg.rv = 1; store.set("pcfg", pcfg); }
+function pasVozRange(){ if (pcfg.custom) return; [pcfg.from, pcfg.to] = PRANGE[pcfg.voz === "m" ? "m" : "f"]; store.set("pcfg", pcfg); if ($("pFrom").options.length){ $("pFrom").value = pcfg.from; $("pTo").value = pcfg.to; } }
+const KEYZ = {f: {lo: 64, hi: 65, n: "Mi4–Fa4"}, m: {lo: 58, hi: 65, n: "Si♭3–Fa4"}}; // zona clave según la voz
+const kz = v => KEYZ[v] || KEYZ.f;
+const F1TYP = {a: {f: 886, m: 699}, u: {f: 390, m: 349}, i: {f: 369, m: 313}}; // F1 del español (Martínez Celdrán, 1995)
+const f1M = (snd, voz) => F1TYP[snd] ? 69 + 12*Math.log2(F1TYP[snd][voz || "f"]/440) : null;
 const crossM = (snd, voz) => F1TYP[snd] ? 69 + 12*Math.log2(F1TYP[snd][voz || "f"]/2/440) : null;
 function zoneTxt(m, snd, voz, dir){
   if (m == null) return "";
@@ -1781,16 +1802,18 @@ function zoneTxt(m, snd, voz, dir){
   const tr = TRANS[voz || "f"], tm = dir < 0 ? tr.down : tr.up;
   if (Math.abs(m - tm) <= 1.5) z.push(`cerca de la transición M${dir < 0 ? "2→M1" : "1→M2"} promedio (${midiName(tm)})`);
   if (c != null && Math.abs(m - c) <= 2) z.push(`cerca del cruce H2/F1 de la ${sn} (cambio acústico esperable)`);
-  if (m >= KEYLO - 1 && m <= KEYHI + 1) z.push("en la zona clave Mi4–Fa4");
-  else if ((snd === "u" || snd === "i") && m >= 59 && m <= 66 && !(c != null && Math.abs(m - c) <= 2)) z.push(`con la F0 cerca del primer formante de la ${sn}, que refuerza H1`);
+  const k = kz(voz || "f");
+  if (m >= k.lo - 1 && m <= k.hi + 1) z.push(`en la zona clave ${k.n}`);
+  else if ((snd === "u" || snd === "i") && Math.abs(m - f1M(snd, voz)) <= 2 && !(c != null && Math.abs(m - c) <= 2)) z.push(`con la F0 cerca del primer formante de la ${sn}, que refuerza H1`);
   return z.length ? ", " + z.join(", ") : "";
 }
 let takes = [], pTake = null;
 (function initPas(){
-  const opts = (sel, withNone) => { let h = withNone ? `<option value="0">—</option>` : ""; for (let m = 48; m <= 84; m++) h += `<option value="${m}">${midiName(m)}</option>`; sel.innerHTML = h; };
+  const opts = (sel, withNone) => { let h = withNone ? `<option value="0">—</option>` : ""; for (let m = 40; m <= 84; m++) h += `<option value="${m}">${midiName(m)}</option>`; sel.innerHTML = h; };
   opts($("pFrom")); opts($("pTo")); opts($("pM1"), true); opts($("pM2"), true);
   $("pFrom").value = pcfg.from; $("pTo").value = pcfg.to; $("pM1").value = pcfg.m1; $("pM2").value = pcfg.m2;
   for (const id of ["pFrom", "pTo", "pM1", "pM2"]) $(id).addEventListener("change", () => {
+    if (id === "pFrom" || id === "pTo") pcfg.custom = true;
     pcfg.from = +$("pFrom").value; pcfg.to = +$("pTo").value; pcfg.m1 = +$("pM1").value; pcfg.m2 = +$("pM2").value;
     if (pcfg.to <= pcfg.from){ pcfg.to = pcfg.from + 2; $("pTo").value = pcfg.to; }
     store.set("pcfg", pcfg); drawPas();
@@ -1798,7 +1821,7 @@ let takes = [], pTake = null;
   const setSnd = s => { pcfg.snd = s; store.set("pcfg", pcfg); document.querySelectorAll("#pSnd .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.s === s)); };
   document.querySelectorAll("#pSnd .chip2").forEach(b => b.addEventListener("click", () => setSnd(b.dataset.s)));
   setSnd(pcfg.snd);
-  const setVoz = v => { pcfg.voz = v; store.set("pcfg", pcfg); document.querySelectorAll("#pVoz .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v)); try { if (takes.length){ drawPas(); renderPasTable(); } else drawPas(); } catch(e){} };
+  const setVoz = v => { pcfg.voz = v; store.set("pcfg", pcfg); pasVozRange(); document.querySelectorAll("#pVoz .chip2").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v)); try { if (takes.length){ drawPas(); renderPasTable(); } else drawPas(); } catch(e){} };
   document.querySelectorAll("#pVoz .chip2").forEach(b => b.addEventListener("click", () => setVoz(b.dataset.v)));
   setVoz(pcfg.voz);
 })();
@@ -1925,7 +1948,7 @@ function renderPasTable(){
   if (last.down) html += segTxt(last.down, -1, lt); else html += `<p class="note" style="margin:0 0 6px">Falta la bajada: si no alcanza el aire, respirá y grabala ahora en otra toma con el mismo sonido; la app la une con esta subida.</p>`;
   if (!last.up) html += `<p class="note" style="margin:0 0 6px">Falta la subida: grabala ahora en otra toma con el mismo sonido y la app las une.</p>`;
   if (lt.joined) html += `<p class="note" style="margin:0 0 6px">Subida y bajada grabadas en dos tomas y unidas.</p>`;
-  if (last.hys != null) html += `<p style="color:var(--ink);margin:0 0 6px"><b>Distancia entre el cambio al subir y al bajar: ${f1(Math.abs(last.hys))} semitonos</b> (${midiName(Math.round(last.up.note))} ↑ / ${midiName(Math.round(last.down.note))} ↓). Seguila en el tiempo: si se achica, el pasaje se vuelve más estable. Como referencia, en glissandos de voces sin patología la distancia promedio es de unos ${lt.voz === "m" ? "3,5" : "2"} semitonos (Roubeau et al., 2009).</p>`;
+  if (last.hys != null) html += `<p style="color:var(--ink);margin:0 0 6px"><b>Distancia entre el cambio al subir y al bajar: ${f1(Math.abs(last.hys))} semitonos</b> (${midiName(Math.round(last.up.note))} ↑ / ${midiName(Math.round(last.down.note))} ↓). Seguila en el tiempo: si se achica, el pasaje se vuelve más estable. Como referencia, en los glissandos del estudio de Roubeau et al. (2009) la distancia promedio es de unos ${lt.voz === "m" ? "3,5" : "2"} semitonos.</p>`;
   $("pSum").innerHTML = html;
   $("pTab").querySelectorAll(".pSel").forEach(sel => sel.addEventListener("change", () => {
     const tk = takes[+sel.dataset.i]; tk.snd = sel.value;
@@ -1944,11 +1967,11 @@ function drawPas(live){
   g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
   for (const sk of [...new Set(all.map(t => t.snd + "|" + (t.voz || pcfg.voz)))].concat(all.length ? [] : [pcfg.snd + "|" + pcfg.voz])){ const [sn, vz] = sk.split("|"), c = crossM(sn, vz); if (c != null){ g.fillStyle = SND[sn][1] + "26"; g.fillRect(L, Y(c + 1), W - L - R, Y(c - 1) - Y(c + 1)); } }
   { const tr = TRANS[pcfg.voz]; g.fillStyle = "#6b728030"; g.fillRect(L, Y(tr.up + .5), W - L - R, Y(tr.down - .5) - Y(tr.up + .5)); }
-  g.fillStyle = "#d9822b40"; g.fillRect(L, Y(KEYHI + .5), W - L - R, Y(KEYLO - .5) - Y(KEYHI + .5));
+  { const k = kz(pcfg.voz); g.fillStyle = "#d9822b40"; g.fillRect(L, Y(k.hi + .5), W - L - R, Y(k.lo - .5) - Y(k.hi + .5)); }
   for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ g.strokeStyle = "#d9822b"; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Y(mk)); g.lineTo(W - R, Y(mk)); g.stroke(); g.setLineDash([]); }
   g.restore();
   g.font = "11px 'Red Hat Text', sans-serif"; g.textAlign = "right";
-  const step = hi - lo > 18 ? 2 : 1, isK = m => m === KEYLO || m === KEYHI || m === pcfg.m1 || m === pcfg.m2;
+  const step = hi - lo > 18 ? 2 : 1, isK = m => m === kz(pcfg.voz).lo || m === kz(pcfg.voz).hi || m === pcfg.m1 || m === pcfg.m2;
   for (let m = Math.ceil(lo); m <= hi; m++){
     const nat = !NOTES[((m % 12) + 12) % 12].includes("#");
     g.strokeStyle = line; g.lineWidth = nat ? 1 : .4; g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke();
@@ -1972,13 +1995,13 @@ function drawPas(live){
     c.save(); c.beginPath(); c.rect(40, 0, w - 48, h); c.clip();
     for (const sk of [...new Set(takes.map(t => t.snd + "|" + (t.voz || pcfg.voz)))]){ const [sn, vz] = sk.split("|"), cm = crossM(sn, vz); if (cm != null){ c.fillStyle = SND[sn][1] + "26"; c.fillRect(XX(cm - 1), 8, XX(cm + 1) - XX(cm - 1), h - 30); } }
     { const tr = TRANS[pcfg.voz]; c.fillStyle = "#6b728030"; c.fillRect(XX(tr.down - .5), 8, XX(tr.up + .5) - XX(tr.down - .5), h - 30); }
-    c.fillStyle = "#d9822b40"; c.fillRect(XX(KEYLO - .5), 8, XX(KEYHI + .5) - XX(KEYLO - .5), h - 30);
+    { const k = kz(pcfg.voz); c.fillStyle = "#d9822b40"; c.fillRect(XX(k.lo - .5), 8, XX(k.hi + .5) - XX(k.lo - .5), h - 30); }
     if (key === "h12s" && vlo < 0 && vhi > 0){ c.strokeStyle = cssColor("--ink"); c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(40, YY(0)); c.lineTo(w - 8, YY(0)); c.stroke(); c.setLineDash([]); c.textAlign = "left"; c.fillStyle = soft; c.fillText("H1 = H2", 44, YY(0) - 4); }
     for (const mk of [pcfg.m1, pcfg.m2]) if (mk){ c.strokeStyle = "#d9822b"; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(XX(mk), 8); c.lineTo(XX(mk), h - 22); c.stroke(); c.setLineDash([]); }
     c.restore();
     c.font = "11px 'Red Hat Text', sans-serif"; c.fillStyle = soft; c.strokeStyle = line; c.lineWidth = 1;
     c.textAlign = "right"; for (const v of [vlo, Math.round((vlo + vhi)/2), vhi]){ c.beginPath(); c.moveTo(40, YY(v)); c.lineTo(w - 8, YY(v)); c.stroke(); c.fillText(v + unit, 36, YY(v) + 4); }
-    c.textAlign = "center"; { const keys = [KEYLO, pcfg.m1, pcfg.m2].filter(m => m && m >= xl && m <= xh), put = []; for (const m of keys){ if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (let m = Math.ceil(xl); m <= xh; m++){ if (NOTES[((m % 12) + 12) % 12].includes("#") || put.includes(m)) continue; if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (const m of put){ c.fillStyle = keys.includes(m) ? "#d9822b" : soft; c.fillText(midiName(m), XX(m), h - 6); } c.fillStyle = soft; }
+    c.textAlign = "center"; { const keys = [kz(pcfg.voz).lo, pcfg.m1, pcfg.m2].filter(m => m && m >= xl && m <= xh), put = []; for (const m of keys){ if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (let m = Math.ceil(xl); m <= xh; m++){ if (NOTES[((m % 12) + 12) % 12].includes("#") || put.includes(m)) continue; if (put.every(q => Math.abs(XX(q) - XX(m)) >= 38)) put.push(m); } for (const m of put){ c.fillStyle = keys.includes(m) ? "#d9822b" : soft; c.fillText(midiName(m), XX(m), h - 6); } c.fillStyle = soft; }
     c.save(); c.beginPath(); c.rect(40, 0, w - 48, h); c.clip();
     for (const tk of takes) for (const [sg, dash] of [[tk.r.up, []], [tk.r.down, [5, 4]]]){ if (!sg) continue; c.strokeStyle = SND[tk.snd][1]; c.lineWidth = 2; c.setLineDash(dash); c.beginPath(); sg.curve.forEach((p, i) => i ? c.lineTo(XX(p.m), YY(p[key])) : c.moveTo(XX(p.m), YY(p[key]))); c.stroke(); c.setLineDash([]); } c.restore();
   };
@@ -1996,7 +2019,9 @@ const VNORMS = {
   mc: {name: "España · Martínez Celdrán 1995 (vocales en sílabas)", f: {i: [369, 50, 2685, 85], e: [576, 105, 2367, 96], a: [886, 90, 1712, 92], o: [586, 80, 1201, 148], u: [390, 48, 937, 158]},
     m: {i: [313, 29, 2200, 153], e: [457, 40, 1926, 117], a: [699, 83, 1471, 84], o: [495, 56, 1070, 114], u: [349, 38, 877, 128]}},
   col: {name: "Colombia · Rangel Navia et al., 2017 (vocales sostenidas, sólo medias)", noSD: true, f: {i: [343, 0, 2401, 0], e: [512, 0, 2171, 0], a: [930, 0, 1486, 0], o: [509, 0, 1027, 0], u: [383, 0, 825, 0]},
-    m: {i: [311, 0, 2399, 0], e: [441, 0, 2126, 0], a: [764, 0, 1356, 0], o: [455, 0, 919, 0], u: [346, 0, 802, 0]}}};
+    m: {i: [311, 0, 2399, 0], e: [441, 0, 2126, 0], a: [764, 0, 1356, 0], o: [455, 0, 919, 0], u: [346, 0, 802, 0]}},
+  chi: {name: "Chile · Sadowsky, 2020 (vocales tónicas en lectura, sólo medias)", noSD: true, f: {i: [401, 0, 2595, 0], e: [504, 0, 2026, 0], a: [807, 0, 1655, 0], o: [575, 0, 1317, 0], u: [439, 0, 1199, 0]},
+    m: {i: [350, 0, 2073, 0], e: [428, 0, 1718, 0], a: [593, 0, 1448, 0], o: [477, 0, 1166, 0], u: [378, 0, 1086, 0]}}};
 let vRef = store.get("vref2", "mc"); if (!VNORMS[vRef]) vRef = "bonzi";
 const VNORM_OLD = {f: {i: [370, 45, 2600, 110], e: [525, 40, 2300, 130], a: [900, 55, 1500, 100], o: [550, 40, 1000, 80], u: [440, 40, 1150, 430]},
   m: {i: [300, 25, 2220, 100], e: [450, 35, 1935, 90], a: [715, 55, 1260, 60], o: [490, 35, 900, 45], u: [390, 45, 970, 430]}};
@@ -2047,7 +2072,10 @@ function drawVow(){
     r.innerHTML = `<div class="scroll"><table><thead><tr><th>Vocal</th><th>F1 (Hz)</th><th>F2 (Hz)</th><th></th></tr></thead><tbody>${VOW.map(k => last.v[k] ? `<tr><td><span class="dot" style="background:${VCOL[k]}"></span>/${k}/</td><td>${Math.round(last.v[k][0])}</td><td>${Math.round(last.v[k][1])}</td><td><button class="b vRep" data-k="${k}" style="min-height:36px;padding:4px 10px;font-size:14px">Repetir</button></td></tr>` : "").join("")}</tbody></table></div>` +
       (a1 != null ? `<p style="color:var(--ink)">Área del triángulo /i a u/: <b>${a1.toFixed(2).replace(".", ",")} kHz²</b>${a0 != null ? ` (inicial: ${a0.toFixed(2).replace(".", ",")} kHz²)` : ""}.</p>` : "") +
       (vFCR(last.v) != null ? `<p style="color:var(--ink)">Índice de centralización de formantes (FCR): <b>${vFCR(last.v).toFixed(2).replace(".", ",")}</b>${first && first !== last && vFCR(first.v) != null ? ` (inicial: ${vFCR(first.v).toFixed(2).replace(".", ",")})` : ""}. Si baja, las vocales están menos centralizadas.</p>` : "");
+    r.insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:10px">En tus triángulos, la línea oscura llena es la última carta y la punteada, la primera (inicial), para comparar. Las elipses de colores son las zonas normales.</p><div class="row"><button class="b" id="vDelLast">Borrar la última carta</button><button class="b" id="vDelAll">Empezar de cero</button></div>`);
     r.querySelectorAll(".vRep").forEach(b => b.addEventListener("click", e => recVowels([b.dataset.k], e.currentTarget)));
+    $("vDelLast").addEventListener("click", () => { const i = vmaps.map(m => m.voz).lastIndexOf(vz); if (i >= 0){ vmaps.splice(i, 1); store.set("vmaps", vmaps); $("vStatus").textContent = "Se borró la última carta."; drawVow(); } });
+    $("vDelAll").addEventListener("click", e => { const b = e.currentTarget; if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tocá otra vez para borrar todas"; return; } vmaps = vmaps.filter(m => m.voz !== vz); store.set("vmaps", vmaps); $("vStatus").textContent = "Se borraron todas las cartas de esta voz. La próxima que grabes será la inicial."; drawVow(); });
   } else r.innerHTML = "";
 }
 function vLiveTick(rel){
@@ -2061,23 +2089,26 @@ const setNorm = v => { vShowNorm = v; store.set("vnorm", v); $("vNorm").textCont
 $("vNorm").addEventListener("click", () => setNorm(!vShowNorm));
 $("vRefSel").value = vRef; $("vRefSel").addEventListener("change", e => { vRef = e.target.value; store.set("vref2", vRef); drawVow(); }); $("vNorm").textContent = vShowNorm ? "Ocultar zonas normales" : "Mostrar zonas normales";
 $("vLive").addEventListener("click", () => { vLiveOn = !vLiveOn; vTrail = []; $("vLive").textContent = vLiveOn ? "Detener" : "En vivo"; drawVow(); });
-document.querySelectorAll("#vVoz .chip2").forEach(b => b.addEventListener("click", () => { pcfg.voz = b.dataset.v; store.set("pcfg", pcfg); document.querySelectorAll("#vVoz .chip2, #pVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz)); drawVow(); }));
+document.querySelectorAll("#vVoz .chip2").forEach(b => b.addEventListener("click", () => { pcfg.voz = b.dataset.v; store.set("pcfg", pcfg); pasVozRange(); document.querySelectorAll("#vVoz .chip2, #pVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz)); drawVow(); }));
 document.querySelectorAll("#vVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz));
 async function recVowels(list, btn){
   if (!startMeasure(btn)) return; const id = runId;
   const wasLive = vLiveOn; vLiveOn = false;
   const maxF = pcfg.voz === "m" ? 5000 : 5500, v = {};
+  const guide = (k, txt) => { $("vGuide").hidden = false; $("vgSeq").innerHTML = list.length > 1 ? list.map(q => q === k ? `<b>${q}</b>` : list.indexOf(q) < list.indexOf(k) ? `<s>${q}</s>` : `<span>${q}</span>`).join("") : ""; $("vgBig").textContent = k ? k.toUpperCase() : ""; $("vgTxt").textContent = txt; };
   for (const k of list){
-    const x = await record(2.2, `Sostené «${k}» con tu voz habitual…`, left => { $("vStatus").textContent = `«${k}»: grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; }, "vStatus");
-    if (id !== runId) return;
+    guide(k, `Decí «${k}» y sostenela`);
+    const x = await record(2.2, `Sostené «${k}» con tu voz habitual…`, left => { $("vStatus").textContent = `«${k}»: grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; guide(k, `Sostené… ${Math.max(0, Math.ceil(left))}`); }, "vStatus");
+    if (id !== runId){ $("vGuide").hidden = true; return; }
     const cut = x.subarray(Math.round(.5*sr), x.length - Math.round(.2*sr));
     const tr = formantTrack(cut, sr, maxF, .01);
     const med = j => { const a = tr.map(r => r.f && r.f[j] ? r.f[j][0] : NaN).filter(z => !isNaN(z)).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : null; };
     const F1 = med(0), F2 = med(1);
     if (F1 && F2) v[k] = [Math.round(F1), Math.round(F2)];
     $("vStatus").textContent = `«${k}» listo. ` + (k !== list[list.length - 1] ? "Respirá y seguí con la próxima…" : "");
-    if (list.length > 1) await wait(900);
+    if (k !== list[list.length - 1]){ const nx = list[list.indexOf(k) + 1]; guide(nx, "Respirá… la próxima es esta"); await wait(1500); if (id !== runId){ $("vGuide").hidden = true; return; } }
   }
+  $("vGuide").hidden = true;
   setBusy(false); vLiveOn = wasLive;
   if (list.length === 1){
     const mine = vmaps.filter(m => m.voz === pcfg.voz), last = mine[mine.length - 1];
@@ -2095,33 +2126,27 @@ async function recVowels(list, btn){
   drawVow();
 }
 $("vRec").addEventListener("click", e => recVowels(VOW, e.currentTarget));
-/* perfiles esquemáticos */
+/* triángulo vocálico articulatorio (esquema) */
 (function(){
-  const P = {i: {x: 68, y: 47, j: 3, rd: 0, root: 150, f: "Lengua alta y adelante · F1 bajo, F2 alto"},
-    e: {x: 72, y: 58, j: 7, rd: 0, root: 150, f: "Lengua media y adelante · F1 medio, F2 alto"},
-    a: {x: 100, y: 86, j: 18, rd: 0, root: 158, f: "Lengua baja y boca abierta · F1 alto, F2 medio"},
-    o: {x: 120, y: 62, j: 10, rd: 1, root: 155, f: "Lengua media y atrás, labios redondeados · F2 bajo"},
-    u: {x: 128, y: 50, j: 5, rd: 2, root: 152, f: "Lengua alta y atrás, labios muy redondeados · F1 y F2 bajos"}};
-  const svg = k => { const p = P[k], j = p.j, pr = p.rd*7, op = p.rd ? 4 + j*.3 : 3 + j;
-    const tipX = 42, tipY = 62 + j, fr = Math.max(0, Math.min(1, (140 - p.x)/70)), c1y = tipY + (p.y - tipY)*fr, c1x = tipX + 6 + (1 - fr)*30;
-    return `<svg viewBox="0 0 200 175" role="img" aria-label="Perfil esquemático de la vocal ${k}">
-<path d="M14 20 Q22 28 24 40" fill="none" stroke="#8a94ad" stroke-width="1.5"/>
-<path d="M40 44 Q52 34 78 34 Q110 34 128 38 Q144 42 150 52 Q153 60 147 64" fill="none" stroke="#0b1f4b" stroke-width="3" stroke-linecap="round"/>
-<text x="92" y="28" text-anchor="middle" font-size="9" fill="#5a6788" font-family="Red Hat Text, sans-serif">paladar</text>
-<path d="M168 50 L168 170" stroke="#0b1f4b" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="${25 - pr}" cy="${49 - (p.rd ? 0 : 1)}" rx="${p.rd ? 5 : 7}" ry="${p.rd ? 6 : 4}" fill="#e7a0a0" stroke="#7a2230" stroke-width="1.5"/>
-<rect x="33" y="42" width="7" height="13" rx="2" fill="#fff" stroke="#0b1f4b"/>
-<g transform="translate(0,${j})">
-<rect x="34" y="58" width="7" height="12" rx="2" fill="#fff" stroke="#0b1f4b"/>
-<ellipse cx="${25 - pr}" cy="${p.rd ? 64 - j*.4 : 66}" rx="${p.rd ? 5 : 7}" ry="${p.rd ? 6 : 4}" fill="#e7a0a0" stroke="#7a2230" stroke-width="1.5"/>
-<path d="M30 72 Q34 82 40 88" fill="none" stroke="#8a94ad" stroke-width="2"/>
-<path d="M38 88 Q70 118 120 128" fill="none" stroke="#8a94ad" stroke-width="2"/>
-</g>
-<path d="M${tipX} ${tipY} C${c1x} ${c1y} ${p.x - 24} ${p.y} ${p.x} ${p.y} C${p.x + 22} ${p.y} ${p.root - 4} ${p.y + 12} ${p.root} ${p.y + 34} L${p.root - 2} 165 L90 160 Q52 ${130 + j} ${tipX} ${tipY} Z" fill="#e8838c" stroke="#7a2230" stroke-width="1.5"/>
-<text x="100" y="14" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f4b" font-family="Red Hat Display, sans-serif">/${k}/</text>
-<text x="160" y="172" text-anchor="end" font-size="8" fill="#5a6788" font-family="Red Hat Text, sans-serif">faringe</text>
-</svg>`; };
-  $("vProf").innerHTML = VOW.map(k => `<figure>${svg(k)}<figcaption>${P[k].f}</figcaption></figure>`).join("");
+  const pos = {i: [70, 52], e: [100, 112], a: [170, 186], o: [240, 112], u: [270, 52]};
+  const col = k => VCOL[k];
+  const dot = k => `<circle cx="${pos[k][0]}" cy="${pos[k][1]}" r="17" style="fill:var(--panel)"/><circle cx="${pos[k][0]}" cy="${pos[k][1]}" r="17" fill="${col(k)}22" stroke="${col(k)}" stroke-width="2.5"/><text x="${pos[k][0]}" y="${pos[k][1] + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="${col(k)}" font-family="Red Hat Display, sans-serif">${k}</text>`;
+  const t = (x, y, s, a = "middle", sz = 11, w = 400) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="currentColor" font-family="Red Hat Text, sans-serif">${s}</text>`;
+  const svg = `<svg viewBox="0 0 390 250" role="img" aria-label="Triángulo vocálico del español: i y u arriba, con la lengua alta; a abajo, con la lengua baja; i y e adelante; o y u atrás, con labios redondeados" style="width:100%;max-width:460px;color:var(--ink)">
+<path d="M70 52 L270 52 L170 186 Z" fill="none" stroke="#8a94ad" stroke-width="1.5" stroke-dasharray="5 4"/>
+${t(70, 22, "ADELANTE", "middle", 10, 700)}${t(270, 22, "ATRÁS", "middle", 10, 700)}
+${t(14, 56, "alta", "start")}${t(14, 116, "media", "start")}${t(14, 190, "baja", "start")}
+<path d="M294 52 Q306 52 306 64 L306 100 Q306 112 294 112" fill="none" stroke="#8a94ad" stroke-width="1.5"/>${t(314, 80, "labios", "start", 10)}${t(314, 93, "redondeados", "start", 10)}
+${["i", "e", "a", "o", "u"].map(dot).join("")}
+${t(170, 230, "Lengua: posición aproximada · esquema, no a escala", "middle", 10)}
+</svg>`;
+  $("vProf").innerHTML = `<figure style="margin:0">${svg}</figure>
+<ul class="note" style="margin:6px 0 0 18px;padding:0">
+<li><b>Lengua más alta</b> (/i/, /u/): el punto de la vocal <b>sube</b> en la carta.</li>
+<li><b>Boca más abierta y lengua baja</b> (/a/): el punto <b>baja</b>.</li>
+<li><b>Lengua más adelante</b> (/i/, /e/): el punto se corre <b>a la izquierda</b>.</li>
+<li><b>Lengua atrás y labios redondeados</b> (/o/, /u/): el punto se corre <b>a la derecha</b>.</li>
+<li>Si las vocales se pronuncian más claras y diferenciadas, <b>el triángulo de tu carta se agranda</b>.</li></ul>`;
 })();
 $("pClear").addEventListener("click", () => { takes = []; $("pResP").hidden = true; $("pLeg").innerHTML = ""; drawPas(); });
 
