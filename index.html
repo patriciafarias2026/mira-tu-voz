@@ -99,13 +99,14 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 .pos figcaption{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.4}
 .warnbox{background:light-dark(#fff4e5,#3a2a12);border-left:4px solid #d9822b;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;color:var(--ink)}
 .massteps{padding-left:20px;margin:6px 0}.massteps li{margin:8px 0;line-height:1.4}.massteps b{color:var(--ink)}
-.tens{display:block;margin:6px 0 8px;color:var(--ink)}.tens input{width:100%;margin-top:6px}
+.tens{display:block;margin:6px 0 8px;color:var(--ink)}.tens input.unset::-webkit-slider-thumb{opacity:0}.tens input.unset::-moz-range-thumb{opacity:0}.tens input{width:100%;margin-top:6px}
 .vprof{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.vprof figure{margin:0;text-align:center}.vprof svg{width:100%;height:auto;background:var(--bg);border-radius:10px}.vprof figcaption{font-size:13px;color:var(--soft)}
 .pcfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .pcfg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
 .pSel{max-width:96px;font:inherit;font-size:14px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
 .pcfg select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.idvq{margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.idvq p{margin:0 0 6px;color:var(--ink)}.idvo{display:flex;gap:6px}.idvo button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px "Red Hat Text",sans-serif}.idvo button.on{background:var(--mag);border-color:var(--mag);color:#fff}.idvleg{font-size:13px;color:var(--soft)}
 .chip2{font:700 15px "Red Hat Text",sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .chip2[aria-checked=true]{background:var(--band);color:#fff;border-color:var(--band)}
 canvas.chart{display:block;width:100%;height:260px;border-radius:10px;background:light-dark(#f4f6fb,#0c1532)}
@@ -147,6 +148,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <div class="res" id="hoyRes"><span class="big" id="hoyCount">—</span><span>ejercicios cumplidos</span></div>
       <div class="pbar" id="hoyPbar"><i id="hoyBar"></i></div>
       <div id="hoyList" class="items"></div>
+      <div id="hoyIdv"></div>
     </div>
     <div class="panel">
       <h2>Últimos 7 días</h2>
@@ -423,17 +425,31 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="foco" hidden></div>
     <div class="warnbox"><b>Antes de empezar.</b> Hacé el automasaje sólo si tu fono te lo indicó, te lo explicó y lo practicaron juntos en sesión, y sólo con las maniobras que te enseñó. Usá una presión cómoda: no debe doler. Si sentís alguna molestia o mareo, pará y contáselo a tu fono.</div>
     <h3>1. Antes</h3>
-    <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT0v">5</b>/10<input type="range" id="masT0" min="0" max="10" step="1" value="5"></label>
+    <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT0v">—</b>/10 <span class="note" style="display:block;margin:0">Tocá la barra para marcarla (0 = nada, 10 = mucha).</span><input type="range" id="masT0" class="unset" min="0" max="10" step="1" value="5"></label>
     <div class="row"><button class="b p" id="masPre">Medir antes (/a/ 3 s)</button></div>
     <h3>2. Masaje</h3>
     <ol id="masSteps" class="massteps"></ol>
     <h3>3. Después</h3>
-    <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT1v">5</b>/10<input type="range" id="masT1" min="0" max="10" step="1" value="5"></label>
+    <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT1v">—</b>/10 <span class="note" style="display:block;margin:0">Tocá la barra para marcarla (0 = nada, 10 = mucha).</span><input type="range" id="masT1" class="unset" min="0" max="10" step="1" value="5"></label>
     <div class="row"><button class="b p" id="masPost">Medir después (/a/ 3 s)</button></div>
     <div class="status" id="masStatus" aria-live="polite"></div>
     <div id="masRes"></div>
     <p class="note">Medí siempre con el celular en la misma posición. El efecto del masaje varía mucho de una persona a otra: lo importante es tu propio cambio.</p>
     <div class="row" style="margin-top:12px"><button class="b" id="masClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="over" id="idvOv" hidden>
+  <div class="card">
+    <h2>Índice de Desventaja Vocal (IDV-10)</h2>
+    <p class="note" id="idvStage"></p>
+    <p style="color:var(--ink)">Las siguientes afirmaciones han sido utilizadas por muchas personas para describir su voz y los efectos que ésta tiene en sus vidas. Toque la respuesta que indica con qué frecuencia usted ha tenido estas experiencias, siendo:</p>
+    <p class="idvleg"><b>0</b> = NUNCA · <b>1</b> = CASI NUNCA · <b>2</b> = A VECES · <b>3</b> = CASI SIEMPRE · <b>4</b> = SIEMPRE</p>
+    <div id="idvList"></div>
+    <div class="status" id="idvStatus" aria-live="polite"></div>
+    <div id="idvRes"></div>
+    <p class="note">Román-Zubeldia y Farías (2024). Adaptación al español rioplatense del VHI-10 (Rosen et al., 2004). Licencia CC BY-NC-ND 4.0.</p>
+    <div class="row" style="margin-top:12px"><button class="b p" id="idvSave">Guardar respuestas</button><button class="b" id="idvClose">Cerrar</button></div>
   </div>
 </div>
 
@@ -474,6 +490,8 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div id="peList"></div>
     <div id="peMas" hidden></div>
     <div id="peHab" hidden></div>
+    <h3>Cuestionario de autorreporte</h3>
+    <div id="peIdv"></div>
     <h3>Ejercicios propios</h3>
     <div id="peCustom"></div>
     <div class="row"><button class="b" id="peAdd">Agregar ejercicio propio</button></div>
@@ -531,7 +549,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <tr style="box-shadow:inset 4px 0 0 #2f9e44"><td style="padding-left:10px">Carta de vocales</td><td><b style="color:#2f9e44">Musculoesquelético</b> · modificación orofacial<br><i>Retroalimentación aumentada</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #0c8599"><td style="padding-left:10px">Foco transversal</td><td><b style="color:#0c8599">Respiratorio</b> · apoyo o coordinación respiratoria; también postura o mínimo esfuerzo<br><i>Segundo foco simultáneo</i></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #c2255c"><td style="padding-left:10px">Habla espontánea</td><td><b style="color:#c2255c">Participación</b> · la técnica trabajada, de cualquier subsistema, en el habla espontánea<br><i>Autoevaluación (esfuerzo 0–10) y retroalimentación aumentada (CPPS)</i></td></tr>
-      <tr style="box-shadow:inset 4px 0 0 #868e96"><td style="padding-left:10px">CPPS, s/z</td><td><b style="color:#868e96">Mediciones de resultado (no son herramientas de la taxonomía)<br><i>Autoevaluación</i></b></td></tr>
+      <tr style="box-shadow:inset 4px 0 0 #868e96"><td style="padding-left:10px">CPPS, s/z</td><td><b style="color:#868e96">Mediciones de resultado (no son herramientas de la taxonomía)<br><i>Conocimiento de resultados (retroalimentación)</i></b></td></tr>
       <tr style="box-shadow:inset 4px 0 0 #adb5bd"><td style="padding-left:10px">Plan, metas y registro de la práctica</td><td><b style="color:#adb5bd">—<br><i>Programa domiciliario y práctica deliberada (dosis)</i></b></td></tr>
     </table>
     <p><b>Foco transversal.</b> Pedirle al paciente que atienda a dos grados de libertad a la vez (por ejemplo, el apoyo respiratorio mientras hace fonación con sorbete) vuelve la tarea más exigente (Van Stan et al., 2015). Por eso la respiración no figura como ejercicio aislado: el fono elige un foco transversal y la app lo recuerda en todas las tareas fonatorias.</p>
@@ -594,7 +612,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Automasaje laríngeo</h3>
-    <p>Ejercicio del plan, con medición antes y después: CPPS y F0 de una /a/ sostenida en tono e intensidad habituales y una autoevaluación de tensión o molestia de 0 a 10. La /a/ sostenida, la lectura y la autoevaluación son las tareas y medidas más usadas para estudiar la fatiga vocal; en voces sin disfonía el CPPS puede cambiar poco (de Araújo Torres et al., 2026). El fono marca en el editor del plan las maniobras enseñadas en sesión.</p>
+    <p>Ejercicio del plan, con medición antes y después: CPPS y F0 de una /a/ sostenida en tono e intensidad habituales y una autoevaluación de tensión o molestia de 0 a 10. La /a/ sostenida, la lectura y la autoevaluación son las tareas y medidas más usadas para estudiar la fatiga vocal; en voces sin disfonía el CPPS puede cambiar poco (de Araújo Torres et al., 2026). El fono marca en el editor del plan las maniobras enseñadas en sesión y cuántas veces por día (el masaje cuenta como hecho al completar la medición de «después»). Al paciente se le muestran sólo el CPPS y la tensión: la F0 se guarda en el historial y el CSV, pero no se le muestra, porque no hay efecto comprobado del masaje sobre la F0 (Barsties v. Latoszek et al., 2024). El mensaje «mejoró» o «bajó» aparece con un cambio de CPPS de 1 dB o más; es un umbral prudente elegido para la app, no un valor validado, y conviene mirar la tendencia en varias sesiones. La barra de tensión empieza sin valor marcado para no sugerir una respuesta.</p>
     <p>Las maniobras son una adaptación para el paciente del procedimiento de palpación y masaje laríngeo de Farías (2016), basado en Aronson (1990): hombros y nuca, esternocleidomastoideos (de a un lado), maseteros, base de lengua, zona del hioides con elongación del tirohioideo, y lateralización laríngea. Los pasos que requieren a otra persona (espacio cricotiroideo, rebote de la cabeza) quedan para la sesión. El enfoque se relaciona con la terapia circunlaríngea manual (Roy y Leeper, 1993) y la terapia manual laríngea (Mathieson et al., 2009). Los métodos de terapia manual difieren en las técnicas, las estructuras que trabajan y los criterios de tensión (Rezaee Rad y Khoddami, 2024). Un metaanálisis de la terapia circunlaríngea mostró efectos grandes sobre la perturbación y el ruido, sin efecto comprobado sobre la F0 (Barsties v. Latoszek et al., 2024). Otro no encontró diferencias entre la terapia manual laríngea y otras terapias vocales directas (Ribeiro et al., 2018). Una revisión de alcance reciente concluye que la técnica manual combinada con ejercicios de voz rinde más sobre la voz, y que el masaje pasivo sirve sobre todo para la molestia y la tensión (Barsties von Latoszek et al., 2026). El efecto inmediato es muy variable entre personas (Dahl et al., 2022), por eso se compara a cada paciente consigo mismo. No hay estudios controlados del automasaje en casa.</p>
     <p>La terapia manual laríngea busca modificar la tensión de la musculatura laríngea intrínseca y extrínseca y mejorar el rango de movimiento articular; la palpación también sirve para evaluar el sistema musculoesquelético laríngeo (Farías, 2016). Farías (2007, 2020) describe la técnica de Aronson y propone la <b>maniobra de lateralización con emisión</b>: mover la laringe de un lado al otro mientras el paciente sostiene una vocal en tono cómodo (por ejemplo, /i/). En una laringe sana se escuchan dos tonos alternados; en la hiperfunción la emisión se mantiene igual, por la fijación laríngea. Sirve para valorar la tensión antes y después del masaje (Farías, 2016).</p>
     <p><b>Precauciones.</b> Evitar presionar la zona del seno carotídeo, justo por encima del cartílago tiroides y por debajo del ángulo de la mandíbula. La manipulación laríngea está contraindicada en pacientes con tumores laríngeos o tiroideos (Farías, 2016). Estas precauciones las evalúa el fono antes de indicar el automasaje; al paciente la app sólo le pide hacerlo si el fono se lo indicó, se lo explicó y lo practicaron juntos en sesión, y que pare si siente molestia o mareo, para no alarmarlo. También conviene indicarle al paciente que no presione los dos costados del cuello al mismo tiempo, y valorar la edad y los antecedentes cardiovasculares antes de indicarlo.</p>
@@ -612,6 +630,17 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <li>Ribeiro, V. V., Pedrosa, V., Silverio, K. C. A., y Behlau, M. (2018). Laryngeal manual therapies for behavioral dysphonia: A systematic review and meta-analysis. <i>Journal of Voice, 32</i>(5), 553–563. <a href="https://doi.org/10.1016/j.jvoice.2017.06.019" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2017.06.019</a></li>
       <li>Rezaee Rad, A., y Khoddami, S. M. (2024). A narrative review on laryngeal manual therapy methods in muscle tension dysphonia: Manual techniques, target structures, and tension criteria. <i>Indian Journal of Otolaryngology and Head &amp; Neck Surgery, 76</i>(5), 3777–3792. <a href="https://doi.org/10.1007/s12070-024-04896-1" target="_blank" rel="noopener">https://doi.org/10.1007/s12070-024-04896-1</a></li>
       <li>Roy, N., y Leeper, H. A. (1993). Effects of the manual laryngeal musculoskeletal tension reduction technique as a treatment for functional voice disorders: Perceptual and acoustic measures. <i>Journal of Voice, 7</i>(3), 242–249. <a href="https://doi.org/10.1016/S0892-1997(05)80333-9" target="_blank" rel="noopener">https://doi.org/10.1016/S0892-1997(05)80333-9</a></li>
+    </ul>
+
+    <h3>Índice de Desventaja Vocal (IDV-10)</h3>
+    <p>Medida de resultado de autorreporte del paciente. Se activa en el editor del plan («Cuestionario de autorreporte»): al inicio de la rehabilitación se pide el de inicio y, al final, se manda un plan nuevo con el de final. En «Hoy» aparece una vez, y queda en el historial y el CSV con el puntaje total y las 10 respuestas.</p>
+    <p>Es la adaptación al español rioplatense del VHI-10 (Rosen et al., 2004), con los ítems textuales del Anexo 2 (Román-Zubeldia y Farías, 2024). Respuestas de 0 (nunca) a 4 (siempre); puntaje total de 0 a 40, mayor puntaje = mayor impacto (Román-Zubeldia, 2025). En la validación mostró consistencia interna α = 0,92 y estabilidad test-retest CCI = 0,96, con una diferencia media entre dos llenados sin terapia (7 a 14 días) de 0,48 ± 3,03 puntos (Román-Zubeldia y Farías, 2024). Con esos datos, los límites de acuerdo de Bland-Altman quedan aproximadamente entre −5,5 y +6,4 puntos (cálculo propio): un cambio mayor de unos 6 puntos supera la variación esperable sin tratamiento. Tras la terapia vocal (8 sesiones en promedio), el puntaje bajó en promedio 8,73 ± 7,71 puntos (mediana de 13 a 4,5; Román-Zubeldia, 2025). No hay punto de corte ni diferencia mínima clínicamente importante publicados para el IDV-10, por eso la app muestra los puntajes sin calificarlos.</p>
+    <p>La única adaptación de la app es la instrucción de respuesta: «Toque la respuesta» en lugar de «Marque con un círculo». Licencia del artículo: CC BY-NC-ND 4.0.</p>
+    <h4>Referencias</h4>
+    <ul class="ref">
+      <li>Román-Zubeldia, J. (2025). Sensibilidad al cambio del Voice Handicap Index y su versión abreviada, adaptados al español rioplatense de Argentina (Índice de Desventaja Vocal). <i>Revista de Investigación e Innovación en Ciencias de la Salud, 7</i>(1), 1–11. <a href="https://doi.org/10.46634/riics.302" target="_blank" rel="noopener">https://doi.org/10.46634/riics.302</a></li>
+      <li>Román-Zubeldia, J., y Farías, P. G. (2024). Adaptación y validación del Voice Handicap Index y su versión abreviada al español rioplatense de Argentina. <i>Revista de Investigación e Innovación en Ciencias de la Salud, 6</i>(1), 127–147. <a href="https://doi.org/10.46634/riics.265" target="_blank" rel="noopener">https://doi.org/10.46634/riics.265</a></li>
+      <li>Rosen, C. A., Lee, A. S., Osborne, J., Zullo, T., y Murry, T. (2004). Development and validation of the Voice Handicap Index-10. <i>The Laryngoscope, 114</i>(9), 1549–1556. <a href="https://doi.org/10.1097/00005537-200409000-00009" target="_blank" rel="noopener">https://doi.org/10.1097/00005537-200409000-00009</a></li>
     </ul>
 
     <h3>Archivos de grabación (WAV)</h3>
@@ -1317,6 +1346,7 @@ function describe(h){
   if (h.type === "cpps") return ["CPPS " + (h.task === "vocal" ? "vocal" : "frase"), f1(h.cpps) + " dB · F0 " + h.f0 + " Hz" + (h.task !== "vocal" && h.phrase ? " · «" + h.phrase.slice(0, 30) + (h.phrase.length > 30 ? "…" : "") + "»" : "") + (h.v === 3 ? "" : " (escala anterior)")];
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
+  if (h.type === "idv") return ["IDV-10 (" + (h.stage === "fin" ? "final" : "inicio") + ")", h.total + " de 40"];
   if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? " · ↑" + (h.nU || "—") + " ↓" + (h.nD || "—") + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
   if (h.type === "habla") return ["Habla espontánea", `CPPS ${f1(h.cpps)} dB · F0 ${h.f0} Hz · esfuerzo ${h.eff}/10 · ${h.secs} s` + (h.obs && h.obs.length ? " · notó: " + obsTxt(h.obs) : "") + (h.old ? ` · voz de antes: CPPS ${f1(h.old.cpps)} dB, esfuerzo ${h.old.eff}/10` : "") + (h.q ? " · «" + h.q.slice(0, 30) + (h.q.length > 30 ? "…" : "") + "»" : "")];
   if (h.type === "masaje") return ["Automasaje laríngeo", `CPPS ${f1(h.pre.cpps)} → ${f1(h.post.cpps)} dB · F0 ${h.pre.f0} → ${h.post.f0} Hz · tensión ${h.pre.ten} → ${h.post.ten}/10`];
@@ -1354,9 +1384,9 @@ function histText(){
   return lines.join("\n");
 }
 function histCsv(){
-  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","Pasaje: nota ↑","Pasaje: nota ↓","Pasaje: distancia ↑↓ (st)","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","Vocal o /z/ (s)","Cociente s/vocal","Vocal del cociente","Vocales F1/F2 (Hz)","Área /i a u/ (kHz²)","FCR","Masaje CPPS antes","Masaje CPPS después","Masaje F0 antes","Masaje F0 después","Tensión antes","Tensión después","Frase o consigna","Esfuerzo (0–10)","Observaciones","Voz de antes: CPPS (dB)","Voz de antes: esfuerzo"];
+  const head = ["Paciente","Fecha","Prueba","Archivo","Pasaje: rango","Pasaje: salto máx (st)","Pasaje: inestabilidad (st)","Pasaje: cambio H1–H2 (dB/st)","Pasaje: nota del cambio","Pasaje: nota ↑","Pasaje: nota ↓","Pasaje: distancia ↑↓ (st)","CPPS (dB)","F0 (Hz)","Variación F0 (st)","Ataque","Subida (ms)","Soplo previo (ms)","TMF (s)","/s/ (s)","Vocal o /z/ (s)","Cociente s/vocal","Vocal del cociente","Vocales F1/F2 (Hz)","Área /i a u/ (kHz²)","FCR","Masaje CPPS antes","Masaje CPPS después","Masaje F0 antes","Masaje F0 después","Tensión antes","Tensión después","Frase o consigna","Esfuerzo (0–10)","Observaciones","Voz de antes: CPPS (dB)","Voz de antes: esfuerzo","IDV-10 total (0–40)","IDV-10 respuestas (ítems 1 a 10)"];
   const n = v => v == null ? "" : String(v).replace(".", ",");
-  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "habla" ? "Habla espontánea" : h.type === "sz" ? "s/" + (h.vz || "z") : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", h.nU || "", h.nD || "", h.hys == null ? "" : n(Math.abs(h.hys)), n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), h.type === "sz" ? (h.vz ? "/" + h.vz + "/" : "/z/") : "", h.type === "vocales" ? VOW.filter(k => h.v[k]).map(k => k + " " + h.v[k][0] + "/" + h.v[k][1]).join(" ") : "", h.type === "vocales" && h.area != null ? n(h.area) : "", h.type === "vocales" && h.fcr != null ? n(h.fcr) : "", ...(h.type === "masaje" ? [n(h.pre.cpps), n(h.post.cpps), h.pre.f0, h.post.f0, h.pre.ten, h.post.ten] : ["", "", "", "", "", ""]), (h.phrase || h.q || "").replace(/;/g, ","), h.type === "habla" ? h.eff : "", h.type === "habla" ? obsTxt(h.obs) : "", h.old ? n(h.old.cpps) : "", h.old ? h.old.eff : ""]);
+  const rows = hist.map(h => [cfg.code || "", h.date, h.type === "cpps" ? "CPPS " + h.task : h.type === "habla" ? "Habla espontánea" : h.type === "sz" ? "s/" + (h.vz || "z") : h.type === "pasaje" ? "Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd) : h.type === "idv" ? "IDV-10 " + (h.stage === "fin" ? "final" : "inicio") : h.type, h.file || "", h.type === "pasaje" ? (h.lo || "") + "–" + (h.hi || "") : "", n(h.jump), n(h.inst), n(h.rate), h.note || "", h.nU || "", h.nD || "", h.hys == null ? "" : n(Math.abs(h.hys)), n(h.cpps), n(h.f0), n(h.sd), h.label || "", n(h.rise), n(h.asp), n(h.secs), n(h.s), n(h.z), n(h.ratio), h.type === "sz" ? (h.vz ? "/" + h.vz + "/" : "/z/") : "", h.type === "vocales" ? VOW.filter(k => h.v[k]).map(k => k + " " + h.v[k][0] + "/" + h.v[k][1]).join(" ") : "", h.type === "vocales" && h.area != null ? n(h.area) : "", h.type === "vocales" && h.fcr != null ? n(h.fcr) : "", ...(h.type === "masaje" ? [n(h.pre.cpps), n(h.post.cpps), h.pre.f0, h.post.f0, h.pre.ten, h.post.ten] : ["", "", "", "", "", ""]), (h.phrase || h.q || "").replace(/;/g, ","), h.type === "habla" ? h.eff : "", h.type === "habla" ? obsTxt(h.obs) : "", h.old ? n(h.old.cpps) : "", h.old ? h.old.eff : "", h.type === "idv" ? h.total : "", h.type === "idv" ? h.r.join(" ") : ""]);
   return [head, ...rows].map(r => r.join(";")).join("\n");
 }
 $("hCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(histText()); $("hNote").textContent = "Copiado. Pegalo en WhatsApp o en un mail para tu fono."; } catch(e){ $("hNote").textContent = "No se pudo copiar."; } });
@@ -1374,9 +1404,9 @@ $("hClear").addEventListener("click", e => {
 const CATALOG = [
   {id: "atk", sub: "fv", tool: "Contacto glótico", tool2: "Coordinación respiratoria", est: "Retroalimentación aumentada", kind: "auto", tab: "ataques", name: "Ataques suaves", unit: "inicios normales", def: 10, info: "En la pestaña Ataques, practicá inicios suaves. Cuentan los clasificados como normales."},
   {id: "tmf", sub: "fv", tool: "Contacto glótico", tool2: "Apoyo respiratorio", est: "Práctica deliberada", kind: "auto", tab: "tiempos", name: "Tiempo máximo de fonación", unit: "repeticiones", def: 3, info: "En la pestaña TMF, sostené «a» todo lo que puedas, sin forzar."},
-  {id: "cpps", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
+  {id: "cpps", sub: "med", tool: "Medición de resultado", est: "Conocimiento de resultados (retroalimentación)", kind: "auto", tab: "calidad", name: "Control de calidad (CPPS)", unit: "medición", def: 1, info: "En Calidad (CPPS), grabá la vocal /a/ sostenida con tu voz habitual."},
   {id: "pas", sub: "fv", tool: "Modificación del tono", est: "Retroalimentación aumentada", kind: "auto", tab: "pasajes", name: "Pasajes (glissandos medidos)", unit: "tomas", def: 3, info: "En Pasajes, grabá glissandos o escalas con el sonido que te indicaron."},
-  {id: "sz", sub: "med", tool: "Medición de resultado", est: "Autoevaluación", kind: "auto", tab: "tiempos", name: "Cociente s/z (opcional)", unit: "medición", def: 1, info: "En la pestaña TMF, medí /s/ y después /z/."},
+  {id: "sz", sub: "med", tool: "Medición de resultado", est: "Conocimiento de resultados (retroalimentación)", kind: "auto", tab: "tiempos", name: "Cociente s/z (opcional)", unit: "medición", def: 1, info: "En la pestaña TMF, medí /s/ y después /z/."},
   {id: "sovt", sub: "so", tool: "Discriminación", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Fonación con sorbete en agua", unit: "min", def: 3, info: "Poné un sorbete en un vaso con 2 a 3 cm de agua y hacé «uuu» suave por el sorbete, con burbujas parejas."},
   {id: "hum", sub: "so", tool: "Discriminación", tool2: "Función vocal", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a»."},
   {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Sirena (glissandos)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios."},
@@ -1393,7 +1423,7 @@ const SUBS = [
   {id: "par", name: "Participación", col: "#c2255c"},
   {id: "med", name: "Mediciones de resultado", col: "#868e96"}
 ];
-const SUBNOTE = {au: "Sin ejercicios por ahora.", re: "No es un ejercicio aislado: se trabaja como foco transversal (arriba).", par: "No es un subsistema: el paciente usa en el habla espontánea la técnica que se trabajó, de cualquier subsistema."};
+const SUBNOTE = {au: "No es un ejercicio aparte: se trabaja dentro de otros. En Habla espontánea, el modo contraste hace comparar la voz de antes con la voz nueva (práctica negativa). Además, en sesión podés hacerle escuchar al paciente sus grabaciones viejas y nuevas (las que se descargan en Calidad y en Habla espontánea) para entrenar la escucha de su propia voz.", re: "No es un ejercicio aislado: se trabaja como foco transversal (arriba).", par: "No es un subsistema: el paciente usa en el habla espontánea la técnica que se trabajó, de cualquier subsistema."};
 // Consignas para el habla espontánea (rotan por día si el fono no fija una)
 const HABQ = ["Contá qué desayunaste hoy.", "Contá qué hiciste esta mañana.", "Contá qué vas a comer hoy y cómo lo preparás.", "Contá adónde fuiste hoy y cómo llegaste.", "Contá qué hiciste ayer a la tarde.", "Describí tu cocina.", "Contá qué tenés que hacer mañana.", "Contá qué compraste la última vez que fuiste a hacer las compras."];
 const HABLIBRE = "Elegí vos el tema: contá algo sencillo de tu día.";
@@ -1456,6 +1486,7 @@ function renderHoy(){
     return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" || it.kind === "hab" || it.kind === "mas" ? "Empezar" : "Ir"}</span></button>`;
   }).join("") : `<p class="note">Todavía no hay plan. Tu fono lo arma con «Editar plan».</p>`;
   $("hoyList").querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openItem(b.dataset.id)));
+  renderIdvHoy();
   $("hoyWeek").innerHTML = Array.from({length: 7}, (_, k) => {
     const dd = dateOff(6 - k), s = dayStatus(dd), wd = new Date(dd + "T12:00:00").getDay();
     return `<div title="${fmtDate(dd)}: ${Math.round(s.pct*100)} %"><span class="wbar"><i style="height:${Math.round(s.pct*100)}%"></i></span><span>${DIAS[wd]}</span></div>`;
@@ -1497,13 +1528,15 @@ function masSel(){ const v = (plan.mas || []).filter(x => MAS.some(m => m.id ===
 let masPre = null, masIt = null;
 function openMas(it){
   if (busy) cancel();
-  masIt = it; masPre = null; $("masRes").innerHTML = ""; $("masStatus").textContent = "";
+  masIt = it; masPre = null; masTReset(); $("masRes").innerHTML = ""; $("masStatus").textContent = "";
   const sel = masSel();
   $("masSteps").innerHTML = MAS.filter(m => sel.includes(m.id)).map((m, i) => `<li>${MASFIG[m.id] || ""}<div><b>${i + 1}. ${esc(m.name)}.</b> ${esc(m.txt)}</div></li>`).join("") + `<li class="note" style="display:block">Los dibujos son esquemas: el punto naranja es dónde van los dedos y la flecha azul, hacia dónde se mueven. El del costado muestra el cuello de perfil.</li>`;
   $("masOv").hidden = false; $("masOv").querySelector(".card").scrollTop = 0;
 }
-["masT0", "masT1"].forEach(id => $(id).addEventListener("input", e => { $(id + "v").textContent = e.target.value; }));
+["masT0", "masT1"].forEach(id => { const f = e => { e.target.classList.remove("unset"); $(id + "v").textContent = e.target.value; }; $(id).addEventListener("input", f); $(id).addEventListener("pointerdown", f); });
+function masTReset(){ for (const id of ["masT0", "masT1"]){ $(id).value = 5; $(id).classList.add("unset"); $(id + "v").textContent = "—"; } }
 async function masMeasure(btn, which){
+  if ($(which === "pre" ? "masT0" : "masT1").classList.contains("unset")){ $("masStatus").textContent = "Primero marcá en la barra cuánta tensión o molestia sentís."; return; }
   if (!startMeasure(btn)) return; const id = runId;
   const x = await record(3, "Sostené «a» con tu voz habitual…", left => { $("masStatus").textContent = `Grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; }, "masStatus");
   if (id !== runId) return;
@@ -1512,14 +1545,13 @@ async function masMeasure(btn, which){
   fs.sort((a, b) => a - b); setBusy(false);
   if (!r || !fs.length){ $("masStatus").textContent = "No se pudo medir. Probá de nuevo, más cerca del celular."; return; }
   const m = {cpps: +r.cpps.toFixed(2), f0: Math.round(fs[fs.length >> 1]), ten: +$(which === "pre" ? "masT0" : "masT1").value};
-  if (which === "pre"){ masPre = m; $("masStatus").textContent = `Antes: CPPS ${f1(m.cpps)} dB · F0 ${m.f0} Hz. Ahora hacé el masaje.`; return; }
-  if (!masPre){ $("masStatus").textContent = `Después: CPPS ${f1(m.cpps)} dB · F0 ${m.f0} Hz. (No hubo medición «antes» para comparar.)`; return; }
-  const dC = m.cpps - masPre.cpps, dF = m.f0 - masPre.f0, dT = m.ten - masPre.ten, sg = v => (v > 0 ? "+" : "") + f1(v);
+  if (which === "pre"){ masPre = m; $("masStatus").textContent = `Antes: CPPS ${f1(m.cpps)} dB. Ahora hacé el masaje.`; return; }
+  if (!masPre){ $("masStatus").textContent = `Después: CPPS ${f1(m.cpps)} dB. (No hubo medición «antes» para comparar.)`; return; }
+  const dC = m.cpps - masPre.cpps, dT = m.ten - masPre.ten, sg = v => (v > 0 ? "+" : "") + f1(v);
   $("masRes").innerHTML = `<div class="scroll"><table><thead><tr><th></th><th>Antes</th><th>Después</th><th>Cambio</th></tr></thead><tbody>
 <tr><td>CPPS (dB)</td><td>${f1(masPre.cpps)}</td><td>${f1(m.cpps)}</td><td><b>${sg(dC)}</b></td></tr>
-<tr><td>F0 (Hz)</td><td>${masPre.f0}</td><td>${m.f0}</td><td><b>${(dF > 0 ? "+" : "") + dF}</b></td></tr>
 <tr><td>Tensión (0–10)</td><td>${masPre.ten}</td><td>${m.ten}</td><td><b>${(dT > 0 ? "+" : "") + dT}</b></td></tr></tbody></table></div>
-<p style="color:var(--ink)">${dC >= .5 ? "La calidad de la voz (CPPS) mejoró después del masaje." : dC <= -.5 ? "El CPPS bajó: contáselo a tu fono." : "El CPPS casi no cambió."}${dT < 0 ? " Sentís menos tensión." : ""}</p>`;
+<p style="color:var(--ink)">${dC >= 1 ? "La calidad de la voz (CPPS) mejoró después del masaje." : dC <= -1 ? "El CPPS bajó: contáselo a tu fono." : "El CPPS casi no cambió."}${dT < 0 ? " Sentís menos tensión." : ""}</p><p class="note">Los cambios chicos pueden deberse a la medición. Mirá cómo sigue en varias sesiones.</p>`;
   addHist({type: "masaje", pre: masPre, post: m});
   masPre = null; $("masStatus").textContent = "Guardado en el historial. El masaje quedó marcado como hecho."; renderHoy();
 }
@@ -1682,6 +1714,8 @@ function renderEditor(){
   $("peMas").innerHTML = `<p class="note" style="margin:8px 0 4px"><b>Automasaje:</b> marcá las maniobras que le enseñaste a este paciente.</p>` + MAS.map(m => `<label class="chk" style="display:flex;gap:8px;margin:4px 0"><input type="checkbox" data-mas="${m.id}"${sel.includes(m.id) ? " checked" : ""}> ${esc(m.name)}</label>`).join("");
   $("peMas").hidden = !masOn;
   const hb = plan.hab || DEF_HAB;
+  $("peIdv").innerHTML = `<p class="note" style="margin:0 0 4px">Índice de Desventaja Vocal (IDV-10; Román-Zubeldia y Farías, 2024). Pedilo al inicio y, al final de la rehabilitación, mandá un plan nuevo con «final».</p>
+    <select id="piSel"><option value="">No pedir</option><option value="ini"${plan.idv === "ini" ? " selected" : ""}>Pedir IDV-10 de inicio</option><option value="fin"${plan.idv === "fin" ? " selected" : ""}>Pedir IDV-10 de final</option></select>`;
   $("peHab").innerHTML = `<p class="note" style="margin:8px 0 4px"><b>Habla espontánea:</b> duración de cada toma y consigna.</p>
     <select id="phSec">${[20, 30, 45, 60].map(v => `<option value="${v}"${v === hb.sec ? " selected" : ""}>${v} segundos</option>`).join("")}</select>
     <select id="phMode"><option value="var"${hb.mode !== "fija" && hb.mode !== "libre" ? " selected" : ""}>Consignas sencillas de la app (cambian cada día)</option><option value="libre"${hb.mode === "libre" ? " selected" : ""}>Tema libre (algo sencillo de su día)</option><option value="fija"${hb.mode === "fija" ? " selected" : ""}>Consigna propia</option></select>
@@ -1697,6 +1731,51 @@ function renderEditor(){
   $("peAdd").disabled = plan.custom.length >= 4;
   $("peTime").value = plan.time || "19:00";
 }
+/* IDV-10: Román-Zubeldia y Farías (2024), Anexo 2, textual */
+const IDV10 = [
+  "A la gente le cuesta oírme debido a mi voz.",
+  "A la gente le cuesta entenderme en lugares ruidosos.",
+  "Mis dificultades de voz limitan mi vida personal y social.",
+  "Me siento excluido de las conversaciones debido a mi voz.",
+  "Mi problema de voz me hace perder ingresos de dinero.",
+  "Siento que debo hacer fuerza para producir la voz.",
+  "La claridad de mi voz es impredecible.",
+  "Mi problema de voz me hace sentir mal.",
+  "Mi voz me hace sentir en desventaja.",
+  "La gente me pregunta: ¿Qué problema tenés en la voz?"
+];
+const IDVST = {ini: "inicio de la rehabilitación", fin: "final de la rehabilitación"};
+let idvAns = [];
+const idvLast = st => [...hist].reverse().find(h => h.type === "idv" && h.stage === st);
+function renderIdvHoy(){
+  const st = plan.idv, el = $("hoyIdv"); if (!el) return;
+  if (!IDVST[st]){ el.innerHTML = ""; return; }
+  const done = idvLast(st);
+  el.innerHTML = `<button class="item${done ? " ok" : ""}" id="idvBtn"><span class="iname">Cuestionario sobre tu voz (IDV-10)</span><span class="idet">${done ? "Respondido · " + done.total + " de 40" : "Para el " + IDVST[st] + " · lleva unos 3 minutos"}</span><span class="istate">${done ? "Hecho" : "Responder"}</span></button>`;
+  $("idvBtn").addEventListener("click", openIdv);
+}
+function openIdv(){
+  if (busy) cancel();
+  idvAns = new Array(10).fill(null);
+  $("idvStage").textContent = "Cuestionario para el " + (IDVST[plan.idv] || "seguimiento") + ".";
+  $("idvList").innerHTML = IDV10.map((t, i) => `<div class="idvq"><p>${i + 1}. ${esc(t)}</p><div class="idvo">${[0,1,2,3,4].map(v => `<button type="button" data-q="${i}" data-v="${v}" aria-label="${v}">${v}</button>`).join("")}</div><div class="idvleg" style="display:flex;justify-content:space-between;margin-top:2px"><span>nunca</span><span>siempre</span></div></div>`).join("");
+  $("idvList").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const q = +b.dataset.q; idvAns[q] = +b.dataset.v; $("idvList").querySelectorAll(`button[data-q="${q}"]`).forEach(x => x.classList.toggle("on", x === b)); $("idvStatus").textContent = ""; }));
+  $("idvRes").innerHTML = ""; $("idvStatus").textContent = ""; $("idvSave").hidden = false;
+  $("idvOv").hidden = false; $("idvOv").querySelector(".card").scrollTop = 0;
+}
+$("idvSave").addEventListener("click", () => {
+  const miss = idvAns.map((v, i) => v == null ? i + 1 : 0).filter(Boolean);
+  if (miss.length){ $("idvStatus").textContent = "Falta responder: " + miss.join(", ") + "."; return; }
+  const total = idvAns.reduce((a, b) => a + b, 0), st = IDVST[plan.idv] ? plan.idv : "ini";
+  addHist({type: "idv", stage: st, r: idvAns.slice(), total});
+  const a = idvLast("ini"), b = idvLast("fin");
+  let html = `<p style="color:var(--ink)"><b>Puntaje: ${total} de 40.</b> Un puntaje más bajo indica que tu voz te afecta menos en tu vida diaria. Mostrale el resultado a tu fono.</p>`;
+  if (st === "fin" && a) html += `<p style="color:var(--ink)">Al inicio: ${a.total} · Ahora: ${total}.</p>`;
+  $("idvRes").innerHTML = html; $("idvStatus").textContent = "Guardado en el historial."; $("idvSave").hidden = true;
+  $("idvRes").scrollIntoView({block: "nearest"});
+});
+$("idvClose").addEventListener("click", () => { $("idvOv").hidden = true; renderHoy(); });
+
 function readEditor(){
   const items = [];
   for (const c of CATALOG){
@@ -1717,6 +1796,7 @@ function readEditor(){
   plan.foco = {on: $("pfOn").checked, id: $("pfSel").value, txt: $("pfTxt").value.trim().slice(0, 200)};
   const ht = $("phTxt").value.trim().slice(0, 160);
   const hm = $("phMode").value;
+  plan.idv = IDVST[$("piSel").value] ? $("piSel").value : "";
   plan.hab = {sec: +$("phSec").value || 30, mode: hm === "fija" ? (ht ? "fija" : "var") : hm === "libre" ? "libre" : "var", txt: ht, neg: $("phNeg").checked};
 }
 $("hoyEdit").addEventListener("click", () => { renderEditor(); $("peNote").textContent = ""; $("peOv").hidden = false; });
@@ -1763,9 +1843,11 @@ $("remIcs").addEventListener("click", () => {
     const fo = o.p.foco && typeof o.p.foco === "object" ? {on: !!o.p.foco.on, id: FOCOS.some(x => x.id === o.p.foco.id) ? o.p.foco.id : "propio", txt: String(o.p.foco.txt || "").slice(0, 200)} : Object.assign({}, DEF_FOCO);
     const hb0 = o.p.hab && typeof o.p.hab === "object" ? o.p.hab : {}, hbt = String(hb0.txt || "").slice(0, 160);
     const hab = {sec: [20, 30, 45, 60].includes(+hb0.sec) ? +hb0.sec : 30, mode: hb0.mode === "fija" && hbt ? "fija" : hb0.mode === "libre" ? "libre" : "var", txt: hbt, neg: !!hb0.neg};
-    const incoming = {items, custom, mas: masSel && masSel.length ? masSel : undefined, foco: fo, hab, time: /^\d\d:\d\d$/.test(o.p.time || "") ? o.p.time : "19:00"};
+    const idv = o.p.idv === "ini" || o.p.idv === "fin" ? o.p.idv : "";
+    const incoming = {items, custom, mas: masSel && masSel.length ? masSel : undefined, foco: fo, hab, idv, time: /^\d\d:\d\d$/.test(o.p.time || "") ? o.p.time : "19:00"};
     const code = String(o.c || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
     const names = [...(fo.on && fo.txt ? ["Para todos los ejercicios: " + fo.txt] : []), ...items.map(x => { const c = CATALOG.find(k => k.id === x.id); return `${c.name}: ${x.target} ${c.unit}` + (x.id === "hab" ? ` de ${hab.sec} s` + (hab.mode === "fija" ? ` («${hab.txt}»)` : hab.mode === "libre" ? " (tema libre)" : "") + (hab.neg ? ", con contraste con la voz de antes" : "") : ""); }), ...custom.filter(c => c.name).map(c => `${c.name}: ${c.min} min`)];
+    if (idv) names.push("Cuestionario sobre tu voz (IDV-10): " + (idv === "fin" ? "final" : "inicio"));
     $("rcList").innerHTML = names.map(n => `<li>${esc(n)}</li>`).join("");
     $("rcCode").textContent = code ? `Código de paciente: ${code}` : "";
     $("rcOv").hidden = false;
