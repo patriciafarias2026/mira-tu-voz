@@ -60,6 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
 td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
+.xclose{position:sticky;top:-20px;float:right;margin:-12px -10px 0 8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 22px/1 "Red Hat Text",sans-serif;cursor:pointer;z-index:2;box-shadow:0 2px 6px #0003}
 .over{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 .over[hidden],[hidden]{display:none!important}
 .card{background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
@@ -1983,6 +1984,16 @@ $("idvSave").addEventListener("click", () => {
   $("idvRes").scrollIntoView({block: "nearest"});
 });
 $("idvClose").addEventListener("click", () => { $("idvOv").hidden = true; renderHoy(); });
+
+/* botón ✕ fijo arriba en cada ventana: hace lo mismo que su botón de cerrar */
+{ const CL = {setOv: "setClose", tmOv: "tmClose", masOv: "masClose", vocOv: "vocClose", edOv: "edClose", idvOv: "idvClose", habOv: "habClose", peOv: "peCancel", credOv: "credClose", thOv: "thClose"};
+  for (const [ov, btn] of Object.entries(CL)){
+    const o = $(ov), b = $(btn); if (!o || !b) continue;
+    const x = document.createElement("button"); x.type = "button"; x.className = "xclose"; x.textContent = "✕"; x.setAttribute("aria-label", "Cerrar");
+    x.addEventListener("click", () => b.click());
+    const card = o.querySelector(".card"); card.insertBefore(x, card.firstChild);
+  }
+}
 
 /* vocalización grabada por el fono (audio en IndexedDB, sólo en este celular) */
 const VDB = {db: null};
