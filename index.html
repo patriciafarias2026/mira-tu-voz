@@ -396,6 +396,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
 <text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
 </svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure>
+    <p class="note" style="margin-top:12px"><b>Consejo:</b> agregá Mirá tu Voz a la pantalla de inicio de tu celular (en iPhone: «Compartir» → «Agregar a inicio»; en Android: menú ⋮ → «Agregar a la pantalla principal»). Así se abre como una app y no se borran tus datos.</p>
     <div class="row" style="margin-top:14px"><button class="b p" id="goBtn">Activar micrófono</button><button class="b" id="credBtn">Créditos</button></div>
     <p class="note" id="err"></p>
   </div>
@@ -420,7 +421,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <h3>Intensidad</h3>
     <label for="imarg">Zona media: ±<span id="imargV"></span> dB alrededor de la voz media</label>
     <input type="range" id="imarg" min="3" max="10" step="1">
-    <small>Valor elegido para la app, no validado. Más chico = la zona media es más exigente.</small>
+    <small>No es un valor validado: coincide con el umbral de +5 dB que usaron Van Stan, Mehta y Hillman (2015). Más chico = la zona media es más exigente.</small>
     <h3>Detección de voz</h3>
     <label for="sens">Umbral sobre el ruido ambiente: <span id="sensV"></span> dB</label>
     <input type="range" id="sens" min="5" max="25" step="1">
@@ -440,7 +441,12 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="pbar"><i id="tmBar"></i></div>
     <p class="note" id="tmLvlLab" style="margin:10px 0 2px">Tu voz: cuando está verde, el reloj avanza</p>
     <div class="lvl" id="tmLvlBox"><i id="tmLvl"></i></div>
-    <div id="tmIBox" hidden><div class="imeter" id="tmIMeter"></div><div class="izone" id="tmIZone">—</div></div>
+    <div id="tmIBox" hidden>
+      <div id="tmIVis"><div class="imeter" id="tmIMeter"></div><div class="izone" id="tmIZone">—</div></div>
+      <p id="tmIHid" class="izone" style="font-size:18px" hidden>Barra oculta: guiate por cómo suena y cómo se siente tu voz.</p>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="tmBlind"> Practicar sin mirar la barra</label>
+      <p class="status" id="tmISum" aria-live="polite"></p>
+    </div>
     <p class="note" id="tmHint"></p>
     <div class="row" style="margin-top:12px"><button class="b p" id="tmGo">Empezar</button><button class="b" id="tmClose">Cerrar</button></div>
   </div>
@@ -463,6 +469,25 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div id="masRes"></div>
     <p class="note">Medí siempre con el celular en la misma posición. El efecto del masaje varía mucho de una persona a otra: lo importante es tu propio cambio.</p>
     <div class="row" style="margin-top:12px"><button class="b" id="masClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="over" id="vocOv" hidden>
+  <div class="card">
+    <h2 id="vocName"></h2>
+    <p id="vocInfo" style="color:var(--ink)"></p>
+    <p class="note">Escuchá a tu fono y repetí junto con la grabación. El reloj cuenta mientras suena el audio.</p>
+    <audio id="vocAud" controls style="width:100%;margin-top:8px" hidden></audio>
+    <p class="status" id="vocNone" hidden>Todavía no hay audio. Pedile a tu fono que lo grabe en la sesión, o cargá el archivo que te mandó.</p>
+    <div class="timer" id="vocClock">0:00</div>
+    <div class="pbar"><i id="vocBar"></i></div>
+    <div class="status" id="vocStatus" aria-live="polite"></div>
+    <details style="margin-top:12px"><summary>Grabar o cargar el audio (con tu fono)</summary>
+      <div class="row" style="margin-top:8px"><button class="b" id="vocRec">Grabar vocalización del fono</button><button class="b" id="vocLoadB">Cargar archivo de audio</button><input type="file" id="vocFile" accept="audio/*" hidden></div>
+      <div class="row" style="margin-top:8px"><button class="b" id="vocDel">Borrar este audio</button></div>
+      <p class="note">Hasta 5 minutos. El audio queda guardado sólo en este celular. Si llega por WhatsApp, conviene mandarlo como archivo de audio y no como nota de voz.</p>
+    </details>
+    <div class="row" style="margin-top:12px"><button class="b" id="vocClose">Cerrar</button></div>
   </div>
 </div>
 
@@ -523,6 +548,12 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <div class="over" id="peOv" hidden>
   <div class="card">
     <h2>Plan de ejercicios</h2>
+    <div class="warnbox" style="background:var(--panel2,transparent)">
+      <b>Mis pacientes</b> (guardado sólo en este celular, por código)
+      <div class="row" style="margin-top:6px;align-items:center"><select id="pePl" style="flex:1"></select><button class="b" id="pePlLoad">Abrir</button></div>
+      <div class="row" style="margin-top:6px"><button class="b" id="pePlNew">Plan nuevo</button><button class="b" id="pePlDel">Quitar de la lista</button></div>
+      <p class="note" id="pePlNote" style="margin:6px 0 0">Cada vez que copiás el link de un plan, queda guardado acá con su código. Abrilo la semana siguiente para cambiarlo y mandar un link nuevo.</p>
+    </div>
     <h3>Foco transversal</h3>
     <p class="note">Segundo foco de atención que acompaña todas las tareas fonatorias (por ejemplo, el apoyo respiratorio). El paciente ve sólo el texto. Se elige uno por vez, porque cada foco que se suma vuelve la tarea más exigente; si necesitás recordar dos cosas, usá «Texto propio».</p>
     <div id="peFoco"></div>
@@ -613,6 +644,8 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <p><b>Sirena (glissandos).</b> Titze (2006) propone glissandos repetidos a través de la semioclusión, ampliando el rango de a poco (al principio puede no pasar de una quinta). En el programa de Meerschman et al. (2019), los glissandos ascendentes y descendentes con vibración de labios, sorbete o tubo en agua formaban parte de la práctica. Los glissandos son además dos de los cuatro ejercicios de función vocal de Stemple: subir de la nota más grave a la más aguda y bajar de la más aguda a la más grave, con /o/, suave y con foco frontal. En el ensayo original, 35 mujeres jóvenes con voz normal fueron asignadas al azar a ejercicios, a un programa simulado o a un grupo control; tras 4 semanas, sólo el grupo que hizo los ejercicios aumentó el tiempo máximo de fonación y el volumen de fonación, bajó el flujo en el tono agudo y amplió el rango hacia los graves (Stemple et al., 1994). La app propone los glissandos con «u» o con vibración de labios, como semioclusión; Farías (2007, 2020) indica sirenas ascendentes y descendentes con /u/ en distintos momentos del día, como ejercicio de acción indirecta.</p>
     <p><b>Tiempo máximo de fonación como ejercicio.</b> Los ejercicios de función vocal de Stemple son un programa domiciliario: sostener /i/ el mayor tiempo posible en una nota cómoda, los dos glissandos y sostener cinco notas con /o/, dos veces por día, mientras el paciente anota sus tiempos de fonación (Stemple et al., 1994). Una revisión sistemática de 21 estudios encontró evidencia moderada a fuerte a su favor; el TMF fue la medida de resultado más usada, con un efecto global moderado. Los autores atribuyen parte del éxito al monitoreo de la práctica: en uno de los estudios, el grupo con práctica supervisada mejoró más que el grupo sin supervisión (Angadi et al., 2019).</p>
     <p><b>Plan y registro de la práctica.</b> En un ensayo cruzado con 13 pacientes, el apoyo con videos de los ejercicios en un reproductor portátil duplicó la frecuencia de práctica en casa y aumentó la confianza, el compromiso y la importancia que los pacientes daban a practicar. Los participantes contaban sus prácticas con un contador manual, y dos dijeron que les servía de recordatorio (van Leer y Connor, 2012). La app registra la práctica de cada día y muestra el cumplimiento de la última semana, que el fono puede revisar en la consulta.</p>
+    <p><b>Vocalización grabada por el fono.</b> En «Ejercicios propios», la opción «Con audio del fono» le agrega al ejercicio un audio de hasta 5 minutos con la vocalización que se trabajó en sesión (hasta 3 por paciente). Se graba en la sesión con el celular del paciente, o el paciente carga el archivo que le mandó el fono. El paciente escucha y repite, y el reloj cuenta mientras suena el audio. Sigue la misma idea del estudio anterior: llevar a casa el modelo del ejercicio aumenta la práctica (van Leer y Connor, 2012). El audio queda sólo en ese celular y no viaja en el link del plan. Las notas de voz de WhatsApp vienen en un formato que algunos iPhone pueden no reproducir: conviene mandarlo como archivo de audio (.m4a o .mp3).</p>
+    <p><b>Conservar los datos.</b> En iPhone, si no se abre la página en Safari durante 7 días, Safari puede borrar lo guardado (historial y audios). Eso no ocurre si se agrega la app a la pantalla de inicio. Conviene hacerlo en la primera sesión.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Angadi, V., Croake, D., y Stemple, J. (2019). Effects of vocal function exercises: A systematic review. <i>Journal of Voice, 33</i>(1), 124.e13–124.e34. <a href="https://doi.org/10.1016/j.jvoice.2017.08.031" target="_blank" rel="noopener">https://doi.org/10.1016/j.jvoice.2017.08.031</a></li>
@@ -715,10 +748,16 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 
     <h3>Intensidad</h3>
     <p>La pestaña Intensidad y la «Práctica de intensidad» del plan corresponden a la herramienta <i>modificación de la intensidad</i> del subsistema respiratorio, con retroalimentación aumentada (Van Stan et al., 2015). En sesión, con el celular a la distancia habitual, se graba la «voz media» del paciente: una /a/ sostenida 3 s con su intensidad cómoda (la mediana del nivel mientras hay voz). Después, una barra muestra en vivo si la voz está por debajo, dentro o por encima de una zona de ±5 dB alrededor de esa referencia (ajustable de 3 a 10 dB en Ajustes), con un suavizado de alrededor de medio segundo. En la práctica del plan, el fono elige la zona (suave, media o fuerte) y el reloj avanza sólo cuando la voz está en ella.</p>
-    <p>No mide dB SPL. Celulares sin calibrar, con su micrófono interno, mostraron una relación lineal muy fuerte con un sonómetro (R² &gt; 0,98, también con ruido ambiente de hasta 50 dB) y son factibles para medir <i>diferencias</i> de nivel en vocales sostenidas, siempre que se mantengan la distancia y la configuración; para el nivel absoluto hace falta calibrar (Baker y Miles, 2025). La app desactiva el control automático de ganancia del micrófono. El margen de ±5 dB es una decisión de la app, no un valor validado, y en el habla la barra es una guía, porque el estudio usó vocales. Si cambia el celular o la distancia, hay que volver a grabar la voz media.</p>
+    <p>No mide dB SPL. Celulares sin calibrar, con su micrófono interno, mostraron una relación lineal muy fuerte con un sonómetro (R² &gt; 0,98, también con ruido ambiente de hasta 50 dB) y son factibles para medir <i>diferencias</i> de nivel en vocales sostenidas, siempre que se mantengan la distancia y la configuración; para el nivel absoluto hace falta calibrar (Baker y Miles, 2025). La app desactiva el control automático de ganancia del micrófono. El margen de ±5 dB no es un valor validado; coincide con el umbral de +5 dB sobre la intensidad media que Van Stan, Mehta y Hillman (2015) eligieron empíricamente para su biorretroalimentación, porque dejaba una intensidad suficiente para la comunicación funcional y reducía la frustración del participante, y en el habla la barra es una guía, porque el estudio usó vocales. Si cambia el celular o la distancia, hay que volver a grabar la voz media.</p>
+    <p><b>Por qué es respiratorio.</b> La principal variable fisiológica de la intensidad es la presión subglótica: el nivel sube unos 8–9 dB cada vez que se duplica el exceso de presión sobre el umbral de fonación (Titze y Sundberg, 1992). Por eso la taxonomía ubica la modificación de la intensidad en el subsistema respiratorio.</p>
+    <p><b>Retroalimentación de la intensidad.</b> En seis personas con voz normal, la biorretroalimentación ambulatoria (una vibración cada vez que superaban el umbral) redujo la intensidad diaria media 4,4 dB, pero al retirarla volvió a los valores de base (Van Stan, Mehta y Hillman, 2015). Los autores lo explican con el aprendizaje motor: la retroalimentación frecuente e inmediata mejora el desempeño en el momento, mientras que la menos frecuente o diferida favorece la retención. Por eso conviene alternar práctica mirando la barra y sin mirarla, e ir retirándola. En la práctica del plan, «Practicar sin mirar la barra» la oculta mientras el reloj sigue contando sólo el tiempo en la zona; al pausar, la app muestra el porcentaje del tiempo con voz que el paciente estuvo en la zona (retroalimentación diferida, de resumen). Modificar la intensidad es el objetivo de tratamientos con evidencia de ensayos aleatorizados, como LSVT LOUD en la enfermedad de Parkinson: en el ensayo de Ramig et al. (2018), el nivel subió entre unos 4 y 9 dB al mes, se mantuvo a los 7 meses y no hubo efectos adversos; los autores destacan que el blanco es la voz como sistema respiratorio-laríngeo, no la respiración sola, y que se entrena una voz fuerte sin tensión, y se ha practicado en casa con apoyo tecnológico (Halpern et al., 2012). En hiperfunción fonotraumática, el objetivo suele ser la zona suave o media; en hipofonía, la media o fuerte, siempre sin esfuerzo.</p>
     <h4>Referencias</h4>
     <ul class="ref">
       <li>Baker, C. P., y Miles, A. (2025). Exploring the feasibility of using smartphones for measuring sound-level difference as a treatment outcome. <i>American Journal of Speech-Language Pathology, 34</i>(4), 2342–2350. <a href="https://doi.org/10.1044/2025_AJSLP-24-00538" target="_blank" rel="noopener">https://doi.org/10.1044/2025_AJSLP-24-00538</a></li>
+      <li>Halpern, A. E., Ramig, L. O., Matos, C. E. C., Petska-Cable, J. A., Spielman, J. L., Pogoda, J. M., Gilley, P. M., Sapir, S., Bennett, J. K., y McFarland, D. H. (2012). Innovative technology for the assisted delivery of intensive voice treatment (LSVT LOUD) for Parkinson disease. <i>American Journal of Speech-Language Pathology, 21</i>(4), 354–367. <a href="https://doi.org/10.1044/1058-0360(2012/11-0125)" target="_blank" rel="noopener">https://doi.org/10.1044/1058-0360(2012/11-0125)</a></li>
+      <li>Ramig, L., Halpern, A., Spielman, J., Fox, C., y Freeman, K. (2018). Speech treatment in Parkinson's disease: Randomized controlled trial (RCT). <i>Movement Disorders, 33</i>(11), 1777–1791. <a href="https://doi.org/10.1002/mds.27460" target="_blank" rel="noopener">https://doi.org/10.1002/mds.27460</a></li>
+      <li>Titze, I. R., y Sundberg, J. (1992). Vocal intensity in speakers and singers. <i>The Journal of the Acoustical Society of America, 91</i>(5), 2936–2946. <a href="https://doi.org/10.1121/1.402929" target="_blank" rel="noopener">https://doi.org/10.1121/1.402929</a></li>
+      <li>Van Stan, J. H., Mehta, D. D., y Hillman, R. E. (2015). The effect of voice ambulatory biofeedback on the daily performance and retention of a modified vocal motor behavior in participants with normal voices. <i>Journal of Speech, Language, and Hearing Research, 58</i>(3), 713–721. <a href="https://doi.org/10.1044/2015_JSLHR-S-14-0159" target="_blank" rel="noopener">https://doi.org/10.1044/2015_JSLHR-S-14-0159</a></li>
     </ul>
 
     <h3>Ataque vocal</h3>
@@ -1104,7 +1143,7 @@ let actx, an, sp, sr = 48000, tbuf, fbuf, ring, ringPos = 0, rec = null, floor =
 async function initMic(){
   if (actx) return true;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); micStream = stream;
     actx = new (window.AudioContext || window.webkitAudioContext)(); sr = actx.sampleRate;
     const src = actx.createMediaStreamSource(stream);
     an = actx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; an.minDecibels = -110; an.maxDecibels = -20;
@@ -1517,11 +1556,12 @@ fixPlan(plan);
 function focoTxt(){ const f = plan.foco || DEF_FOCO; return f.on && f.txt ? f.txt : ""; }
 function renderFoco(){ const t = focoTxt(); document.querySelectorAll(".foco").forEach(el => { el.hidden = !t; el.innerHTML = t ? `<b>Para todos los ejercicios:</b> ${esc(t)}` : ""; }); }
 let prog = store.get("prog", {});
+let micStream = null;
 function savePlan(){ store.set("plan", plan); }
 function planItems(){
   const out = [];
   for (const it of plan.items){ const c = CATALOG.find(x => x.id === it.id); if (c) out.push(Object.assign({}, c, {target: it.target})); }
-  for (const c of plan.custom) if (c.name) out.push({id: c.id, kind: "timer", voiced: !!c.voiced, name: c.name, unit: "min", target: c.min, info: c.info || ""});
+  for (const c of plan.custom) if (c.name) out.push({id: c.id, kind: c.audio ? "voc" : "timer", voiced: !!c.voiced, name: c.name, unit: "min", target: c.min, info: c.info || ""});
   return out;
 }
 function itemValue(it, d){
@@ -1553,9 +1593,9 @@ function renderHoy(){
   $("hoyBar").style.width = (st.pct*100) + "%"; $("hoyRes").hidden = $("hoyPbar").hidden = !its.length;
   $("hoyList").innerHTML = its.length ? its.map(it => {
     const v = itemValue(it, d), ok = v >= it.target - 1e-9, pct = Math.min(100, v/it.target*100);
-    const det = it.kind === "timer" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
-    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" || it.kind === "hab" || it.kind === "mas" ? "Empezar" : "Ir"}</span></button>`;
-  }).join("") : `<p class="note">Todavía no hay plan. Tu fono lo arma con «Editar plan».</p>`;
+    const det = it.kind === "timer" || it.kind === "voc" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
+    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" || it.kind === "voc" || it.kind === "hab" || it.kind === "mas" ? "Empezar" : "Ir"}</span></button>`;
+  }).join("") : `<p class="note">${IDVST[plan.idv] || IDVST[plan.edtv] ? "Por ahora, tu fono te pidió estos cuestionarios. Los ejercicios los vas a ver acá cuando tu fono te mande el plan." : "Todavía no hay plan. Tu fono lo arma con «Editar plan»."}</p>`;
   $("hoyList").querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openItem(b.dataset.id)));
   renderIdvHoy(); renderEdtvHoy();
   $("hoyWeek").innerHTML = Array.from({length: 7}, (_, k) => {
@@ -1686,6 +1726,7 @@ function openItem(id){
   if (it.kind === "auto"){ goTab(it.tab); return; }
   if (it.id === "mas"){ openMas(it); return; }
   if (it.id === "hab"){ openHab(it); return; }
+  if (it.kind === "voc"){ openVoc(it); return; }
   if (busy) cancel();
   tmr = {it, run: false, last: 0};
   $("tmName").textContent = it.name; $("tmInfo").textContent = it.info || "";
@@ -1694,6 +1735,7 @@ function openItem(id){
   if (isI){
     const z = IZN[plan.intz] ? plan.intz : "m";
     $("tmLvlLab").hidden = $("tmLvlBox").hidden = true; $("tmIMeter").innerHTML = iMeterHTML(cfg.imarg); iSm = null; iLast = 0;
+    $("tmBlind").checked = false; $("tmIVis").hidden = false; $("tmIHid").hidden = true; $("tmISum").textContent = ""; iSum = {v: 0, z: 0};
     $("tmInfo").textContent = `Hablá o sostené una vocal en la zona «${IZN[z]}». El reloj avanza sólo cuando tu voz está en esa zona.`;
     $("tmHint").textContent = iRef() ? "" : "Primero tu fono tiene que grabar tu voz media en la pestaña Intensidad.";
   }
@@ -1716,15 +1758,23 @@ $("tmGo").addEventListener("click", () => {
     task = (rel, t) => {
       const dt = tmr.last ? Math.min(.2, (t - tmr.last)/1000) : 0; tmr.last = t;
       let ok = !tmr.it.voiced || rel >= cfg.sens;
-      if (tmr.it.id === "int"){ const r = iStep(rel, t); iShow($("tmIMeter"), $("tmIZone"), r); ok = !!r && r.z === (IZN[plan.intz] ? plan.intz : "m"); }
+      if (tmr.it.id === "int"){ const r = iStep(rel, t); if (!$("tmBlind").checked) iShow($("tmIMeter"), $("tmIZone"), r); ok = !!r && r.z === (IZN[plan.intz] ? plan.intz : "m"); if (r){ iSum.v += dt; if (ok) iSum.z += dt; } }
       if (ok){
         const d = today(); prog[d] = prog[d] || {}; prog[d][tmr.it.id] = (prog[d][tmr.it.id] || 0) + dt;
       }
       updTimer(rel);
-      if (((prog[today()] || {})[tmr.it.id] || 0) >= tmr.it.target*60){ task = null; tmr.run = false; store.set("prog", prog); }
+      if (((prog[today()] || {})[tmr.it.id] || 0) >= tmr.it.target*60){ task = null; tmr.run = false; store.set("prog", prog); iSummary(); }
     };
-  } else { task = null; store.set("prog", prog); }
+  } else { task = null; store.set("prog", prog); iSummary(); }
 });
+let iSum = {v: 0, z: 0};
+function iSummary(blind = $("tmBlind").checked){
+  if (!tmr || tmr.it.id !== "int" || iSum.v < 3) return;
+  const z = IZN[plan.intz] ? plan.intz : "m", pc = Math.round(100*iSum.z/iSum.v);
+  $("tmISum").textContent = `${blind ? "Sin mirar la barra" : "Con la barra"}, tu voz estuvo en la zona «${IZN[z]}» el ${pc}% del tiempo que hablaste.`;
+  iSum = {v: 0, z: 0};
+}
+$("tmBlind").addEventListener("change", () => { const b = $("tmBlind").checked; $("tmIVis").hidden = b; $("tmIHid").hidden = !b; iSummary(!b); });
 $("tmClose").addEventListener("click", () => { if (tmr && tmr.run) task = null; tmr = null; store.set("prog", prog); $("tmOv").hidden = true; renderHoy(); });
 setInterval(() => { if (tmr && tmr.run) store.set("prog", prog); }, 3000);
 
@@ -1822,7 +1872,31 @@ $("habWav").addEventListener("click", () => {
 $("habClose").addEventListener("click", () => { if (busy) cancel(); $("habOv").hidden = true; renderHoy(); });
 
 /* editor del plan (fono) */
+function renderPlList(sel){
+  const pls = store.get("plans", {}), ks = Object.keys(pls).sort();
+  $("pePl").innerHTML = ks.length ? ks.map(k => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(k)} · ${pls[k].date.split("-").reverse().join("/")}</option>`).join("") : `<option value="">Todavía no hay pacientes guardados</option>`;
+  $("pePlLoad").disabled = $("pePlDel").disabled = !ks.length;
+}
+$("pePlLoad").addEventListener("click", () => {
+  const k = $("pePl").value, pls = store.get("plans", {}); if (!pls[k]) return;
+  plan = Object.assign(JSON.parse(JSON.stringify(DEF_PLAN)), JSON.parse(JSON.stringify(pls[k].p)), {pcode: k}); savePlan(); renderEditor(); renderHoy();
+  $("pePlNote").textContent = `Abriste el plan de ${k} (enviado el ${pls[k].date.split("-").reverse().join("/")}). Cambiá lo que necesites y copiá el link nuevo.`;
+  $("peOv").querySelector(".card").scrollTop = 0;
+});
+$("pePlNew").addEventListener("click", () => {
+  plan = JSON.parse(JSON.stringify(DEF_PLAN)); savePlan(); renderEditor(); renderHoy();
+  $("pePlNote").textContent = "Plan nuevo en blanco. Armalo, poné el código del paciente abajo y copiá el link.";
+});
+let plDelArm = false;
+$("pePlDel").addEventListener("click", () => {
+  const k = $("pePl").value; if (!k) return;
+  if (!plDelArm){ plDelArm = true; $("pePlDel").textContent = "Tocá otra vez para quitar " + k; setTimeout(() => { plDelArm = false; $("pePlDel").textContent = "Quitar de la lista"; }, 4000); return; }
+  plDelArm = false; $("pePlDel").textContent = "Quitar de la lista";
+  const pls = store.get("plans", {}); delete pls[k]; store.set("plans", pls); renderPlList();
+  $("pePlNote").textContent = k + " se quitó de la lista. No afecta al celular del paciente.";
+});
 function renderEditor(){
+  renderPlList(plan.pcode);
   const row = c => {
     const it = plan.items.find(x => x.id === c.id);
     const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
@@ -1859,7 +1933,7 @@ function renderEditor(){
   $("peHab").hidden = !plan.items.some(x => x.id === "hab");
   const hc = document.querySelector('#peList input[data-id="hab"]'); if (hc) hc.addEventListener("change", () => { $("peHab").hidden = !hc.checked; });
   const mc = document.querySelector('#peList input[data-id="mas"]'); if (mc) mc.addEventListener("change", () => { $("peMas").hidden = !mc.checked; });
-  $("peCustom").innerHTML = plan.custom.map((c, i) => `<div class="pecust"><input type="text" data-cn="${i}" maxlength="50" placeholder="Nombre del ejercicio" value="${esc(c.name || "")}"><div class="row"><span class="tg"><input type="number" min="1" max="60" data-cm="${i}" value="${c.min || 2}" aria-label="Minutos"> min</span><label class="chk"><input type="checkbox" data-cv="${i}"${c.voiced ? " checked" : ""}> cuenta sólo con sonido</label><button class="b" data-cx="${i}">Quitar</button></div><input type="text" data-ci="${i}" maxlength="240" placeholder="Indicación para el paciente" value="${esc(c.info || "")}"></div>`).join("");
+  $("peCustom").innerHTML = plan.custom.map((c, i) => `<div class="pecust"><input type="text" data-cn="${i}" maxlength="50" placeholder="Nombre del ejercicio" value="${esc(c.name || "")}"><div class="row"><span class="tg"><input type="number" min="1" max="60" data-cm="${i}" value="${c.min || 2}" aria-label="Minutos"> min</span><label class="chk"><input type="checkbox" data-cv="${i}"${c.voiced ? " checked" : ""}> cuenta sólo con sonido</label><button class="b" data-cx="${i}">Quitar</button></div><label class="chk"><input type="checkbox" data-ca="${i}"${c.audio ? " checked" : ""}> Con audio del fono (vocalización grabada, hasta 5 min)</label><input type="text" data-ci="${i}" maxlength="240" placeholder="Indicación para el paciente" value="${esc(c.info || "")}"></div>`).join("");
   $("peCustom").querySelectorAll("[data-cx]").forEach(b => b.addEventListener("click", () => { readEditor(); plan.custom.splice(+b.dataset.cx, 1); renderEditor(); }));
   $("peAdd").disabled = plan.custom.length >= 4;
   $("peTime").value = plan.time || "19:00";
@@ -1910,6 +1984,67 @@ $("idvSave").addEventListener("click", () => {
 });
 $("idvClose").addEventListener("click", () => { $("idvOv").hidden = true; renderHoy(); });
 
+/* vocalización grabada por el fono (audio en IndexedDB, sólo en este celular) */
+const VDB = {db: null};
+function vdb(){ return VDB.db ? Promise.resolve(VDB.db) : new Promise((res, rej) => { const r = indexedDB.open("miratuvoz", 1); r.onupgradeneeded = () => r.result.createObjectStore("voc"); r.onsuccess = () => { VDB.db = r.result; res(r.result); }; r.onerror = () => rej(r.error); }); }
+async function vGet(k){ const db = await vdb(); return new Promise(res => { const q = db.transaction("voc").objectStore("voc").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function vPut(k, v){ const db = await vdb(); return new Promise((res, rej) => { const t = db.transaction("voc", "readwrite"); t.objectStore("voc").put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function vDel(k){ const db = await vdb(); return new Promise(res => { const t = db.transaction("voc", "readwrite"); t.objectStore("voc").delete(k); t.oncomplete = () => res(); }); }
+let voc = null, vocUrl = "", vocRecr = null, vocTimer = 0;
+async function vocShow(){
+  const a = await vGet(voc.it.id), au = $("vocAud");
+  if (vocUrl){ URL.revokeObjectURL(vocUrl); vocUrl = ""; }
+  if (a && a.blob){ vocUrl = URL.createObjectURL(a.blob); au.src = vocUrl; au.hidden = false; $("vocNone").hidden = true; }
+  else { au.removeAttribute("src"); au.hidden = true; $("vocNone").hidden = false; }
+  vocUpd();
+}
+function vocUpd(){
+  if (!voc) return; const v = (prog[today()] || {})[voc.it.id] || 0, tgt = voc.it.target*60;
+  $("vocClock").textContent = mmss(Math.min(v, tgt)) + " de " + mmss(tgt);
+  $("vocBar").style.width = Math.min(100, v/tgt*100) + "%";
+  if (v >= tgt) $("vocStatus").textContent = "¡Ejercicio cumplido por hoy!";
+}
+function openVoc(it){
+  if (busy) cancel();
+  voc = {it, last: 0}; $("vocName").textContent = it.name; $("vocInfo").textContent = it.info || ""; $("vocStatus").textContent = "";
+  $("vocOv").hidden = false; vocShow().catch(() => { $("vocStatus").textContent = "Este navegador no permite guardar audios."; });
+}
+$("vocAud").addEventListener("timeupdate", () => {
+  if (!voc) return; const a = $("vocAud"), t = a.currentTime;
+  if (!a.paused && voc.last != null && t > voc.last && t - voc.last < 1.5){ const d = today(); prog[d] = prog[d] || {}; prog[d][voc.it.id] = (prog[d][voc.it.id] || 0) + (t - voc.last); }
+  voc.last = t; vocUpd();
+});
+$("vocAud").addEventListener("pause", () => { store.set("prog", prog); });
+$("vocAud").addEventListener("seeked", () => { if (voc) voc.last = $("vocAud").currentTime; });
+async function vocSave(blob, secs){
+  if (blob.size > 12e6){ $("vocStatus").textContent = "El archivo es demasiado grande. Probá con uno de hasta 5 minutos."; return; }
+  await vPut(voc.it.id, {blob, secs, date: today()}); $("vocStatus").textContent = "Audio guardado en este celular."; await vocShow();
+}
+$("vocRec").addEventListener("click", () => {
+  if (vocRecr){ vocRecr.stop(); return; }
+  if (!micStream || !window.MediaRecorder){ $("vocStatus").textContent = "Este celular no permite grabar acá. Cargá el audio desde un archivo."; return; }
+  const chunks = [], t0 = Date.now(); let rec;
+  try { rec = new MediaRecorder(micStream); } catch(e){ $("vocStatus").textContent = "No se pudo grabar. Cargá el audio desde un archivo."; return; }
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { clearInterval(vocTimer); vocRecr = null; $("vocRec").textContent = "Grabar vocalización del fono"; vocSave(new Blob(chunks, {type: rec.mimeType || "audio/webm"}), (Date.now() - t0)/1000); };
+  rec.start(1000); vocRecr = rec; $("vocRec").textContent = "Detener grabación";
+  vocTimer = setInterval(() => { const e = (Date.now() - t0)/1000; $("vocStatus").textContent = "Grabando… " + mmss(e) + " de 5:00"; if (e >= 300) rec.stop(); }, 500);
+});
+$("vocLoadB").addEventListener("click", () => $("vocFile").click());
+$("vocFile").addEventListener("change", () => {
+  const f = $("vocFile").files[0]; $("vocFile").value = ""; if (!f) return;
+  const a = new Audio(), u = URL.createObjectURL(f);
+  a.onloadedmetadata = () => { const d = a.duration; URL.revokeObjectURL(u); if (d > 305){ $("vocStatus").textContent = "El audio dura más de 5 minutos. Recortalo o grabá uno más corto."; return; } vocSave(f, d); };
+  a.onerror = () => { URL.revokeObjectURL(u); $("vocStatus").textContent = "Este celular no puede reproducir ese archivo. Pedile a tu fono que lo mande en otro formato (por ejemplo, .m4a o .mp3)."; };
+  a.src = u;
+});
+let vocDelArm = false;
+$("vocDel").addEventListener("click", async () => {
+  if (!vocDelArm){ vocDelArm = true; $("vocDel").textContent = "Tocá otra vez para borrar"; setTimeout(() => { vocDelArm = false; $("vocDel").textContent = "Borrar este audio"; }, 4000); return; }
+  vocDelArm = false; $("vocDel").textContent = "Borrar este audio"; await vDel(voc.it.id); $("vocStatus").textContent = "Audio borrado."; vocShow();
+});
+$("vocClose").addEventListener("click", () => { if (vocRecr) vocRecr.stop(); $("vocAud").pause(); store.set("prog", prog); voc = null; $("vocOv").hidden = true; renderHoy(); });
+
 /* EDTV: Santi et al. (2020), Apéndice 2, textual */
 const EDTV = ["Ardor", "Opresión", "Sequedad", "Dolor", "Picazón", "Inflamación", "Irritación", "Nudo en la garganta"];
 let edAns = {fr: [], in: []};
@@ -1959,8 +2094,10 @@ function readEditor(){
     id: c.id, name: (document.querySelector(`[data-cn="${i}"]`) || {}).value || "",
     min: Math.max(1, Math.min(60, parseInt((document.querySelector(`[data-cm="${i}"]`) || {}).value) || 2)),
     voiced: !!(document.querySelector(`[data-cv="${i}"]`) || {}).checked,
-    info: (document.querySelector(`[data-ci="${i}"]`) || {}).value || ""
+    info: (document.querySelector(`[data-ci="${i}"]`) || {}).value || "",
+    audio: !!(document.querySelector(`[data-ca="${i}"]`) || {}).checked
   }));
+  let na = 0; plan.custom.forEach(c => { if (c.audio && ++na > 3) c.audio = false; });
   plan.time = $("peTime").value || "19:00";
   plan.pcode = cleanCode($("peCode").value);
   plan.foco = {on: $("pfOn").checked, id: $("pfSel").value, txt: $("pfTxt").value.trim().slice(0, 200)};
@@ -1982,7 +2119,8 @@ $("peLink").addEventListener("click", async () => {
   if (!plan.pcode){ $("peNote").textContent = "Poné un código del paciente antes de copiar el link."; $("peCode").focus(); return; }
   const pl = Object.assign({}, plan); delete pl.pcode;
   const url = location.origin + location.pathname + "?plan=" + b64e(JSON.stringify({v: 1, p: pl, c: plan.pcode}));
-  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan con el código " + plan.pcode + "."; }
+  const pls = store.get("plans", {}); pls[plan.pcode] = {p: JSON.parse(JSON.stringify(plan)), date: today()}; store.set("plans", pls); renderPlList(plan.pcode);
+  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado y plan guardado en «Mis pacientes». Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan con el código " + plan.pcode + "."; }
   catch(e){ $("peNote").textContent = "No se pudo copiar. Link: " + url; }
 });
 
@@ -2012,7 +2150,7 @@ $("remIcs").addEventListener("click", () => {
     const o = JSON.parse(b64d(q));
     if (!o || !o.p || !Array.isArray(o.p.items)) throw 0;
     const items = o.p.items.filter(x => CATALOG.some(c => c.id === x.id)).map(x => ({id: x.id, target: x.id === "mas" && +x.target > 5 ? 1 : Math.max(1, Math.min(60, +x.target || 1))}));
-    const custom = (o.p.custom || []).slice(0, 4).map(c => ({id: String(c.id || "c").slice(0, 20), name: String(c.name || "").slice(0, 50), min: Math.max(1, Math.min(60, +c.min || 2)), voiced: !!c.voiced, info: String(c.info || "").slice(0, 240)}));
+    const custom = (o.p.custom || []).slice(0, 4).map(c => ({id: String(c.id || "c").slice(0, 20), name: String(c.name || "").slice(0, 50), min: Math.max(1, Math.min(60, +c.min || 2)), voiced: !!c.voiced, info: String(c.info || "").slice(0, 240), audio: !!c.audio}));
     const masSel = Array.isArray(o.p.mas) ? o.p.mas.filter(x => MAS.some(m => m.id === x)) : null;
     const fo = o.p.foco && typeof o.p.foco === "object" ? {on: !!o.p.foco.on, id: FOCOS.some(x => x.id === o.p.foco.id) ? o.p.foco.id : "propio", txt: String(o.p.foco.txt || "").slice(0, 200)} : Object.assign({}, DEF_FOCO);
     const hb0 = o.p.hab && typeof o.p.hab === "object" ? o.p.hab : {}, hbt = String(hb0.txt || "").slice(0, 160);
