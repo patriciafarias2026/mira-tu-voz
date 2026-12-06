@@ -196,6 +196,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <p class="note" style="margin:12px 0 0">Al tocar «Grabar», la app te va indicando con una letra grande qué vocal decir, en este orden: <b>i, e, a, o, u</b>. Esperá a ver la letra antes de empezar y sostené cada una unos 2 segundos.</p>
       <div class="row" style="margin-top:8px"><button class="b p" id="vRec">Grabar mis 5 vocales</button><button class="b" id="vLive">En vivo</button><button class="b" id="vNorm">Ocultar zonas normales</button></div>
       <p class="note" style="margin:6px 0 0">«En vivo»: mientras hacés una vocal, un punto celeste te muestra dónde cae en la carta. No se guarda.</p>
+      <p class="status" id="vLiveSt" aria-live="polite" hidden></p>
       <div class="status" id="vStatus" aria-live="polite"></div>
       <div id="vRes"></div>
       <div id="vGuide" class="vguide" hidden role="status" aria-live="assertive"><div class="vgseq" id="vgSeq"></div><div class="vgbig" id="vgBig"></div><div class="vgtxt" id="vgTxt"></div></div>
@@ -2168,14 +2169,16 @@ function drawVow(){
 function vLiveTick(rel){
   if (vTick++ % 3) return;
   const f0 = rel > cfg.sens ? liveF0() : 0;
-  if (f0 && f0 < 400){ const f = liveFormants(); if (f && f[0] && f[1]){ vTrail.push([f[0], f[1]]); if (vTrail.length > 25) vTrail.shift(); } }
-  else if (vTrail.length) vTrail.shift();
+  let msg = "Escuchando… sostené una vocal.";
+  if (f0 && f0 < 400){ const f = liveFormants(); if (f && f[0] && f[1]){ vTrail.push([f[0], f[1]]); if (vTrail.length > 25) vTrail.shift(); msg = `F1 ${Math.round(f[0])} Hz · F2 ${Math.round(f[1])} Hz`; } else msg = "No se pudo estimar esta vocal. Probá sostenerla más pareja."; }
+  else { if (vTrail.length) vTrail.shift(); if (f0 >= 400) msg = "Voz muy aguda: con más de 400 Hz no se pueden estimar las vocales."; }
+  if (vTick % 9 === 1) $("vLiveSt").textContent = msg;
   drawVow();
 }
 const setNorm = v => { vShowNorm = v; store.set("vnorm", v); $("vNorm").textContent = v ? "Ocultar zonas normales" : "Mostrar zonas normales"; drawVow(); };
 $("vNorm").addEventListener("click", () => setNorm(!vShowNorm));
 $("vRefSel").value = vRef; $("vRefSel").addEventListener("change", e => { vRef = e.target.value; store.set("vref2", vRef); drawVow(); }); $("vNorm").textContent = vShowNorm ? "Ocultar zonas normales" : "Mostrar zonas normales";
-$("vLive").addEventListener("click", () => { vLiveOn = !vLiveOn; vTrail = []; $("vLive").textContent = vLiveOn ? "Detener" : "En vivo"; drawVow(); });
+$("vLive").addEventListener("click", () => { vLiveOn = !vLiveOn; vTrail = []; $("vLive").textContent = vLiveOn ? "Detener" : "En vivo"; $("vLiveSt").hidden = !vLiveOn; $("vLiveSt").textContent = vLiveOn ? (an ? "Escuchando… sostené una vocal." : "El micrófono no está activo: volvé a abrir la app y tocá «Activar micrófono».") : ""; drawVow(); });
 document.querySelectorAll("#vVoz .chip2").forEach(b => b.addEventListener("click", () => { pcfg.voz = b.dataset.v; store.set("pcfg", pcfg); pasVozRange(); document.querySelectorAll("#vVoz .chip2, #pVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz)); drawVow(); }));
 document.querySelectorAll("#vVoz .chip2").forEach(x => x.setAttribute("aria-checked", x.dataset.v === pcfg.voz));
 async function recVowels(list, btn){
