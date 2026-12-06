@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mirá tu Voz">
 <title>Mirá tu Voz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -397,7 +403,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <text x="178" y="86" font-size="12" fill="#0b1f4b" font-family="Red Hat Text, sans-serif">45°</text>
 <text x="150" y="162" text-anchor="middle" font-size="12" fill="#5a6788" font-family="Red Hat Text, sans-serif">Vista desde arriba</text>
 </svg><figcaption>El celular a unos 10 cm, en diagonal, al costado de la boca: el aire sale hacia adelante y no le pega al micrófono.</figcaption></figure>
-    <p class="note" style="margin-top:12px"><b>Consejo:</b> agregá Mirá tu Voz a la pantalla de inicio de tu celular (en iPhone: «Compartir» → «Agregar a inicio»; en Android, desde Chrome: menú ⋮ → «Instalar y crear acceso directo» o «Agregar a la pantalla principal»; si lo abriste desde WhatsApp, primero tocá «Abrir en el navegador Chrome»). Así se abre como una app y no se borran tus datos.</p>
+    <p class="note" style="margin-top:12px"><b>Consejo:</b> agregá Mirá tu Voz a la pantalla de inicio de tu celular (en iPhone: «Compartir» → «Agregar a inicio»; en Android: si lo abriste desde WhatsApp, primero tocá ⋮ → «Abrir en Chrome»; después, en Chrome, menú ⋮ → «Instalar y crear acceso directo» → «Instalar»). Así queda el ícono de Mirá tu Voz en tu celular, se abre como una app y no se borran tus datos.</p>
     <div class="row" style="margin-top:14px"><button class="b p" id="goBtn">Activar micrófono</button><button class="b" id="credBtn">Créditos</button></div>
     <p class="note" id="err"></p>
   </div>
@@ -601,6 +607,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <p><b>Creado por:</b> Dra. Patricia G. Farías<br>Especialista en Vocología</p>
     <p><b>Contacto:</b> dra.patricia.farias@gmail.com</p>
     <p class="note">Proyecto independiente, desarrollado con la asistencia de Claude (Anthropic).</p>
+    <p class="note"><b>Cómo citar:</b> Farías, P. G. (2026). <i>Mirá tu Voz: aplicación web para la práctica y el seguimiento de la terapia vocal</i> [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24908453" target="_blank" rel="noopener" style="color:inherit">https://doi.org/10.5281/zenodo.24908453</a></p>
     <p class="note">© 2026 Dra. Patricia G. Farías. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" style="color:inherit">Creative Commons BY-NC-ND 4.0</a>: se puede usar y compartir gratis citando a la autora; no se permite venderla ni modificarla.</p>
     <p class="note">Herramienta de seguimiento y biofeedback. No es un dispositivo de diagnóstico ni reemplaza la evaluación fonoaudiológica u otorrinolaringológica. El audio se analiza en el dispositivo y nunca se envía a un servidor. Sólo se guarda una grabación cuando el usuario toca «Descargar grabación», y queda en su propio dispositivo.</p>
     <div class="row" style="margin-top:12px"><button class="b p" id="credClose">Cerrar</button><button class="b" id="thBtn2">Para el terapeuta</button></div>
@@ -2627,5 +2634,6 @@ $("floorV").textContent = floor.toFixed(0);
 renderHoy();
 }
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
 </body>
 </html>
