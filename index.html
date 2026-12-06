@@ -427,9 +427,6 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="row"><button class="b p" id="masPre">Medir antes (/a/ 3 s)</button></div>
     <h3>2. Masaje</h3>
     <ol id="masSteps" class="massteps"></ol>
-    <div class="timer" id="masClock">0:00</div>
-    <div class="pbar"><i id="masBar"></i></div>
-    <div class="row"><button class="b" id="masGo">Empezar reloj</button></div>
     <h3>3. Después</h3>
     <label class="tens">Tensión o molestia en la garganta ahora: <b id="masT1v">5</b>/10<input type="range" id="masT1" min="0" max="10" step="1" value="5"></label>
     <div class="row"><button class="b p" id="masPost">Medir después (/a/ 3 s)</button></div>
@@ -1384,7 +1381,7 @@ const CATALOG = [
   {id: "hum", sub: "so", tool: "Discriminación", tool2: "Función vocal", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Voz resonante con /m/", unit: "min", def: 2, info: "Labios juntos y relajados: «mmm» suave, sintiendo la vibración en labios y nariz. Podés alternar con «mmm-a»."},
   {id: "gliss", sub: "fv", tool: "Modificación del tono", tool2: "Estiramiento", est: "Programa domiciliario", kind: "timer", voiced: true, name: "Sirena (glissandos)", unit: "min", def: 2, info: "Deslizá la voz de grave a agudo y de vuelta, suave, con «uuu» o con vibración de labios."},
   {id: "hab", sub: "par", tool: "Habla espontánea con la técnica trabajada", est: "Autoevaluación (esfuerzo 0–10)", kind: "hab", name: "Habla espontánea", unit: "tomas", def: 1, info: "Respondé una consigna hablando con tu voz trabajada; la app mide el CPPS y vos anotás el esfuerzo."},
-  {id: "mas", sub: "me", tool: "Modificación del cuello", tool2: "Nocicepción", est: "Autoevaluación", kind: "timer", voiced: false, name: "Automasaje laríngeo", unit: "min", def: 8, info: "Las maniobras que te enseñó tu fono, con medición antes y después."}
+  {id: "mas", sub: "me", tool: "Modificación del cuello", tool2: "Nocicepción", est: "Autoevaluación", kind: "mas", name: "Automasaje laríngeo", unit: "veces", def: 1, info: "Las maniobras que te enseñó tu fono, con medición antes y después."}
 ];
 // Subsistemas de la intervención directa (Van Stan et al., 2015)
 const SUBS = [
@@ -1412,6 +1409,8 @@ const FOCOS = [
 const DEF_FOCO = {on: false, id: "apoyo", txt: FOCOS[0].txt};
 const DEF_PLAN = {items: [], custom: [], time: "19:00"};
 let plan = store.get("plan", null) || JSON.parse(JSON.stringify(DEF_PLAN));
+// el automasaje se cuenta por veces (antes, en minutos)
+for (const it of plan.items || []) if (it.id === "mas" && it.target > 5) it.target = 1;
 function fixPlan(pl){ pl.items = (pl.items || []).filter(x => CATALOG.some(c => c.id === x.id)); pl.custom = pl.custom || []; if (!pl.foco || typeof pl.foco !== "object") pl.foco = Object.assign({}, DEF_FOCO); if (!pl.hab || typeof pl.hab !== "object") pl.hab = Object.assign({}, DEF_HAB); return pl; }
 fixPlan(plan);
 function focoTxt(){ const f = plan.foco || DEF_FOCO; return f.on && f.txt ? f.txt : ""; }
@@ -1432,6 +1431,7 @@ function itemValue(it, d){
   if (it.id === "sz") return H.filter(h => h.type === "sz").length;
   if (it.id === "pas") return H.filter(h => h.type === "pasaje").length;
   if (it.id === "hab") return H.filter(h => h.type === "habla").length;
+  if (it.id === "mas") return H.filter(h => h.type === "masaje").length;
   return ((prog[d] || {})[it.id] || 0)/60;
 }
 function dayStatus(d){
@@ -1453,7 +1453,7 @@ function renderHoy(){
   $("hoyList").innerHTML = its.length ? its.map(it => {
     const v = itemValue(it, d), ok = v >= it.target - 1e-9, pct = Math.min(100, v/it.target*100);
     const det = it.kind === "timer" ? `${mmss(v*60)} de ${mmss(it.target*60)} min` : `${Math.min(v, it.target)} de ${it.target} ${it.unit}`;
-    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" || it.kind === "hab" ? "Empezar" : "Ir"}</span></button>`;
+    return `<button class="item${ok ? " ok" : ""}" data-id="${esc(it.id)}"><span class="iname">${esc(it.name)}</span><span class="idet">${det}</span><span class="ibar"><i style="width:${pct}%"></i></span><span class="istate">${ok ? "Hecho" : it.kind === "timer" || it.kind === "hab" || it.kind === "mas" ? "Empezar" : "Ir"}</span></button>`;
   }).join("") : `<p class="note">Todavía no hay plan. Tu fono lo arma con «Editar plan».</p>`;
   $("hoyList").querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openItem(b.dataset.id)));
   $("hoyWeek").innerHTML = Array.from({length: 7}, (_, k) => {
@@ -1494,23 +1494,15 @@ const MASFIG = (() => {
   };
 })();
 function masSel(){ const v = (plan.mas || []).filter(x => MAS.some(m => m.id === x)); return v.length ? v : MAS.map(m => m.id); }
-let masPre = null, masRun = false, masLast = 0, masIt = null;
+let masPre = null, masIt = null;
 function openMas(it){
   if (busy) cancel();
-  masIt = it; masPre = null; masRun = false; $("masRes").innerHTML = ""; $("masStatus").textContent = ""; $("masGo").textContent = "Empezar reloj";
+  masIt = it; masPre = null; $("masRes").innerHTML = ""; $("masStatus").textContent = "";
   const sel = masSel();
   $("masSteps").innerHTML = MAS.filter(m => sel.includes(m.id)).map((m, i) => `<li>${MASFIG[m.id] || ""}<div><b>${i + 1}. ${esc(m.name)}.</b> ${esc(m.txt)}</div></li>`).join("") + `<li class="note" style="display:block">Los dibujos son esquemas: el punto naranja es dónde van los dedos y la flecha azul, hacia dónde se mueven. El del costado muestra el cuello de perfil.</li>`;
-  updMas(); $("masOv").hidden = false; $("masOv").querySelector(".card").scrollTop = 0;
+  $("masOv").hidden = false; $("masOv").querySelector(".card").scrollTop = 0;
 }
-function updMas(){ const d = today(), v = ((prog[d] || {}).mas || 0), tgt = (masIt ? masIt.target : 8)*60; $("masClock").textContent = mmss(Math.max(0, tgt - v)); $("masBar").style.width = Math.min(100, v/tgt*100) + "%"; }
 ["masT0", "masT1"].forEach(id => $(id).addEventListener("input", e => { $(id + "v").textContent = e.target.value; }));
-$("masGo").addEventListener("click", () => {
-  masRun = !masRun; masLast = 0; $("masGo").textContent = masRun ? "Pausa" : "Seguir";
-  if (masRun){
-    task = (rel, t) => { const dt = masLast ? Math.min(.2, (t - masLast)/1000) : 0; masLast = t; const d = today(); prog[d] = prog[d] || {}; prog[d].mas = (prog[d].mas || 0) + dt; updMas();
-      if (prog[d].mas >= (masIt ? masIt.target : 8)*60){ task = null; masRun = false; store.set("prog", prog); $("masGo").textContent = "Listo"; $("masStatus").textContent = "Tiempo cumplido. Ahora medí «después»."; } };
-  } else { task = null; store.set("prog", prog); }
-});
 async function masMeasure(btn, which){
   if (!startMeasure(btn)) return; const id = runId;
   const x = await record(3, "Sostené «a» con tu voz habitual…", left => { $("masStatus").textContent = `Grabando… ${Math.max(0, left).toFixed(1).replace(".", ",")} s`; }, "masStatus");
@@ -1529,11 +1521,11 @@ async function masMeasure(btn, which){
 <tr><td>Tensión (0–10)</td><td>${masPre.ten}</td><td>${m.ten}</td><td><b>${(dT > 0 ? "+" : "") + dT}</b></td></tr></tbody></table></div>
 <p style="color:var(--ink)">${dC >= .5 ? "La calidad de la voz (CPPS) mejoró después del masaje." : dC <= -.5 ? "El CPPS bajó: contáselo a tu fono." : "El CPPS casi no cambió."}${dT < 0 ? " Sentís menos tensión." : ""}</p>`;
   addHist({type: "masaje", pre: masPre, post: m});
-  masPre = null; $("masStatus").textContent = "Guardado en el historial.";
+  masPre = null; $("masStatus").textContent = "Guardado en el historial. El masaje quedó marcado como hecho."; renderHoy();
 }
 $("masPre").addEventListener("click", e => masMeasure(e.currentTarget, "pre"));
 $("masPost").addEventListener("click", e => masMeasure(e.currentTarget, "post"));
-$("masClose").addEventListener("click", () => { if (masRun){ masRun = false; task = null; store.set("prog", prog); } if (busy) cancel(); $("masOv").hidden = true; renderHoy(); });
+$("masClose").addEventListener("click", () => { if (busy) cancel(); $("masOv").hidden = true; renderHoy(); });
 
 /* temporizador de ejercicios */
 let tmr = null;
@@ -1710,7 +1702,7 @@ function readEditor(){
   for (const c of CATALOG){
     const on = document.querySelector(`#peList input[data-id="${c.id}"]`).checked;
     const v = Math.max(1, Math.min(60, parseInt(document.querySelector(`#peList input[data-t="${c.id}"]`).value) || c.def));
-    if (on) items.push({id: c.id, target: v});
+    if (on) items.push({id: c.id, target: c.id === "mas" ? Math.min(5, v) : v});
   }
   plan.items = items;
   const mm = [...document.querySelectorAll("#peMas input[data-mas]")].filter(x => x.checked).map(x => x.dataset.mas);
@@ -1765,7 +1757,7 @@ $("remIcs").addEventListener("click", () => {
   try {
     const o = JSON.parse(b64d(q));
     if (!o || !o.p || !Array.isArray(o.p.items)) throw 0;
-    const items = o.p.items.filter(x => CATALOG.some(c => c.id === x.id)).map(x => ({id: x.id, target: Math.max(1, Math.min(60, +x.target || 1))}));
+    const items = o.p.items.filter(x => CATALOG.some(c => c.id === x.id)).map(x => ({id: x.id, target: x.id === "mas" && +x.target > 5 ? 1 : Math.max(1, Math.min(60, +x.target || 1))}));
     const custom = (o.p.custom || []).slice(0, 4).map(c => ({id: String(c.id || "c").slice(0, 20), name: String(c.name || "").slice(0, 50), min: Math.max(1, Math.min(60, +c.min || 2)), voiced: !!c.voiced, info: String(c.info || "").slice(0, 240)}));
     const masSel = Array.isArray(o.p.mas) ? o.p.mas.filter(x => MAS.some(m => m.id === x)) : null;
     const fo = o.p.foco && typeof o.p.foco === "object" ? {on: !!o.p.foco.on, id: FOCOS.some(x => x.id === o.p.foco.id) ? o.p.foco.id : "propio", txt: String(o.p.foco.txt || "").slice(0, 200)} : Object.assign({}, DEF_FOCO);
