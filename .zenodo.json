@@ -1,0 +1,11 @@
+{
+  "title": "Mirá tu Voz: aplicación web para la práctica y el seguimiento de la terapia vocal",
+  "upload_type": "software",
+  "description": "Aplicación web gratuita para que el paciente practique en su casa los ejercicios indicados por su fonoaudiólogo/a y siga sus cambios con mediciones acústicas (CPPS, tiempo máximo de fonación, ataques, formantes, glissandos, intensidad relativa) y cuestionarios de autorreporte (IDV-10, EDTV). Organizada según la taxonomía de la terapia de voz de Van Stan et al. (2015). Funciona en el navegador; los datos no salen del dispositivo. Proyecto independiente, desarrollado con la asistencia de Claude (Anthropic).",
+  "creators": [
+    {"name": "Farías, Patricia Guadalupe", "orcid": "0000-0003-1841-2962"}
+  ],
+  "license": "cc-by-nc-nd-4.0",
+  "language": "spa",
+  "keywords": ["voz", "terapia vocal", "vocología", "CPPS", "biofeedback", "fonoaudiología"]
+}
