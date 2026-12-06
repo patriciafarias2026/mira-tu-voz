@@ -176,7 +176,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         <button class="b p" id="snap">Capturar</button>
       </div>
       <div class="snaps" id="snaps"></div>
-      <p class="note" style="margin-top:10px">Tocá el espectrograma para pausarlo o seguir. «Capturar» lo congela y guarda una imagen (PNG) en el celular; las miniaturas de esta sesión quedan abajo para comparar antes y después. Armónicos nítidos y paralelos indican una voz periódica; el ruido entre armónicos, soplo o irregularidad. La línea celeste es la F0. Los puntos rojo, naranja y amarillo son F1, F2 y F3 (calculados como «To Formant (burg)» de Praat, con techo de 5500 Hz en voz femenina y 5000 Hz en masculina, según lo elegido en Vocales). Con voces agudas (F0 mayor a unos 350 Hz) los armónicos quedan muy separados y ningún programa estima bien los formantes: ahí los puntos se ven atenuados.</p>
+      <p class="note" style="margin-top:10px">Tocá el espectrograma para pausarlo o seguir. «Capturar» lo congela y guarda una imagen en el celular, con tu código, la fecha y la hora; las miniaturas de esta sesión quedan abajo para comparar antes y después. Las líneas horizontales paralelas son los armónicos de tu voz: cuanto más nítidas, más pareja es la vibración; si entre ellas aparece «niebla», hay soplo o irregularidad. La línea celeste es la nota de tu voz. Con «Mostrar formantes», los puntos blanco, verde y violeta marcan las resonancias de la boca y la garganta (F1, F2 y F3); con voces muy agudas se ven atenuados porque no se pueden estimar bien.</p>
     </div>
   </section>
 
@@ -338,7 +338,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="panel">
       <h2>Evolución del CPPS</h2>
       <canvas class="plot" id="hPlot"></canvas>
-      <p class="legend">Magenta: vocal sostenida · Azul: frase</p>
+      <p class="legend">Mediciones de la pestaña Calidad. Magenta: vocal sostenida · Azul: frase</p>
     </div>
     <div class="panel">
       <h2>Registros</h2>
@@ -348,7 +348,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
         <button class="b" id="hCsv">Descargar CSV</button>
         <button class="b" id="hClear">Borrar todo</button>
       </div>
-      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. El audio no se envía a ningún lado; sólo se guarda una grabación si la descargás vos en la pestaña Calidad.</p>
+      <p class="note" id="hNote" style="margin-top:8px">Los registros quedan sólo en este dispositivo. El audio no se envía a ningún lado; sólo se guarda una grabación si la descargás vos (en Calidad o en Habla espontánea).</p>
     </div>
   </section>
   <p class="foot"><button class="lnk" id="thBtn">Para el terapeuta: fundamentos y bibliografía</button><br><button class="lnk" id="credBtn2">Créditos y licencia</button></p>
@@ -383,9 +383,10 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 <div class="over" id="setOv" hidden>
   <div class="card">
     <h2>Ajustes</h2>
+    <div class="warnbox" style="margin-bottom:12px">Estos ajustes los configura tu fono. No los cambies si no te lo indicó.</div>
     <label for="code">Código del paciente</label>
     <input id="code" type="text" maxlength="12" autocomplete="off" placeholder="Ej.: FAR-012">
-    <small>Usá un código, nunca el nombre. Aparece en lo que se copia para el fono.</small>
+    <small>Lo carga tu fono con el link del plan. Es un código, nunca el nombre, y aparece en lo que se copia para el fono.</small>
     <h3>Ataques</h3>
     <label for="asp">Soplado si hay soplo previo mayor a <span id="aspV"></span> ms</label>
     <input type="range" id="asp" min="15" max="120" step="5">
@@ -483,7 +484,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
   <div class="card">
     <h2>Plan de ejercicios</h2>
     <h3>Foco transversal</h3>
-    <p class="note">Segundo foco de atención que acompaña todas las tareas fonatorias (por ejemplo, el apoyo respiratorio). El paciente ve sólo el texto.</p>
+    <p class="note">Segundo foco de atención que acompaña todas las tareas fonatorias (por ejemplo, el apoyo respiratorio). El paciente ve sólo el texto. Se elige uno por vez, porque cada foco que se suma vuelve la tarea más exigente; si necesitás recordar dos cosas, usá «Texto propio».</p>
     <div id="peFoco"></div>
     <h3>Ejercicios</h3>
     <p class="note">Agrupados por subsistema según la taxonomía de Van Stan et al. (2015), de acceso libre en <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6195037/" target="_blank" rel="noopener">PubMed Central</a>. En gris, la herramienta y la estructura; el paciente no las ve.</p>
@@ -501,6 +502,9 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     <div class="row" style="margin-top:10px"><a class="b lnk" id="remGoogle" href="https://calendar.google.com" target="_blank" rel="noopener">Agregar a Google Calendar</a><button class="b" id="remIcs">Otro calendario (.ics)</button></div>
     <h3>Pasar el plan al paciente</h3>
     <p class="note">Copiá el link y mandalo por WhatsApp: al abrirlo, el plan se carga en el celular del paciente. El link lleva sólo el plan y el código, sin datos personales.</p>
+    <label for="peCode">Código del paciente</label>
+    <input id="peCode" type="text" maxlength="12" autocomplete="off" placeholder="Ej.: FAR-012">
+    <small>Inventalo vos y anotalo en tu historia clínica (por ejemplo, tus iniciales y un número). Nunca el nombre. El link se lo lleva al celular del paciente.</small>
     <div class="row" style="margin-top:10px"><button class="b" id="peLink">Copiar link del plan</button></div>
     <p class="note" id="peNote" aria-live="polite" style="margin-top:8px"></p>
     <div class="row" style="margin-top:14px"><button class="b p" id="peSave">Guardar plan</button><button class="b" id="peCancel">Cancelar</button></div>
@@ -560,7 +564,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Ejercicios del plan</h3>
-    <p><b>Fonación con sorbete en agua.</b> Es un ejercicio de tracto vocal semiocluido. En un modelo computacional, la semioclusión en los labios eleva la presión supraglótica e intraglótica, reduce la amplitud de vibración y el choque entre los pliegues, y da al paciente la sensación de contrapresión y de vibración en la cara (Titze, 2006); es una simulación, no un estudio con pacientes. En un ensayo aleatorizado con grupo control simulado (35 pacientes con disfonía, 3 semanas), la terapia de resistencia en agua (tubo de 10 mm en 2 cm de agua) redujo el índice de discapacidad vocal (VHI) y los pacientes refirieron más comodidad y mejor calidad vocal percibida, sin cambios en las medidas objetivas; la vibración de labios y el sorbete en el aire mejoraron el índice de severidad de la disfonía (DSI). Además de las sesiones, se pidió practicar en casa al menos 5 minutos por día (Meerschman et al., 2019).</p>
+    <p><b>Fonación con sorbete en agua.</b> Es un ejercicio de tracto vocal semiocluido. En un modelo computacional, la semioclusión en los labios eleva la presión supraglótica y la presión dentro de la glotis (intraglótica). Esa contrapresión separa levemente los pliegues, reduce la amplitud de vibración y el choque entre ellos, y da al paciente la sensación de contrapresión y de vibración en la cara (Titze, 2006); es una simulación, no un estudio con pacientes. En un ensayo aleatorizado con grupo control simulado (35 pacientes con disfonía, 3 semanas), la terapia de resistencia en agua (tubo de 10 mm en 2 cm de agua) redujo el índice de discapacidad vocal (VHI) y los pacientes refirieron más comodidad y mejor calidad vocal percibida, sin cambios en las medidas objetivas; la vibración de labios y el sorbete en el aire mejoraron el índice de severidad de la disfonía (DSI). Además de las sesiones, se pidió practicar en casa al menos 5 minutos por día (Meerschman et al., 2019).</p>
     <p><b>Qué registra el reloj.</b> En el sorbete, la /m/ y la sirena, el reloj avanza sólo mientras el micrófono detecta sonido y se detiene en las pausas para respirar: la meta en minutos es tiempo de sonido, no tiempo total. La app no puede saber si el paciente usa el sorbete, si hay burbujas o si la técnica es la correcta; registra la cantidad de práctica, y la calidad depende de lo enseñado en sesión.</p>
     <p><b>Voz resonante con /m/.</b> El tarareo es una de las formas de terapia de voz resonante: buscar un tono cómodo, sentir la vibración en el puente nasal, pasar de /m/ a /m…a/ y luego a palabras, frases y habla. Una revisión sistemática de 9 estudios (2 ensayos aleatorizados) calificó la evidencia de la terapia de voz resonante como moderada; la mayoría de los estudios fueron pequeños y sin grupo control (Yiu et al., 2017). Las consonantes nasales también son semioclusiones del tracto vocal (Titze, 2006).</p>
     <p><b>Sirena (glissandos).</b> Titze (2006) propone glissandos repetidos a través de la semioclusión, ampliando el rango de a poco (al principio puede no pasar de una quinta). En el programa de Meerschman et al. (2019), los glissandos ascendentes y descendentes con vibración de labios, sorbete o tubo en agua formaban parte de la práctica. Los glissandos son además dos de los cuatro ejercicios de función vocal de Stemple: subir de la nota más grave a la más aguda y bajar de la más aguda a la más grave, con /o/, suave y con foco frontal. En el ensayo original, 35 mujeres jóvenes con voz normal fueron asignadas al azar a ejercicios, a un programa simulado o a un grupo control; tras 4 semanas, sólo el grupo que hizo los ejercicios aumentó el tiempo máximo de fonación y el volumen de fonación, bajó el flujo en el tono agudo y amplió el rango hacia los graves (Stemple et al., 1994). La app propone los glissandos con «u» o con vibración de labios, como semioclusión; Farías (2007, 2020) indica sirenas ascendentes y descendentes con /u/ en distintos momentos del día, como ejercicio de acción indirecta.</p>
@@ -598,7 +602,7 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
     </ul>
 
     <h3>Formantes y carta de vocales</h3>
-    <p>Los formantes se calculan como «To Formant (burg)» de Praat con sus valores estándar: 5 formantes, techo de 5500 Hz (voz femenina) o 5000 Hz (masculina), ventana de 0,025 s y pre-énfasis desde 50 Hz. Comparados con Praat en grabaciones reales de vocal sostenida, la diferencia mediana fue menor a 0,5 Hz. En la carta se usa la mediana del tramo central de cada vocal (se descartan 0,5 s al inicio y 0,2 s al final). Con F0 alta (más de unos 350 Hz) la estimación pierde precisión en cualquier programa.</p>
+    <p>Los formantes se calculan como «To Formant (burg)» de Praat con sus valores estándar: 5 formantes, techo de 5500 Hz (voz femenina) o 5000 Hz (masculina), ventana de 0,025 s y pre-énfasis desde 50 Hz. Comparados con Praat en grabaciones reales de vocal sostenida, la diferencia mediana fue menor a 0,5 Hz. En la carta se usa la mediana del tramo central de cada vocal (se descartan 0,5 s al inicio y 0,2 s al final). Con F0 alta (más de unos 350 Hz) la estimación pierde precisión en cualquier programa. En el Espectrograma, F1, F2 y F3 se marcan en blanco, verde y violeta (para que no se confundan con los colores de los armónicos), con un techo según la voz elegida en Vocales o Pasajes; con F0 mayor a unos 350 Hz se muestran atenuados.</p>
     <p>Las zonas sombreadas son valores normales de referencia (media ± 1 desviación estándar, por sexo). Por defecto se usa Martínez Celdrán (1995): 5 varones y 5 mujeres universitarios de 20 a 30 años, español peninsular, 30 emisiones de cada vocal en logatomos (vocal entre consonantes). Otras referencias elegibles: Bonzi et al. (2014), vocales sostenidas de 72 estudiantes universitarios argentinos de 20 a 30 años, micrófono a 10 cm, medidas con Praat (en ese estudio la F2 de /u/ tuvo mucha dispersión, ±430 Hz); y Rangel Navia et al. (2017), 66 mujeres y 45 varones colombianos de 18 a 24 años, vocales sostenidas en frase, sólo medias (se muestran como cruces). Para Chile: Sadowsky (2020), 61 hablantes de la provincia de Concepción (30 mujeres y 31 varones) de 16 a 19 años, de los cinco estratos socioeconómicos; vocales tónicas en palabras, leídas en frases y textos, medidas con Praat en los 30 ms centrales; sólo medias (cruces). Las vocales del castellano chileno son más centralizadas que las de otras variedades del español, por lo que conviene usar esta referencia con pacientes chilenos; como son vocales en lectura y no sostenidas, se espera que una vocal sostenida quede algo más periférica. La carta compara además al paciente consigo mismo (primera carta frente a la última).</p>
     <p>Área del triángulo /i a u/ (VSA), en kHz²: ½·|F1i(F2a − F2u) + F1a(F2u − F2i) + F1u(F2i − F2a)|. Índice de centralización de formantes (Sapir et al., 2010): FCR = (F2u + F2a + F1i + F1u) / (F2i + F1a). Sube cuando las vocales se centralizan; en adultos sanos de habla inglesa ronda 0,96–0,97. Delgado-Hernández (2017) usó el VSA y el FCR en hablantes de español con disartria. El triángulo de «¿Cómo se forma cada vocal?» es un esquema articulatorio didáctico, no a escala. Para el paciente se explica sin formantes; la relación es: altura de la lengua y apertura de la boca → F1 (lengua alta, F1 bajo); lengua adelante o atrás → F2 (adelante, F2 alto); redondeo de labios → descenso de F2 y, en general, de todos los formantes. La carta ubica F2 en horizontal (alto a la izquierda) y F1 en vertical (bajo arriba), por eso reproduce la forma del triángulo articulatorio.</p>
     <h4>Referencias</h4>
@@ -653,6 +657,9 @@ h3.ch{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
       <li><b>app17,07</b>: el CPPS que calculó la app, en dB.</li>
     </ul>
     <p>Para comparar con Praat: abrí el WAV, «To PowerCepstrogram» (60; 0,002; 5000; 50) y «Get CPPS» (sin restar tendencia antes de suavizar; 0,01; 0,001; 60–330 Hz; 0,05; parabólica; 0,001–0,05; recta; robusta). El archivo queda sólo en el dispositivo; si se comparte, usá siempre el código y nunca el nombre del paciente.</p>
+
+    <h3>Detección de voz (Ajustes)</h3>
+    <p>Al empezar, la app mide el silencio del ambiente («Ruido ambiente medido», en dBFS: nivel digital del micrófono, no calibrado en dB SPL). Cuenta como voz todo lo que supere ese ruido en la cantidad de dB del umbral (10 dB por defecto, ajustable de 5 a 25). Es un ajuste técnico, no un valor clínico. Subilo si el ambiente es ruidoso y la app cuenta ruido como voz (por ejemplo, el reloj avanza sin que el paciente emita). Bajalo si la voz es muy débil o soplada y la app no la detecta. Si se cambia de lugar, conviene volver a «Medir silencio». Para la /s/ del TMF la app usa un umbral más bajo, porque tiene mucha menos energía que una vocal.</p>
 
     <h3>Ataque vocal</h3>
     <p>Medida acústica aproximada, no el tiempo de ataque vocal (VAT) con electroglotógrafo de Orlikoff et al. (2009) y Roark et al. (2012): inicio de energía, comienzo de la periodicidad (soplo previo) y tiempo de subida (10–90 %) hasta el fin de la subida inicial. Soplado si el soplo previo supera el umbral; golpeado si la subida es más corta que el umbral. Los umbrales son ajustables y orientativos; no salen de esos trabajos.</p>
@@ -1114,7 +1121,7 @@ function specColumn(f0){
   if (showF0 && f0){ const y = H*(1 - f0/fmax); sg.fillStyle = "#38d6ff"; sg.fillRect(W - cw, y - 2, cw, 4); }
   if (showFmt && f0 && lastFmt){
     sg.globalAlpha = f0 > 350 ? .35 : 1;
-    ["#ff4d4d", "#ffa94d", "#ffe066"].forEach((c, k) => { const fk = lastFmt[k]; if (fk && fk < fmax){ const y = H*(1 - fk/fmax); sg.fillStyle = c; sg.fillRect(W - cw, y - 2, cw, 4); } });
+    ["#ffffff", "#40e0a0", "#c4a8ff"].forEach((c, k) => { const fk = lastFmt[k]; if (fk && fk < fmax){ const y = H*(1 - fk/fmax); sg.fillStyle = "#000"; sg.fillRect(W - cw, y - 3, cw, 6); sg.fillStyle = c; sg.fillRect(W - cw, y - 2, cw, 4); } });
     sg.globalAlpha = 1;
   }
 }
@@ -1347,7 +1354,7 @@ function describe(h){
   if (h.type === "ataque") return ["Ataque", h.label + " · " + Math.round(h.rise) + " ms"];
   if (h.type === "tmf") return ["TMF", fmtS(h.secs)];
   if (h.type === "idv") return ["IDV-10 (" + (h.stage === "fin" ? "final" : "inicio") + ")", h.total + " de 40"];
-  if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? " · ↑" + (h.nU || "—") + " ↓" + (h.nD || "—") + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
+  if (h.type === "pasaje") return ["Pasaje " + (SND[h.snd] ? SND[h.snd][0] : h.snd), (h.lo || h.from) + "–" + (h.hi || h.to) + (h.nU != null ? (!h.nU && !h.nD ? " · sin cambio detectado ↑ ni ↓" : " · ↑ " + (h.nU || "sin cambio") + " · ↓ " + (h.nD || "sin cambio")) + (h.hys != null ? " · distancia " + f1(Math.abs(h.hys)) + " st" : "") : " · salto " + f1(h.jump) + " st" + (h.note ? " · cerca de " + h.note : "")) + " · H1–H2 " + f1(h.rate) + " dB/st"];
   if (h.type === "habla") return ["Habla espontánea", `CPPS ${f1(h.cpps)} dB · F0 ${h.f0} Hz · esfuerzo ${h.eff}/10 · ${h.secs} s` + (h.obs && h.obs.length ? " · notó: " + obsTxt(h.obs) : "") + (h.old ? ` · voz de antes: CPPS ${f1(h.old.cpps)} dB, esfuerzo ${h.old.eff}/10` : "") + (h.q ? " · «" + h.q.slice(0, 30) + (h.q.length > 30 ? "…" : "") + "»" : "")];
   if (h.type === "masaje") return ["Automasaje laríngeo", `CPPS ${f1(h.pre.cpps)} → ${f1(h.post.cpps)} dB · F0 ${h.pre.f0} → ${h.post.f0} Hz · tensión ${h.pre.ten} → ${h.post.ten}/10`];
   if (h.type === "vocales") return ["Carta de vocales", VOW.filter(k => h.v[k]).map(k => "/" + k + "/ " + h.v[k][0] + "/" + h.v[k][1]).join(" · ") + (h.area != null ? " · área /i a u/ " + String(h.area.toFixed(2)).replace(".", ",") + " kHz²" : "") + (h.fcr != null ? " · FCR " + String(h.fcr.toFixed(2)).replace(".", ",") : "")];
@@ -1396,7 +1403,7 @@ $("hCsv").addEventListener("click", () => {
 });
 $("hClear").addEventListener("click", e => {
   const b = e.currentTarget;
-  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tocá otra vez para borrar"; return; }
+  if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tocá otra vez para borrar"; $("hNote").textContent = "Se borra todo, también el cuestionario IDV-10. Si tu fono no tiene los datos, descargá antes el CSV."; return; }
   hist = []; store.set("hist", hist); b.dataset.sure = ""; b.textContent = "Borrar todo"; renderHist();
 });
 
@@ -1730,6 +1737,7 @@ function renderEditor(){
   $("peCustom").querySelectorAll("[data-cx]").forEach(b => b.addEventListener("click", () => { readEditor(); plan.custom.splice(+b.dataset.cx, 1); renderEditor(); }));
   $("peAdd").disabled = plan.custom.length >= 4;
   $("peTime").value = plan.time || "19:00";
+  $("peCode").value = plan.pcode || "";
 }
 /* IDV-10: Román-Zubeldia y Farías (2024), Anexo 2, textual */
 const IDV10 = [
@@ -1776,6 +1784,7 @@ $("idvSave").addEventListener("click", () => {
 });
 $("idvClose").addEventListener("click", () => { $("idvOv").hidden = true; renderHoy(); });
 
+const cleanCode = v => String(v || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
 function readEditor(){
   const items = [];
   for (const c of CATALOG){
@@ -1793,6 +1802,7 @@ function readEditor(){
     info: (document.querySelector(`[data-ci="${i}"]`) || {}).value || ""
   }));
   plan.time = $("peTime").value || "19:00";
+  plan.pcode = cleanCode($("peCode").value);
   plan.foco = {on: $("pfOn").checked, id: $("pfSel").value, txt: $("pfTxt").value.trim().slice(0, 200)};
   const ht = $("phTxt").value.trim().slice(0, 160);
   const hm = $("phMode").value;
@@ -1807,8 +1817,10 @@ function b64e(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-
 function b64d(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
 $("peLink").addEventListener("click", async () => {
   readEditor(); savePlan();
-  const url = location.origin + location.pathname + "?plan=" + b64e(JSON.stringify({v: 1, p: plan, c: cfg.code || ""}));
-  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan" + (cfg.code ? " con el código " + cfg.code : "") + "."; }
+  if (!plan.pcode){ $("peNote").textContent = "Poné un código del paciente antes de copiar el link."; $("peCode").focus(); return; }
+  const pl = Object.assign({}, plan); delete pl.pcode;
+  const url = location.origin + location.pathname + "?plan=" + b64e(JSON.stringify({v: 1, p: pl, c: plan.pcode}));
+  try { await navigator.clipboard.writeText(url); $("peNote").textContent = "Link copiado. Mandáselo al paciente por WhatsApp: al abrirlo se carga este plan con el código " + plan.pcode + "."; }
   catch(e){ $("peNote").textContent = "No se pudo copiar. Link: " + url; }
 });
 
